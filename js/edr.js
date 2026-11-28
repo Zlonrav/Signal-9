@@ -277,16 +277,69 @@
         const grid = document.getElementById('shieldGrid');
         const logBox = document.getElementById('logBox');
         
-        let totalScanned = 0, activeThreats = 0, totalCleared = 0;
         const elScanned = document.getElementById('cnt-scanned');
         const elThreats = document.getElementById('cnt-threats');
         const elCleared = document.getElementById('cnt-cleared');
 
-        function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-            return num.toString();
+        // --- СЧЁТЧИКИ С СОХРАНЕНИЕМ: НЕ СБРАСЫВАЮТСЯ ПРИ ПОВТОРНОМ ВИЗИТЕ ---
+        let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
+        try {
+            const saved = JSON.parse(localStorage.getItem('s9_edr_stats') || 'null');
+            if (saved && typeof saved.scanned === 'number') {
+                stats = { scanned: saved.scanned, threats: saved.threats || 0, cleared: saved.cleared || 0, last_seen: saved.last_seen || 0 };
+            }
+        } catch (e) {}
+
+        // --- ФОНОВЫЙ ДОГОН: ПОКА ОПЕРАТОРА НЕ БЫЛО, СИСТЕМА СКАНИРОВАЛА В 10 РАЗ МЕДЛЕННЕЕ ---
+        if (stats.last_seen) {
+            const elapsedSec = Math.min((Date.now() - stats.last_seen) / 1000, 86400);
+            const bgScans = Math.floor(elapsedSec * 0.2);    // 2 скана/сек в активе → 0.2/сек в фоне
+            const bgThreats = Math.floor(elapsedSec * 0.008); // 4% на тик 500мс → 0.008/сек в фоне
+            stats.scanned += bgScans;
+            stats.threats += bgThreats;
+            stats.cleared += bgThreats; // в фоне угрозы гасятся автосистемой
+            if (bgScans > 0) {
+                addLog(`> ФОНОВЫЙ ЦИКЛ: +${formatNumber(bgScans)} ПРОВЕРОК, +${formatNumber(bgThreats)} УГРОЗ`, 'ok');
+            }
         }
+        stats.last_seen = Date.now();
+
+        if (!localStorage.getItem('s9_edr_stats')) {
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats)); // флаг первого посещения
+        }
+
+        let lastSave = 0;
+        function saveStats() {
+            const now = Date.now();
+            if (now - lastSave < 5000) return;
+            lastSave = now;
+            stats.last_seen = now;
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+        }
+        window.addEventListener('beforeunload', () => {
+            stats.last_seen = Date.now();
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+        });
+
+        // --- ФОРМАТ: МАКСИМУМ 4 СИМВОЛА ---
+        function formatNumber(num) {
+            if (num < 1000) return String(num);                                        // 0, 123, 999
+            if (num < 10000) return (num / 1000).toFixed(1).replace('.', ',') + 'k';   // 1,0k ... 9,9k
+            const k = Math.round(num / 1000);
+            if (k < 1000) return k + 'k';                                              // 10k ... 999k
+            if (num < 10000000) return (num / 1000000).toFixed(1).replace('.', ',') + 'm'; // 1,0m ... 9,9m
+            const m = Math.round(num / 1000000);
+            if (m < 1000) return m + 'm';                                              // 10m ... 999m
+            const b = num / 1000000000;
+            if (b < 10) return b.toFixed(1).replace('.', ',') + 'b';                   // 1,0b ... 9,9b
+            return Math.round(b) + 'b';                                                // 10b, 100b, 999b
+        }
+
+        // Восстанавливаем значения на экране
+        elScanned.innerText = formatNumber(stats.scanned);
+        elThreats.innerText = formatNumber(stats.threats);
+        elCleared.innerText = formatNumber(stats.cleared);
+
 
         const cells = [];
         const cols = 12, rows = 12;
@@ -315,8 +368,9 @@
             if (!cell.classList.contains('threat') && !cell.classList.contains('cleared')) {
                 cell.classList.add('scanning');
                 setTimeout(() => cell.classList.remove('scanning'), 100);
-                totalScanned++;
-                elScanned.innerText = formatNumber(totalScanned);
+                stats.scanned++;
+                elScanned.innerText = formatNumber(stats.scanned);
+                saveStats();
             }
 
             if (Math.random() > 0.96) {
@@ -325,8 +379,9 @@
 
                 if (!threatCell.classList.contains('threat') && !threatCell.classList.contains('cleared') && !threatCell.classList.contains('scanning')) {
                     threatCell.classList.add('threat');
-                    activeThreats++;
-                    elThreats.innerText = formatNumber(activeThreats);
+                    stats.threats++;
+                    elThreats.innerText = formatNumber(stats.threats);
+                    saveStats();
 
                     const r = Math.floor(threatIdx / cols) + 1;
                     const c = (threatIdx % cols) + 1;
@@ -336,16 +391,15 @@
                     setTimeout(() => {
                         threatCell.classList.remove('threat');
                         threatCell.classList.add('cleared');
-                        activeThreats--;
-                        totalCleared++;
-                        elThreats.innerText = formatNumber(activeThreats);
-                        elCleared.innerText = formatNumber(totalCleared);
+                        stats.cleared++;
+                        elCleared.innerText = formatNumber(stats.cleared);
+                        saveStats();
                         addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
                         setTimeout(() => threatCell.classList.remove('cleared'), 1000);
                     }, 1500);
                 }
             }
-        }, 50);
+        }, 250);
 
         window.edrLogInterval = setInterval(() => {
             if (Math.random() > 0.6) {

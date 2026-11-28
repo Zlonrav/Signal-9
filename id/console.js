@@ -18,7 +18,7 @@
         '%c║   %cYOU MUST GET OUT OF THE MATRIX%c   ║\n' +
         '%c║                                    ║\n' +
         '%c║                                    ║\n' +
-        '%c║         %cS9#vK8mQ2$xL7pW4nR9%c        ║\n' +
+        '%c║         %cconsole chrono --bttf id 3373%c        ║\n' +
         '%c║                                    ║\n' +
         '%c╚════════════════════════════════════╝',
         borderStyle,
