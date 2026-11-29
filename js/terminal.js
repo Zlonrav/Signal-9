@@ -497,7 +497,7 @@
             print('[CHRONO] ВЫХОД НА ВНЕШНЮЮ ОРБИТУ...');
             setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
             return;
-
+        }
 
 
         if (cmd.startsWith('help ')) {
