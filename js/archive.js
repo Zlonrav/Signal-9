@@ -4,6 +4,7 @@
     
     let currentPage = 1;
     let archiveInterval = null;
+    let lastRenderSig = null;
 
     window.switchArchivePage = function(pageNum) {
         currentPage = pageNum;
@@ -30,6 +31,18 @@
         const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
         const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
 
+        // Подпись состояния: перерисовываем ТОЛЬКО если что-то изменилось
+        const phrases = getPhraseData();
+        const sig = [
+            currentPage,
+            isFixed,
+            isCalibrated,
+            localStorage.getItem('s9_salt_found'),
+            phrases.map(p => p.timestamp).join(',')
+        ].join('|');
+        if (sig === lastRenderSig) return;
+        lastRenderSig = sig;
+
         // Если калибровка не пройдена и фикса нет — показываем ошибку
         if (!isFixed && !isCalibrated) {
             if (errorScreen) errorScreen.style.display = 'flex';
@@ -42,8 +55,6 @@
         if (grid) grid.style.display = 'grid';
         if (tabs) tabs.style.display = 'flex';
 
-        // Получаем фразы СНАЧАЛА
-        let phrases = getPhraseData();
         phrases.sort((a, b) => b.timestamp - a.timestamp);
 
         // --- ЛОГИКА ЗАВЕРШЕНИЯ ТЕСТА ---

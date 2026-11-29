@@ -185,8 +185,8 @@
         .modal-header .close-btn:hover { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
 
         .modal-body {
-            flex-grow: 1; display: flex; overflow: auto; padding: 20px;
-            background: #020508; font-size: 14px; line-height: 1.5; text-align: left;
+            flex-grow: 1; display: flex; overflow: auto; padding: 20px; 
+            background: #020508; font-size: 14px; line-height: 21px; text-align: left;
         }
         .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
         .modal-body::-webkit-scrollbar-track { background: #000; }
@@ -195,13 +195,21 @@
         .line-numbers {
             display: flex; flex-direction: column; align-items: flex-end;
             padding-right: 15px; margin-right: 15px; border-right: 1px solid rgba(0, 242, 255, 0.2);
-            color: #555; user-select: none; font-size: 13px; font-family: 'JetBrains Mono', monospace;
+            color: #555; user-select: none; font-size: 14px; font-family: 'JetBrains Mono', monospace; 
         }
-        .line-numbers span { height: 21px; }
+		.line-numbers span {
+			height: 21px;
+			line-height: 21px;
+		}
 
-        .code-content {
-            margin: 0; white-space: pre; font-family: 'JetBrains Mono', monospace; color: #ccc;
-        }
+		.code-content {
+			margin: 0;
+			white-space: pre;
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 14px;
+			line-height: 21px;
+			color: #ccc;
+		}
 
         .token-tag { color: #00f2ff; }
         .token-attr { color: #ffaa00; }

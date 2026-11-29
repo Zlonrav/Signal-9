@@ -5,12 +5,16 @@
         const logBox = document.getElementById('logBox');
         const valTemp = document.getElementById('valTemp');
         const barTemp = document.getElementById('barTemp');
-		const valStab = document.getElementById('valStab');
-		const barStab = document.getElementById('barStab');
-		const valOut = document.getElementById('valOut');
-		const barOut = document.getElementById('barOut');
+        const valStab = document.getElementById('valStab');
+        const barStab = document.getElementById('barStab');
+        const valOut = document.getElementById('valOut');
+        const barOut = document.getElementById('barOut');
+
+        // Ранний выход: без ядра и лога страница не имеет смысла
+        if (!core || !logBox) return;
 
         // Генерация частиц для визуала
+
         const particlesContainer = document.getElementById('particles');
         if (particlesContainer) {
             for(let i=0; i<25; i++) {
@@ -99,17 +103,17 @@
 			const cls = coreState === 'fixed' ? '' : (coreState === 'cooling' ? 'warn' : 'err');
 			const color = coreState === 'fixed' ? 'var(--ok)' : (coreState === 'cooling' ? 'var(--warn)' : 'var(--err)');
 
-			if (valTemp) {
+			if (valTemp && barTemp) {
 				valTemp.innerText = rnd(...range.temp) + '%';
 				barTemp.style.width = valTemp.innerText;
 				barTemp.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
-			if (valOut) {
+			if (valOut && barOut) {
 				valOut.innerText = rnd(...range.out) + '%';
 				barOut.style.width = valOut.innerText;
 				barOut.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
-			if (valStab) {
+			if (valStab && barStab) {
 				valStab.innerText = rnd(...range.stab) + '%';
 				barStab.style.width = valStab.innerText;
 				barStab.className = cls ? `progress-fill ${cls}` : 'progress-fill';
@@ -153,36 +157,6 @@
         let targetX, targetY, targetZ;
         let sensors, expected;
 
-		const isOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-		const timerStart = localStorage.getItem('s9_core_timer_start');
-
-		if (isCoreFixed) {
-			// ...зелёный рапорт выше...
-		} else if (isOverheated) {
-			logBox.innerHTML = '';
-			addLog('> CORE MONITOR: ONLINE');
-			addLog('> TEMP: 98% — CRITICAL', 'err');
-			addLog('> STABILITY: 5% — FAILING', 'err');
-			addLog('> MAGNETS: DEGRADED', 'warn');
-			addLog('> MANUAL STABILIZATION REQUIRED', 'warn');
-		} else if (timerStart) {
-			logBox.innerHTML = '';
-			addLog('> CORE MONITOR: ONLINE');
-			addLog('> COOLING CYCLE ACTIVE', 'warn');
-			const coolingLine = document.createElement('div');
-			coolingLine.className = 'log-line';
-			logBox.appendChild(coolingLine);
-			const updateCooling = () => {
-				const start = localStorage.getItem('s9_core_timer_start');
-				if (!start || localStorage.getItem('s9_core_fixed') === 'true') return;
-				const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(start, 10)));
-				coolingLine.innerText = `> COOLING: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
-			};
-			updateCooling();
-			setInterval(updateCooling, 50);
-		}
-
-
         if (!isCoreFixed) {
             targetX = Math.floor(Math.random() * 11) - 5;
             targetY = Math.floor(Math.random() * 11) - 5;
@@ -225,10 +199,6 @@
                 if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОМАНДА НЕ ТРЕБУЕТСЯ.</span>`);
                 return;
             }
-				if (localStorage.getItem('s9_core_fixed') === 'true') {
-					if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОМАНДА НЕ ТРЕБУЕТСЯ.</span>`);
-					return;
-				}
             const rtMatch = cmdStr.match(/rt\s*([+-]?\d+)/);
             const ltMatch = cmdStr.match(/lt\s*([+-]?\d+)/);
             const upMatch = cmdStr.match(/up\s*([+-]?\d+)/);
@@ -273,12 +243,12 @@
         };
 
         // 4. ФУНКЦИЯ СИНХРОНИЗАЦИИ
-			window.syncCore = function() {
-				if (localStorage.getItem('s9_core_fixed') === 'true') {
-					if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОРРЕКТИРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
-					return;
-				}
-				if (!window.corePositionReady) {
+        window.syncCore = function() {
+            if (localStorage.getItem('s9_core_fixed') === 'true') {
+                if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОРРЕКТИРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
+                return;
+            }
+            if (!window.corePositionReady) {
                 if (window.printToConsole) window.printToConsole(`<span class="err">[ОШИБКА] НЕВОЗМОЖНО СИНХРОНИЗИРОВАТЬ. СНАЧАЛА КАЛИБРУЙТЕ ВСЕ МАГНИТЫ.</span>`);
                 return;
             }

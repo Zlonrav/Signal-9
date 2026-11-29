@@ -28,11 +28,13 @@
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'map.html':       () => localStorage.getItem('s9_lang_human') === 'true',
-        'archive.html':   () => localStorage.getItem('s9_map_visited') === 'true',
-        'os.html':        () => localStorage.getItem('s9_archive_fixed') === 'true',
-        'core.html':      () => localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true',
-        'telemetry.html': () => localStorage.getItem('s9_core_fixed') === 'true'
+        'map.html':         () => localStorage.getItem('s9_lang_human') === 'true',
+        'archive.html':     () => localStorage.getItem('s9_map_visited') === 'true',
+        'os.html':          () => localStorage.getItem('s9_archive_fixed') === 'true',
+        'core.html':        () => localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true',
+        'telemetry.html':   () => localStorage.getItem('s9_core_fixed') === 'true',
+        'chronometer.html': () => localStorage.getItem('s9_chrono_bttf') === 'true',
+        'gateway.html':     () => localStorage.getItem('s9_edr_gateway_passed') === 'true'
     };
 
     if (routeRequirements[page] && !routeRequirements[page]()) {

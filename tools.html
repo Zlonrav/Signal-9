@@ -40,9 +40,6 @@
         .dot:nth-child(7) .dot-order { bottom: -25px; left: -25px; }
         .dot:nth-child(8) .dot-order { bottom: -30px; left: 50%; transform: translateX(-50%); }
         .dot:nth-child(9) .dot-order { bottom: -25px; right: -25px; }
-        
-        /* ИСПРАВЛЕНО: добавили .dot перед nth-child(9) */
-        .dot:nth-child(9) .dot-order { bottom: -15px; right: -15px; }
 
         /* Стили для режима обучения Архива */
         body.training-mode {
@@ -136,14 +133,11 @@
 
         // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
         let trainingIndex = 0;
-        // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
         const TRAINING_WORDS = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
         window.isTrainingSuccessAnimating = false; // Блокировка кликов во время паузы
         window.addEventListener('start_archive_training', () => {
             document.body.classList.add('training-mode');
             trainingIndex = 0;
-            expectedWord = "";
-            expectedIndices = [];
             const label = document.getElementById('statusLabel');
             if (label) {
                 label.innerText = "ОЖИДАНИЕ ВВОДА ТЕКСТА...";
@@ -368,7 +362,7 @@
                     // ---------------------------------
 
                 } else if (readIndices.length >= 5) {
-                    statusLabel.innerText = "НЕ РАСПОЗНАННО";
+                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
                     statusLabel.classList.add('error-state');
                 } else {
                     statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";

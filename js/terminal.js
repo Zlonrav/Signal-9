@@ -289,7 +289,9 @@
         
         // --- БЛОКИРОВКА НАВИГАЦИИ В EDR ---
         const isEdrLocked = localStorage.getItem('s9_edr_os_trigger') === 'true' || localStorage.getItem('s9_edr_gateway_trigger') === 'true';
-        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry'].includes(cmd.split(' ')[0])) {
+        // Нормализация: 'console' — не команда, а указатель на консоль, срезаем его перед проверкой
+        const navCmd = cmd.replace(/^console\s+/, '').split(' ')[0];
+        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry', 'shield', 'chrono'].includes(navCmd)) {
             print(`<span class="err">ОШИБКА: ДОСТУП ЗАБЛОКИРОВАН. ЗАВЕРШИТЕ ПРОВЕРКУ ЛОГИКИ В СЕКТОРЕ EDR.</span>`);
             setTimeout(() => { window.location.replace('edr.html'); }, 1000);
             return;
@@ -394,7 +396,7 @@
             return;
         }		
         // --- КОМАНДА ОБУЧЕНИЯ АРХИВА ---
-        if (cmd === 'archive --traning') {
+        if (cmd === 'archive --training') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -405,7 +407,7 @@
             }
             if (localStorage.getItem('s9_archive_training') === 'true') {
                 print(`<span class="warn">РЕЖИМ ОБУЧЕНИЯ УЖЕ АКТИВЕН.</span>`);
-                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
                 return;
             }
             
@@ -413,13 +415,13 @@
             window.dispatchEvent(new CustomEvent('start_archive_training'));
             
             print(`<span class="warn">[ОБУЧЕНИЕ] ИНЖЕНЕРНЫЙ ТЕРМИНАЛ ПЕРЕВЕДЁН В РЕЖИМ ОБУЧЕНИЯ.</span>`);
-            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
             return;
         }
         // ------------------------------
 
         // --- КОМАНДА ВЫВОДА ЭТАЛОННЫХ СЛОВ ---
-        if (cmd === 'archive --traning word') {
+            if (cmd === 'archive --training word') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -450,29 +452,29 @@
         }
 
         // ХРОНОМЕТР: скрытая команда (в help не включать).
-        // Доступна только в модуле карты топологии
         const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
             const args = (mChrono[1] || '').trim().split(/\s+/).filter(Boolean);
 
-            // CHRONO работает только на карте — на остальных страницах стандартная ошибка
+            // На хронометре его собственный движок ведёт команды (help, сдвиги)
+            if (currentPage === 'chronometer.html' && window.processChronoCommand) {
+                window.processChronoCommand(args);
+                return;
+            }
+
+            // Голый chrono (переход в хронометр) — только с карты
             if (currentPage !== 'map.html') {
                 print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 return;
             }
 
-            // На хронометре его собственный движок ведёт команды (help, сдвиги)
-            if (window.processChronoCommand) {
-                window.processChronoCommand(args);
-                return;
-            }
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
 
-            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
 
             if (!unlocked) {
                 if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
                     if (args[2] === '3373') {
-                        localStorage.setItem('s9_chrono_bttf', '1');
+                        localStorage.setItem('s9_chrono_bttf', 'true');
                         print('<span class="ok">СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                         print('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ ' + printCmd('chrono') + ' ДЛЯ ПЕРЕХОДА.');
                         if (window.s9ChronoReveal) window.s9ChronoReveal();
@@ -486,10 +488,6 @@
             }
 
             // Разблокировано: голый chrono → переход в хронометр (только с карты)
-            if (currentPage !== 'map.html') {
-                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
-                return;
-            }
             if (args.length > 0) {
                 print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
@@ -504,7 +502,7 @@
             const topic = cmd.split(' ')[1];
 			
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                     print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
                     print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
                     print('chrono --back ins100            — назад на 100 инстантов');
@@ -559,7 +557,7 @@
                 if (localStorage.getItem('s9_archive_fixed') !== 'true') {
                     print(`<span class="topic-header">[АРХИВ]</span>`);
                     print(`[ВНИМАНИЕ] БУФЕР ПЕРЕПОЛНЕН. ТРЕБУЕТСЯ ОБУЧЕНИЕ.`);
-                    print(`> ${printCmd('archive --traning')}`);
+                    print(`> ${printCmd('archive --training')}`);
                 } else {
                     printPassport('АРХИВ', 'archive', 'Накопительный буфер для сырых данных. Сектор верификации.', 'ahw555v3', 'asw910v5');
                 }

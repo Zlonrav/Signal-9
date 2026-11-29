@@ -266,7 +266,8 @@
             if (cmd.toLowerCase() === 'reset_telemetry') {
                 if (typeof window.cheatResetTelemetry === 'function') {
                     window.cheatResetTelemetry();
-					localStorage.removeItem('s9_telemetry_ref'); // -----------
+					// сбрасываем эталон и флаги частичной синхронизации
+					localStorage.removeItem('s9_telemetry_ref');
 					localStorage.removeItem('s9_telemetry_except');
 					localStorage.removeItem('s9_telemetry_except_freq');
                     localStorage.removeItem('s9_read_success_telemetry');
@@ -291,7 +292,7 @@
 					return true;
 				}
 
-				if (!arg || cmd.toLowerCase() === 'fix_telemetry') {
+				if (!arg) {
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
 						localStorage.setItem('s9_telemetry_calibrated', 'true');
@@ -305,41 +306,17 @@
 					}
 					return true;
 				}
-			}
 
-			// --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ минус 1 шаг ---
-			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
-				const arg = cmd.trim().split(' ')[1];
-
-				if (arg === '-1') {
-					if (typeof window.cheatFixTelemetryExcept === 'function') {
-						window.cheatFixTelemetryExcept();
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
-					} else {
-						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-					}
+				// Неизвестный аргумент — внятный отказ вместо «неизвестной команды»
+				if (arg) {
+					print('<span class="err">[ЧИТ] НЕИЗВЕСТНЫЙ АРГУМЕНТ. ДОСТУПНЫ: fix_telemetry, fix_telemetry -1.</span>');
 					return true;
 				}
-				// дальше ничего — обычный fix_telemetry обработается своим блоком ниже
 			}
 
-            // --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ ---
-			if (cmd.toLowerCase() === 'fix_telemetry') {
-				if (typeof window.cheatFixTelemetry === 'function') {
-					window.cheatFixTelemetry();
-					localStorage.setItem('s9_telemetry_calibrated', 'true');
-					if (window.getTelemetryReference) {
-						localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
-					}
-					print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
-					setTimeout(() => { location.reload(); }, 1500);
-				} else {
-					print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-				}
-				return true;
-			}
-            
+
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
+
             if (cmd.toLowerCase() === 'fix_os') {
                 localStorage.setItem('s9_os_captcha', 'true');
                 localStorage.removeItem('s9_os_fixed');

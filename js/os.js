@@ -501,10 +501,12 @@
         codeLines.splice(randomIndex, 0, secretLine);
 
         // 3. Выводим код
-        codeContent.innerHTML = codeLines.join('\n');
+        const finalCode = codeLines.join('\n');
+        codeContent.innerHTML = finalCode;
 
-        // 4. Генерируем ровно 100 номеров строк
-        for (let i = 1; i <= 105; i++) {
+        // 4. Считаем точное число строк по переносам '\n'
+        const totalLines = finalCode.split('\n').length;
+        for (let i = 1; i <= totalLines; i++) {
             const span = document.createElement('span');
             span.innerText = i;
             lineNumbers.appendChild(span);

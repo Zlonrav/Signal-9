@@ -13,20 +13,17 @@ set "T=%T::=-%"
 set "STAMP=%D%_%T: =0%"
 
 set "OUT=%BACKUP_DIR%\all_text_%STAMP%.txt"
-set "SELF=%~nx0"
 
 if exist "%OUT%" del "%OUT%"
 
 for /r . %%f in (*.js *.html *.css *.json *.txt *.md) do (
-    if /i not "%%~nxf"=="%OUT%" if /i not "%%~nxf"=="%SELF%" (
-        echo %%~ff | findstr /i /c:"\\backup\\" >nul || (
-            echo ====================================== start %%~nxf ====================================== >> "%OUT%"
-            echo FILE: %%~ff >> "%OUT%"
-            type "%%f" >> "%OUT%"
-            echo(>> "%OUT%"
-            echo ====================================== end %%~nxf ====================================== >> "%OUT%"
-            echo(>> "%OUT%"
-        )
+    echo %%~ff | findstr /i /c:"\\backup\\" /c:"— копия\\" >nul || (
+        echo ====================================== start %%~nxf ====================================== >> "%OUT%"
+        echo FILE: %%~ff >> "%OUT%"
+        type "%%f" >> "%OUT%"
+        echo(>> "%OUT%"
+        echo ====================================== end %%~nxf ====================================== >> "%OUT%"
+        echo(>> "%OUT%"
     )
 )
 
