@@ -451,8 +451,28 @@
 
         if (cmd.startsWith('help ')) {
             const topic = cmd.split(' ')[1];
-            
-            // Хелпер для вывода паспорта
+			
+        // ХРОНОМЕТР: скрытая команда (в help не включать)
+        const mChrono = raw.match(/^(?:console\s+)?chrono(\s+--bttf)?(\s+id\s+(\d+))?\s*$/i);
+        if (mChrono) {
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+            if (mChrono[1] && !mChrono[3] && !unlocked) {
+                printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД: ID ЧЕТЫРЕ ЗНАКА.');
+            } else if (mChrono[3] !== undefined && !unlocked) {
+                if (/^3373$/.test(mChrono[3])) {
+                    localStorage.setItem('s9_chrono_bttf', '1');
+                    printToConsole('СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.');
+                    printToConsole('МАШИНА ВРЕМЕНИ ДОСТУПНА. МАЯК — НАД СТАНЦИЕЙ.');
+                    if (window.s9ChronoReveal) window.s9ChronoReveal();
+                } else {
+                    printToConsole('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.');
+                }
+            } else {
+                if (window.s9ChronoReveal) window.s9ChronoReveal();
+            }
+        }
+
+         // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
                 print(`<span class="topic-header">[${title}]</span>`);
                 print(`Команда перехода: > ${printCmd(cmdName)}`); 

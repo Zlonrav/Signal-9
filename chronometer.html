@@ -723,7 +723,23 @@ body.tools-page {
             }
 
             function updateChronometer() {
-                const p = getPulsarDateTime(Date.now());
+                // --- МАШИНА ВРЕМЕНИ: СДВИГ АГЕНТА В БЕЛЛАХ ---
+                // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА = 1,3373 с
+                const BELL_MS = 1337.3;
+                const DWELL_LIMIT_BELLS = 33;
+                const OFFSET_KEY = 's9_chrono_offset';
+                const RETURN_KEY = 's9_chrono_return_at';
+
+                function getOffsetMs() {
+                    const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
+                    return isNaN(v) ? 0 : v;
+                }
+                function getBells() {
+                    return Math.round(getOffsetMs() / BELL_MS);
+                }
+
+                const p = getPulsarDateTime(Date.now() + getOffsetMs());
+
 
                 if (p.totalInstants !== lastInstant) {
                     lastInstant = p.totalInstants;
@@ -940,6 +956,129 @@ body.tools-page {
 
             updateChronometer();
             setInterval(updateChronometer, 100);
+			
+			            // ═══ ПАНЕЛЬ МАШИНЫ ВРЕМЕНИ ═══
+            const shiftPanel = document.createElement('div');
+            shiftPanel.style.cssText = `
+                border:1px solid rgba(0,242,255,0.25); border-radius:8px;
+                padding:10px 14px; margin-top:12px; text-align:center;
+                font-family:'JetBrains Mono', monospace;
+            `;
+            shiftPanel.innerHTML = `
+                <div style="font-size:10px; letter-spacing:3px; color:#00f2ff; text-shadow:0 0 8px rgba(0,242,255,.6);">
+                    МАШИНА ВРЕМЕНИ // СДВИГ АГЕНТА
+                </div>
+                <div id="s9-shift-value" style="font-size:12px; letter-spacing:2px; color:#7eaab3; margin:6px 0;">СДВИГ: 0 БЕЛЛ</div>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0;">
+                    <button class="s9-shift-btn" data-d="-100">−100</button>
+                    <button class="s9-shift-btn" data-d="-10">−10</button>
+                    <button class="s9-shift-btn" data-d="-1">−1</button>
+                    <button class="s9-shift-btn" data-d="0">НАСТОЯЩЕЕ</button>
+                    <button class="s9-shift-btn" data-d="1">+1</button>
+                    <button class="s9-shift-btn" data-d="10">+10</button>
+                    <button class="s9-shift-btn" data-d="100">+100</button>
+                </div>
+                <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
+                    <input id="s9-shift-input" type="number" step="1" placeholder="БЕЛЛ"
+                        style="width:90px; background:transparent; border:1px solid rgba(0,242,255,.3);
+                               color:#cfefff; font-family:inherit; font-size:11px; padding:4px 8px; text-align:center;">
+                    <button class="s9-shift-btn" id="s9-shift-go">ПЕРЕХОД</button>
+                </div>
+                <div id="s9-shift-note" style="font-size:9px; letter-spacing:1px; color:#7eaab3;">
+                    1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.
+                </div>
+            `;
+            document.body.appendChild(shiftPanel);
+
+            const s9css = document.createElement('style');
+            s9css.textContent = `
+                .s9-shift-btn {
+                    background: rgba(0,242,255,0.06); border: 1px solid rgba(0,242,255,0.35);
+                    color: #9fe8ff; font-family: inherit; font-size: 10px; letter-spacing: 1px;
+                    padding: 5px 10px; cursor: pointer; transition: all .2s ease;
+                }
+                .s9-shift-btn:hover { background: rgba(0,242,255,0.16); box-shadow: 0 0 10px rgba(0,242,255,.35); }
+                .s9-shift-btn:disabled { opacity: .3; cursor: default; }
+            `;
+            document.head.appendChild(s9css);
+
+            const shiftValue = document.getElementById('s9-shift-value');
+            const shiftNote = document.getElementById('s9-shift-note');
+            const shiftInput = document.getElementById('s9-shift-input');
+
+            function saveState(bells) {
+                const ms = Math.round(bells * BELL_MS);
+                localStorage.setItem(OFFSET_KEY, String(ms));
+                if (bells === 0) {
+                    localStorage.removeItem(RETURN_KEY);
+                } else {
+                    // Визит вне настоящего: ровно 33 белла, отсчёт уже идёт
+                    localStorage.setItem(RETURN_KEY, String(Date.now() + Math.round(DWELL_LIMIT_BELLS * BELL_MS)));
+                }
+                lastInstant = -1;
+                renderedMonthKey = '';
+            }
+
+            function renderShift() {
+                const bells = getBells();
+                let text = `СДВИГ: ${bells >= 0 ? '+' : ''}${bells} БЕЛЛ`;
+
+                // Тонкий счётчик визита — без отдельного таймера
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (bells !== 0 && retAt) {
+                    const left = Math.max(0, Math.ceil((retAt - Date.now()) / BELL_MS));
+                    text += ` · ЗАДЕРЖКА: ${left}/33`;
+                    if (left <= 5) shiftNote.style.color = '#ff6b6b';
+                    else shiftNote.style.color = '#7eaab3';
+                }
+                shiftValue.textContent = text;
+
+                if (bells === 0) {
+                    shiftNote.textContent = '1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.';
+                } else if (bells > 0) {
+                    shiftNote.textContent = `АГЕНТ СМЕЩЁН ВПЕРЁД НА ${bells} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ БУДУЩУЮ ТОЧКУ ОРБИТЫ.`;
+                } else {
+                    shiftNote.textContent = `АГЕНТ СМЕЩЁН НАЗАД НА ${Math.abs(bells)} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ ПРОШЕДШИЙ ОТРЕЗОК.`;
+                }
+            }
+
+            function setOffset(bells) {
+                saveState(bells);
+                renderShift();
+            }
+
+            shiftPanel.querySelectorAll('.s9-shift-btn[data-d]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const d = parseInt(btn.dataset.d, 10);
+                    setOffset(d === 0 ? 0 : getBells() + d);
+                });
+            });
+            document.getElementById('s9-shift-go').addEventListener('click', () => {
+                const v = parseInt(shiftInput.value, 10);
+                if (!isNaN(v)) setOffset(v);
+            });
+            shiftInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') document.getElementById('s9-shift-go').click();
+            });
+
+            // Автовозврат: время вне настоящего истекло — анкер тянет обратно
+            function checkReturn() {
+                const bells = getBells();
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (bells !== 0 && retAt && Date.now() >= retAt) {
+                    saveState(0);
+                    renderShift();
+                    const log = document.getElementById('chrono-log');
+                    if (log) {
+                        const line = document.createElement('div');
+                        line.textContent = '> ПОДХОД К АНКЕРУ НАСТОЯЩЕГО. СИНХРОНИЗАЦИЯ ЗАВЕРШЕНА.';
+                        log.appendChild(line);
+                    }
+                }
+            }
+            setInterval(checkReturn, 500);
+            renderShift();
+
         })();
     </script>
 

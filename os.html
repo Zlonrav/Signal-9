@@ -403,6 +403,7 @@
                 `    <span class="token-tag">&lt;/div&gt;</span>`,
                 `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
                 `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+				`    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
 				`    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
                 `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"source-modal"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
                 `<span class="token-tag">&lt;/body&gt;</span>`,
@@ -422,7 +423,7 @@
             codeContent.innerHTML = codeLines.join('\n');
 
             // 4. Генерируем ровно 100 номеров строк
-            for (let i = 1; i <= 104; i++) {
+            for (let i = 1; i <= 105; i++) {
                 const span = document.createElement('span');
                 span.innerText = i;
                 lineNumbers.appendChild(span);
