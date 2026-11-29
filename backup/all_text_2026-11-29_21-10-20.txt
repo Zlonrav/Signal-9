@@ -205,6 +205,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\archive.html
             color: var(--neon); padding: 10px 20px; cursor: pointer;
             font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px;
             text-transform: uppercase; transition: 0.3s;
+            border-radius: 5px;
         }
         .page-tab.active { background: rgba(0, 242, 255, 0.1); border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
 
@@ -396,9 +397,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\chronometer.html
 	<script src="js/auth.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>СИГНАЛ-9 // ХРОНОМЕТР СИСТЕМЫ</title>
-    <link rel="stylesheet" type="text/css" href="/style.css">
-    <link rel="stylesheet" type="text/css" href="/style-tools.css">
-    <link rel="stylesheet" type="text/css" href="/style-chat-terminal.css">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="stylesheet" type="text/css" href="style-tools.css">
+    <link rel="stylesheet" type="text/css" href="style-chat-terminal.css">
 <style>
 :root {
     --neon: #00f2ff;
@@ -2516,8 +2517,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .modal-header .close-btn:hover { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
 
         .modal-body {
-            flex-grow: 1; display: flex; overflow: auto; padding: 20px;
-            background: #020508; font-size: 14px; line-height: 1.5; text-align: left;
+            flex-grow: 1; display: flex; overflow: auto; padding: 20px; 
+            background: #020508; font-size: 14px; line-height: 21px; text-align: left;
         }
         .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
         .modal-body::-webkit-scrollbar-track { background: #000; }
@@ -2526,13 +2527,21 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .line-numbers {
             display: flex; flex-direction: column; align-items: flex-end;
             padding-right: 15px; margin-right: 15px; border-right: 1px solid rgba(0, 242, 255, 0.2);
-            color: #555; user-select: none; font-size: 13px; font-family: 'JetBrains Mono', monospace;
+            color: #555; user-select: none; font-size: 14px; font-family: 'JetBrains Mono', monospace; 
         }
-        .line-numbers span { height: 21px; }
+		.line-numbers span {
+			height: 21px;
+			line-height: 21px;
+		}
 
-        .code-content {
-            margin: 0; white-space: pre; font-family: 'JetBrains Mono', monospace; color: #ccc;
-        }
+		.code-content {
+			margin: 0;
+			white-space: pre;
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 14px;
+			line-height: 21px;
+			color: #ccc;
+		}
 
         .token-tag { color: #00f2ff; }
         .token-attr { color: #ffaa00; }
@@ -2950,7 +2959,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
         <div id="read-view" class="hidden" style="width:100%; height:100%; position:relative;">
             <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
         </div>
-        <div id="number-labels"></div>
     </div>
 
     <div class="ui-footer">
@@ -4476,7 +4484,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         return data ? JSON.parse(data) : [];
     }
 
-    function savePhraseData(data) {
+    function renderArchiveGrid() {
         localStorage.setItem('s9_phrases_data', JSON.stringify(data));
     }
 
@@ -4615,7 +4623,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
     }
 
     document.addEventListener('DOMContentLoaded', initArchive);
-    // Обновление таймера телеметрии
     // Обновление таймера телеметрии
     setInterval(() => {
         const timerEl = document.getElementById('timer');
@@ -5050,8 +5057,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
                     window.cheatResetTelemetry();
 					// сбрасываем эталон и флаги частичной синхронизации
 					localStorage.removeItem('s9_telemetry_ref');
-					localStorage.removeItem('s9_telemetry_except');
-					localStorage.removeItem('s9_telemetry_except_freq');
                     localStorage.removeItem('s9_read_success_telemetry');
                     print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ СБРОШЕНА. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
                     setTimeout(() => { location.reload(); }, 1500);
@@ -5065,11 +5070,28 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 				const arg = cmd.split(' ')[1];
 
 				if (arg === '-1') {
-					...
+					if (typeof window.cheatFixTelemetryExcept === 'function') {
+						window.cheatFixTelemetryExcept();
+						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
+					} else {
+						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
+					}
+					return true;
 				}
 
 				if (!arg) {
-					...
+					if (typeof window.cheatFixTelemetry === 'function') {
+						window.cheatFixTelemetry();
+						localStorage.setItem('s9_telemetry_calibrated', 'true');
+						if (window.getTelemetryReference) {
+							localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
+						}
+						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
+						setTimeout(() => { location.reload(); }, 1500);
+					} else {
+						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
+					}
+					return true;
 				}
 
 				// Неизвестный аргумент — внятный отказ вместо «неизвестной команды»
@@ -5078,6 +5100,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 					return true;
 				}
 			}
+
 
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
 
@@ -7072,10 +7095,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\os.js
         codeLines.splice(randomIndex, 0, secretLine);
 
         // 3. Выводим код
-        codeContent.innerHTML = codeLines.join('\n');
+        const finalCode = codeLines.join('\n');
+        codeContent.innerHTML = finalCode;
 
-        // 4. Генерируем ровно 100 номеров строк
-        for (let i = 1; i <= 105; i++) {
+        // 4. Считаем точное число строк по переносам '\n'
+        const totalLines = finalCode.split('\n').length;
+        for (let i = 1; i <= totalLines; i++) {
             const span = document.createElement('span');
             span.innerText = i;
             lineNumbers.appendChild(span);
@@ -7884,23 +7909,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\telemetry.js
 			updateAudio();
 		};
 
-
-		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
-		window.cheatFixTelemetryExcept = function() {
-			const STEP = 10; // размер одного шага расхождения
-			for (const key in waves) {
-				waves[key].freq = reference.freq;
-				waves[key].phase = reference.phase;
-				waves[key].amp = reference.amp;
-				waves[key].offset = reference.offset;
-			}
-			// RED FREQ остаётся на один шаг от эталона
-			waves.red.freq = clamp(reference.freq - STEP, 0, 100);
-			isSolved = false;
-			updateUI();
-			updateAudio();
-		};
-
         window.telemetryCommand = function(cmd) {
             const parts = cmd.split(' ');
             
@@ -8579,20 +8587,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 }
                 return;
             }
-
-		function fmtShiftText() {
-			const v = parseInt(localStorage.getItem('s9_chrono_offset') || '0', 10);
-			const bells = isNaN(v) ? 0 : Math.round(v / 1337.3);
-			if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
-			const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
-			const abs = Math.abs(bells);
-			const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
-			const parts = [];
-			if (sxt) parts.push(sxt + ' SXT');
-			if (qnt) parts.push(qnt + ' QNT');
-			if (ins) parts.push(ins + ' INS');
-			return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
-		}
 			
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
@@ -9058,12 +9052,25 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\visual.js
 
 const initStarfield = () => {
     const canvas = document.getElementById('starfield');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let width, height, stars = [], particles = [];
+    let width = 0, height = 0, stars = [], particles = [];
 
     const resize = () => {
+        const oldW = width;
+        const oldH = height;
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
+
+        // Если окно увеличилось (например, закрыли DevTools) — пропорционально растягиваем координаты звёзд
+        if (oldW > 0 && oldH > 0 && stars.length > 0) {
+            const scaleX = width / oldW;
+            const scaleY = height / oldH;
+            stars.forEach(s => {
+                s.x *= scaleX;
+                s.y *= scaleY;
+            });
+        }
     };
 
     window.addEventListener('resize', resize);
@@ -9097,7 +9104,6 @@ const initStarfield = () => {
 
         // 1. Свечение звезды за краем (слева снизу)
         const starGlow = ctx.createRadialGradient(0, height, 0, 0, height, width * 0.8);
-        // Пульсация яркости звезды
         const pulse = Math.sin(now * 0.0005) * 0.02;
         starGlow.addColorStop(0, `rgba(0, 242, 255, ${0.08 + pulse})`);
         starGlow.addColorStop(0.5, `rgba(0, 50, 60, ${0.03 + pulse})`);
@@ -9105,7 +9111,7 @@ const initStarfield = () => {
         ctx.fillStyle = starGlow;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. Отрисовка звезд с орбитальным дрейфом (вращение вокруг центра звезды слева-снизу)
+        // 2. Отрисовка звезд с орбитальным дрейфом (вокруг нижнего левого угла)
         ctx.fillStyle = '#fff';
         stars.forEach(s => {
             ctx.globalAlpha = Math.abs(Math.sin(now * 0.001 + s.opacity * 10)) * 0.8;
@@ -9113,7 +9119,6 @@ const initStarfield = () => {
             ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
             ctx.fill();
 
-            // Движение по орбите (вокруг точки 0, height)
             const dx = s.x;
             const dy = s.y - height;
             const angle = Math.atan2(dy, dx) + s.orbitSpeed;
@@ -9121,9 +9126,15 @@ const initStarfield = () => {
             s.x = Math.cos(angle) * dist;
             s.y = Math.sin(angle) * dist + height;
 
-            if (s.x > width || s.y < 0) {
-                s.x = Math.random() * width;
-                s.y = Math.random() * height;
+            // При выходе за верхний или левый край — возвращаем на правый или нижний край
+            if (s.y < 0 || s.x < 0) {
+                if (Math.random() > 0.5) {
+                    s.x = width;
+                    s.y = Math.random() * height;
+                } else {
+                    s.x = Math.random() * width;
+                    s.y = height;
+                }
             }
         });
 

@@ -205,6 +205,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\archive.html
             color: var(--neon); padding: 10px 20px; cursor: pointer;
             font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px;
             text-transform: uppercase; transition: 0.3s;
+            border-radius: 5px;
         }
         .page-tab.active { background: rgba(0, 242, 255, 0.1); border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
 
@@ -393,11 +394,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\chronometer.html
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+	<script src="js/auth.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>СИГНАЛ-9 // ХРОНОМЕТР СИСТЕМЫ</title>
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-tools.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-chat-terminal.css">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="stylesheet" type="text/css" href="style-tools.css">
+    <link rel="stylesheet" type="text/css" href="style-chat-terminal.css">
 <style>
 :root {
     --neon: #00f2ff;
@@ -451,6 +453,16 @@ body.tools-page {
     background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
     background-size: 100% 2px;
     pointer-events: none;
+}
+
+/* --- МЯГКИЕ УГЛЫ --- */
+.chrono-panel,
+.guide-trigger-btn,
+.sct-progress-bar,
+.sct-progress-fill,
+.tact-item,
+.cal-day {
+    border-radius: 5px;
 }
 
 /* --- ВЕРХНЯЯ ПАНЕЛЬ: СЕКСТАНС / КВАНТ / ИНСТАНТ --- */
@@ -888,7 +900,7 @@ body.tools-page {
                     <span class="month-code" id="s9-month-code">01 // UNI</span>
                     <span class="month-name" id="s9-month-name">УНИС [000°–036°]</span>
                 </div>
-                <div class="cal-year-code" id="s9-year-code">Ω-2974 // ORB</div>
+                <div class="cal-year-code" id="s9-year-code">Ω-2858 // ORB</div>
             </div>
 
             <div class="cal-weekdays" id="s9-cal-weekdays"></div>
@@ -1201,8 +1213,8 @@ body.tools-page {
                     side: 'right',
                     slot: 2,
                     title: '06 // ОБРАТНЫЙ ОТСЧЕТ ОМЕГА',
-                    desc: 'Счетчик оставшихся витков (Орбисов) до финальной Точки Омега.',
-                    formula: 'СТАРТ ЭПОХИ: Ω-2974 → Ω-0000'
+                    desc: 'Счетчик оставшихся витков (Орбисов) до финальной Точки Омега. 1 Орбис ≈ 120 земных суток.',
+                    formula: 'СТАРТ ЭПОХИ: Ω-3030 → Ω-0000'
                 }
             ];
             function buildHudCallouts() {
@@ -1340,14 +1352,18 @@ body.tools-page {
                 const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
                 return isNaN(v) ? 0 : Math.round(v / BELL_MS);
             }
-            function setOffsetBells(bells) {
-                localStorage.setItem(OFFSET_KEY, String(Math.round(bells * BELL_MS)));
-                if (bells === 0) {
-                    localStorage.removeItem(RETURN_KEY);
-                } else {
-                    localStorage.setItem(RETURN_KEY, String(Date.now() + DWELL_LIMIT_BELLS * BELL_MS));
-                }
-            }
+			
+			function setOffsetBells(bells) {
+				localStorage.setItem(OFFSET_KEY, String(Math.round(bells * BELL_MS)));
+				if (bells === 0) {
+					// Возврат в настоящее — анкер снимается, бюджет обнуляется
+					localStorage.removeItem(RETURN_KEY);
+				} else if (!localStorage.getItem(RETURN_KEY)) {
+					// Бюджет на 33 белла выдаётся один раз при выходе из настоящего;
+					// последующие сдвиги его НЕ перезапускают
+					localStorage.setItem(RETURN_KEY, String(Date.now() + DWELL_LIMIT_BELLS * BELL_MS));
+				}
+			}
 
             // Автовозврат: анкер тянет агента обратно в настоящее
             setInterval(() => {
@@ -1397,7 +1413,7 @@ body.tools-page {
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
-                    if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                    if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                         window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
                     } else {
                         window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
@@ -1405,15 +1421,14 @@ body.tools-page {
                     return;
                 }
 
-
                 // Разблокировка + help
                 if (args[0] === '--bttf') {
                     if (args[1] !== 'id' || args[2] !== '3373' || args.length !== 3) {
                         window.printToConsole('<span class="err">ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.</span>');
                         return;
                     }
-                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === '1';
-                    localStorage.setItem('s9_chrono_bttf', '1');
+                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
+                    localStorage.setItem('s9_chrono_bttf', 'true');
                     if (!wasUnlocked) {
                         window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                     }
@@ -1423,7 +1438,7 @@ body.tools-page {
 
                 // Сдвиги
                 if (args[0] === '--back' || args[0] === '--forward') {
-                    if (localStorage.getItem('s9_chrono_bttf') !== '1') {
+                    if (localStorage.getItem('s9_chrono_bttf') !== 'true') {
                         window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ФОРМАТ: chrono --bttf id XXXX</span>');
                         return;
                     }
@@ -1855,671 +1870,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\edr.html
 </html>
 
 ====================================== end edr.html ====================================== 
-
-====================================== start hrl.html ====================================== 
-FILE: D:\OSPanel\home\signal-9.local\public\hrl.html 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СИГНАЛ-9 // ХРОНОМЕТР</title>
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-tools.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-chat-terminal.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/id/chronometer.css">
-<style>
-:root {
-    --neon: #00f2ff;
-    --neon-dim: rgba(0, 242, 255, 0.25);
-    --neon-bg: rgba(0, 18, 28, 0.78);
-    --ok: #00ff44;
-    --warn: #ffaa00;
-    --ent: #a200ff;
-}
-
-body.tools-page {
-    overflow: hidden;
-    height: 100vh;
-    margin: 0;
-    background-color: #010306;
-    background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    color: #fff;
-}
-
-.chrono-wrapper {
-    position: relative;
-    z-index: 10;
-    width: 640px;
-    max-width: 94vw;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    margin-top: 24px;
-}
-
-.chrono-panel {
-    background: var(--neon-bg);
-    border: 1px solid rgba(0, 242, 255, 0.35);
-    box-shadow: 0 0 25px rgba(0, 242, 255, 0.1), inset 0 0 20px rgba(0, 10, 18, 0.85);
-    padding: 18px 22px;
-    position: relative;
-    backdrop-filter: blur(4px);
-}
-
-.chrono-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
-    background-size: 100% 2px;
-    pointer-events: none;
-}
-
-/* --- ЧАСЫ --- */
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    border-bottom: 1px solid rgba(0, 242, 255, 0.2);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-}
-
-.badge-quadrant {
-    color: var(--neon);
-    font-weight: bold;
-    text-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
-}
-
-.sys-cycle-tag {
-    color: var(--ok);
-    font-size: 10px;
-}
-
-.main-time-display {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    margin: 8px 0 16px 0;
-}
-
-.time-segment {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.seg-value {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    color: #e6fbff;
-    text-shadow: 0 0 12px rgba(0, 242, 255, 0.45);
-}
-
-.seg-value.highlight {
-    color: var(--neon);
-    text-shadow: 0 0 16px var(--neon);
-}
-
-.seg-label {
-    font-size: 9px;
-    color: rgba(0, 242, 255, 0.65);
-    letter-spacing: 1.5px;
-    margin-top: 4px;
-}
-
-.time-divider {
-    font-size: 26px;
-    color: rgba(0, 242, 255, 0.4);
-    margin-bottom: 14px;
-}
-
-.sct-progress-wrap {
-    margin-bottom: 14px;
-}
-
-.sct-progress-info {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #9ad8e0;
-    margin-bottom: 5px;
-}
-
-.sct-progress-bar {
-    width: 100%;
-    height: 5px;
-    background: rgba(0, 242, 255, 0.1);
-    border: 1px solid rgba(0, 242, 255, 0.25);
-}
-
-.sct-progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--neon);
-    box-shadow: 0 0 10px var(--neon);
-    transition: width 0.4s ease;
-}
-
-/* --- 7 ТАКТОВ НЕДЕЛИ --- */
-.tacts-bar {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-}
-
-.tact-item {
-    border: 1px solid rgba(0, 242, 255, 0.2);
-    background: rgba(0, 12, 20, 0.7);
-    padding: 6px 4px;
-    text-align: center;
-    transition: 0.25s;
-}
-
-.tact-code {
-    display: block;
-    font-size: 10px;
-    font-weight: bold;
-    color: rgba(0, 242, 255, 0.6);
-}
-
-.tact-name {
-    display: block;
-    font-size: 8px;
-    color: #7799a1;
-    margin-top: 2px;
-}
-
-.tact-item.active {
-    border-color: var(--neon);
-    background: rgba(0, 242, 255, 0.18);
-    box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
-}
-
-.tact-item.active .tact-code {
-    color: var(--neon);
-    text-shadow: 0 0 8px var(--neon);
-}
-
-.tact-item.active .tact-name {
-    color: #fff;
-}
-
-/* --- КАЛЕНДАРЬ --- */
-.cal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 12px;
-}
-
-.month-code {
-    color: var(--neon);
-    font-size: 14px;
-    font-weight: bold;
-    margin-right: 8px;
-}
-
-.month-name {
-    font-size: 12px;
-    font-weight: normal;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: rgba(168, 207, 214, 0.65);
-}
-
-.cal-year-code {
-    font-size: 11px;
-    color: rgba(0, 242, 255, 0.7);
-    letter-spacing: 1px;
-}
-
-.cal-weekdays, .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-}
-
-.cal-weekdays {
-    margin-bottom: 6px;
-}
-
-.cal-wday {
-    text-align: center;
-    font-size: 9px;
-    color: rgba(0, 242, 255, 0.65);
-    padding: 3px 0;
-    border-bottom: 1px solid rgba(0, 242, 255, 0.15);
-}
-
-.cal-day {
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    border: 1px solid rgba(0, 242, 255, 0.14);
-    background: rgba(0, 10, 16, 0.6);
-    color: #a8cfd6;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.cal-day:hover:not(.empty) {
-    border-color: var(--neon);
-    background: rgba(0, 242, 255, 0.12);
-    color: #fff;
-}
-
-.cal-day.empty {
-    border-color: transparent;
-    background: transparent;
-    cursor: default;
-}
-
-.cal-day.today {
-    border-color: var(--ok);
-    background: rgba(0, 255, 68, 0.16);
-    color: var(--ok);
-    font-weight: bold;
-    box-shadow: 0 0 12px rgba(0, 255, 68, 0.3);
-}
-
-.cal-footer {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid rgba(0, 242, 255, 0.18);
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #7eaab3;
-}
-
-#console-toggle-btn {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    z-index: 100000;
-    background: rgba(0, 20, 30, 0.5);
-    border: 1px solid rgba(0, 242, 255, 0.3);
-    color: var(--neon);
-    padding: 8px 12px;
-    font-family: monospace;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-#console-toggle-btn:hover {
-    background: rgba(0, 242, 255, 0.1);
-}
-</style>
-</head>
-<body class="tools-page">
-
-    <canvas id="starfield"></canvas>
-    <div id="scanner-line"></div>
-    <div id="overlay-noise"></div>
-
-    <div id="sector-title">ХРОНОМЕТР СИСТЕМЫ // SECTOR SCT</div>
-
-    <div class="chrono-wrapper">
-        <!-- Верхняя панель: Часы (Сектанта / Квант / Инстант) -->
-        <div class="chrono-panel clock-panel">
-            <div class="panel-header">
-                <span class="badge-quadrant" id="s9-quadrant">КВАДРАНТ // ---</span>
-                <span class="sys-cycle-tag" id="s9-cycle-status">[ СИНХРОНИЗАЦИЯ... ]</span>
-            </div>
-
-            <div class="main-time-display">
-                <div class="time-segment">
-                    <span class="seg-value" id="s9-sct">SCT-0</span>
-                    <span class="seg-label">СЕКТАНТА (SCT)</span>
-                </div>
-                <span class="time-divider">//</span>
-                <div class="time-segment">
-                    <span class="seg-value highlight" id="s9-qnt">000</span>
-                    <span class="seg-label">КВАНТ (QNT)</span>
-                </div>
-                <span class="time-divider">:</span>
-                <div class="time-segment">
-                    <span class="seg-value" id="s9-ins">00</span>
-                    <span class="seg-label">ИНСТАНТ (INS)</span>
-                </div>
-            </div>
-
-            <div class="sct-progress-wrap">
-                <div class="sct-progress-info">
-                    <span id="s9-sct-name">СЕКТАНТА 00</span>
-                    <span id="s9-sct-percent">0% ВАХТЫ</span>
-                </div>
-                <div class="sct-progress-bar">
-                    <div class="sct-progress-fill" id="s9-sct-bar"></div>
-                </div>
-            </div>
-
-            <!-- Полоса 7 тактов недели -->
-            <div class="tacts-bar" id="s9-tacts-bar"></div>
-        </div>
-
-        <!-- Нижняя панель: Календарь месяца -->
-        <div class="chrono-panel calendar-panel">
-            <div class="cal-header">
-                <div class="cal-month-title">
-                    <span class="month-code" id="s9-month-code">00 // ---</span>
-                    <span class="month-name" id="s9-month-name">ЗАГРУЗКА</span>
-                </div>
-                <div class="cal-year-code" id="s9-year-code">ЦИКЛ 2026</div>
-            </div>
-
-            <div class="cal-weekdays" id="s9-cal-weekdays"></div>
-            <div class="cal-grid" id="s9-cal-grid"></div>
-
-            <div class="cal-footer">
-                <span id="s9-full-stamp">STAMP: --.--.-- // --:--</span>
-                <span class="cal-hint" id="s9-day-info">ТЕКУЩИЙ УЗЕЛ ВРЕМЕНИ</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="audio-control-fixed" id="audio-toggle">
-        <span id="audio-status-icon">○</span>
-        <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>
-    </div>
-
-    <button id="console-toggle-btn">&gt;_</button>
-
-    <script src="https://signal-9.ru//js/loader.js"></script>
-    <script src="https://signal-9.ru//id/chronometer.js"></script>
-	<script>
-		(function () {
-			const OMEGA_TARGET_YEAR = 5000;
-
-			const MONTHS_S9 = [
-				{ num: '01', code: 'UNI', name: 'Унис',        quadrant: 'АЛЬФА // ОСЬ' },
-				{ num: '02', code: 'DUO', name: 'Дуолис',      quadrant: 'АЛЬФА // ОСЬ' },
-				{ num: '03', code: 'TRI', name: 'Триарис',     quadrant: 'АЛЬФА // ОСЬ' },
-				{ num: '04', code: 'QUA', name: 'Квартор',     quadrant: 'БЕТА // ВЕКТОР' },
-				{ num: '05', code: 'QUI', name: 'Квинтор',     quadrant: 'БЕТА // ВЕКТОР' },
-				{ num: '06', code: 'SXT', name: 'Секстор',     quadrant: 'БЕТА // ВЕКТОР' },
-				{ num: '07', code: 'SEP', name: 'Септон',      quadrant: 'ГАММА // ЭНЕРГИЯ' },
-				{ num: '08', code: 'OCT', name: 'Октон',       quadrant: 'ГАММА // ЭНЕРГИЯ' },
-				{ num: '09', code: 'NON', name: 'Нонон',       quadrant: 'ГАММА // ЭНЕРГИЯ' },
-				{ num: '10', code: 'DEC', name: 'Децимар',     quadrant: 'ДЕЛЬТА // ДАЛЬНИЙ КОСМОС' },
-				{ num: '11', code: 'UND', name: 'Ундецимар',   quadrant: 'ДЕЛЬТА // ДАЛЬНИЙ КОСМОС' },
-				{ num: '12', code: 'DUD', name: 'Дуодецимар',  quadrant: 'ДЕЛЬТА // ДАЛЬНИЙ КОСМОС' }
-			];
-
-			const TACTS_S9 = [
-				{ num: '01', code: 'PRM', name: 'Примум' },
-				{ num: '02', code: 'BIN', name: 'Бинум' },
-				{ num: '03', code: 'TRC', name: 'Терциум' },
-				{ num: '04', code: 'QRT', name: 'Квартум' },
-				{ num: '05', code: 'QNT', name: 'Квинтум' },
-				{ num: '06', code: 'SXT', name: 'Секстум' },
-				{ num: '07', code: 'SPT', name: 'Септимум' }
-			];
-
-			const SECTANTS_S9 = [
-				{ id: 1, code: 'SCT-1', title: 'СЕКТАНТА 01 (00:00 — 03:59)', meaning: 'ХОЛОДНЫЙ ДРЕЙФ // СОН ЯДРА' },
-				{ id: 2, code: 'SCT-2', title: 'СЕКТАНТА 02 (04:00 — 07:59)', meaning: 'ИНИЦИАЛИЗАЦИЯ // КАЛИБРОВКА ШИН' },
-				{ id: 3, code: 'SCT-3', title: 'СЕКТАНТА 03 (08:00 — 11:59)', meaning: 'ВЕКТОР АЛЬФА // ПЕРВИЧНЫЙ ПОТОК' },
-				{ id: 4, code: 'SCT-4', title: 'СЕКТАНТА 04 (12:00 — 15:59)', meaning: 'ПИК РЕЗОНАНСА // АПОГЕЙ СИГНАЛА' },
-				{ id: 5, code: 'SCT-5', title: 'СЕКТАНТА 05 (16:00 — 19:59)', meaning: 'ВЕКТОР БЕТА // ВТОРИЧНЫЙ КОНТУР' },
-				{ id: 6, code: 'SCT-6', title: 'СЕКТАНТА 06 (20:00 — 23:59)', meaning: 'ДАМП ПАМЯТИ // ЗАТУХАНИЕ КАНАЛА' }
-			];
-
-			function pad(num, size) {
-				return String(num).padStart(size, '0');
-			}
-
-			function getS9DateTime(date = new Date()) {
-				const hours = date.getHours();
-				const minutes = date.getMinutes();
-				const seconds = date.getSeconds();
-
-				const sctIndex = Math.floor(hours / 4); // 0..5
-				const sectant = SECTANTS_S9[sctIndex];
-				const qnt = (hours % 4) * 60 + minutes; // 0..239
-				const ins = seconds; // 0..59
-				const sctProgress = (((qnt * 60 + ins) / (240 * 60)) * 100).toFixed(1);
-
-				const realYear = date.getFullYear();
-				const omegaYearsLeft = Math.max(0, OMEGA_TARGET_YEAR - realYear);
-				const omegaCode = `Ω-${omegaYearsLeft}`;
-
-				const month = MONTHS_S9[date.getMonth()];
-				const jsDay = date.getDay(); // 0 (Вс) .. 6 (Сб)
-				const tactIndex = jsDay === 0 ? 6 : jsDay - 1; // 0 (Примум) .. 6 (Септимум)
-				const tact = TACTS_S9[tactIndex];
-
-				return {
-					realYear,
-					omegaYearsLeft,
-					omegaCode,
-					day: date.getDate(),
-					month,
-					tact,
-					tactIndex,
-					sectant,
-					qnt: pad(qnt, 3),
-					ins: pad(ins, 2),
-					sctProgress
-				};
-			}
-
-			let renderedMonthKey = '';
-
-			function renderTacts(activeIndex) {
-				const container = document.getElementById('s9-tacts-bar');
-				if (!container) return;
-				container.innerHTML = TACTS_S9.map((t, idx) => `
-					<div class="tact-item ${idx === activeIndex ? 'active' : ''}">
-						<span class="tact-code">${t.num} // ${t.code}</span>
-						<span class="tact-name">${t.name}</span>
-					</div>
-				`).join('');
-			}
-
-			function renderCalendar(now, s9) {
-				const key = `${s9.omegaCode}-${s9.month.code}-${s9.day}`;
-				if (renderedMonthKey === key) return;
-				renderedMonthKey = key;
-
-				const weekdaysEl = document.getElementById('s9-cal-weekdays');
-				const gridEl = document.getElementById('s9-cal-grid');
-				const infoEl = document.getElementById('s9-day-info');
-
-				weekdaysEl.innerHTML = TACTS_S9.map(t => `<div class="cal-wday">${t.code}</div>`).join('');
-
-				const firstDayJs = new Date(s9.realYear, now.getMonth(), 1).getDay();
-				const startOffset = firstDayJs === 0 ? 6 : firstDayJs - 1;
-				const daysInMonth = new Date(s9.realYear, now.getMonth() + 1, 0).getDate();
-
-				let cellsHtml = '';
-				for (let i = 0; i < startOffset; i++) {
-					cellsHtml += `<div class="cal-day empty"></div>`;
-				}
-
-				for (let d = 1; d <= daysInMonth; d++) {
-					const cellDate = new Date(s9.realYear, now.getMonth(), d);
-					const cellJsDay = cellDate.getDay();
-					const cellTact = TACTS_S9[cellJsDay === 0 ? 6 : cellJsDay - 1];
-					const isToday = d === s9.day;
-
-					cellsHtml += `
-						<div class="cal-day ${isToday ? 'today' : ''}" 
-							 data-day="${pad(d, 2)}" 
-							 data-tact="${cellTact.code} (${cellTact.name})">
-							${pad(d, 2)}
-						</div>
-					`;
-				}
-
-				gridEl.innerHTML = cellsHtml;
-
-				const defaultInfo = `ТЕКУЩИЙ УЗЕЛ: ${pad(s9.day, 2)}.${s9.month.code} // ${s9.tact.name.toUpperCase()}`;
-
-				gridEl.querySelectorAll('.cal-day:not(.empty)').forEach(cell => {
-					cell.addEventListener('mouseenter', () => {
-						infoEl.textContent = `УЗЕЛ ${cell.dataset.day}.${s9.month.code} // ${cell.dataset.tact.toUpperCase()}`;
-					});
-					cell.addEventListener('mouseleave', () => {
-						infoEl.textContent = defaultInfo;
-					});
-				});
-
-				infoEl.textContent = defaultInfo;
-			}
-
-			function updateChronometer() {
-				const now = new Date();
-				const s9 = getS9DateTime(now);
-
-				document.getElementById('s9-quadrant').textContent = `КВАДРАНТ ${s9.month.quadrant}`;
-				document.getElementById('s9-cycle-status').textContent = `[ ${s9.sectant.meaning} ]`;
-
-				document.getElementById('s9-sct').textContent = s9.sectant.code;
-				document.getElementById('s9-qnt').textContent = s9.qnt;
-				document.getElementById('s9-ins').textContent = s9.ins;
-
-				document.getElementById('s9-sct-name').textContent = s9.sectant.title;
-				document.getElementById('s9-sct-percent').textContent = `${s9.sctProgress}% ВАХТЫ`;
-				document.getElementById('s9-sct-bar').style.width = `${s9.sctProgress}%`;
-
-				document.getElementById('s9-month-code').textContent = s9.month.code;
-				document.getElementById('s9-month-name').textContent = s9.month.name;
-				document.getElementById('s9-year-code').textContent = `${s9.omegaCode} // ANN`;
-
-				document.getElementById('s9-full-stamp').textContent =
-					`STAMP: ${pad(s9.day, 2)}.${s9.month.code}.${s9.omegaCode} // ${s9.sectant.code} ${s9.qnt}:${s9.ins}`;
-
-				renderTacts(s9.tactIndex);
-				renderCalendar(now, s9);
-			}
-
-			window.Signal9Time = { getNow: getS9DateTime };
-
-			updateChronometer();
-			setInterval(updateChronometer, 1000);
-		})();
-	</script>
-</body>
-</html>
-
-====================================== end hrl.html ====================================== 
-
-====================================== start ind.html ====================================== 
-FILE: D:\OSPanel\home\signal-9.local\public\ind.html 
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА</title>
-    <link rel="icon" href="https://signal-9.ru/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-tools.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-chat-terminal.css">
-    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/id/style.css">
-</head>
-<body class="tools-page">
-    <div class="chat-system">
-        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
-        <div id="answer-field" class="answer-field"></div>
-    </div>
-    <canvas id="starfield"></canvas>
-    <div id="scanner-line"></div>
-    <div id="overlay-noise"></div>
-    <div id="sector-title">ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01</div>
-    <div class="terminal-wrapper">
-        <div id="os-shield-overlay">
-            <div class="shield-shaker">
-                <div class="shield-container">
-                    <div class="shield-base">
-                        <div class="grid-bg"></div>
-                        <div class="rotator">
-                            <div class="bracket b2"></div>
-                            <div class="bracket b4"></div>
-                        </div>
-                        <div class="shield-text">
-                            <h2>ДОСТУП ЗАБЛОКИРОВАН</h2>
-                            <p>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="main-layout" id="os-desktop" style="display: none;">
-            <div class="left-panel">
-                <div class="grid-container">
-                    <div class="grid-wrapper" id="gridWrapper">
-                        <div class="qubit-grid" id="qubitGrid"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="monitor-panel">
-                <div class="tabs-container" id="layerTabs"></div>
-                <div class="sys-stats">
-                    <div class="stat-row">
-                        <div class="stat-label">
-                            <span>ЗАГРУЗКА CPU</span>
-                            <span id="valCpu">0%</span>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="barCpu"></div>
-                        </div>
-                    </div>
-                    <div class="stat-row">
-                        <div class="stat-label">
-                            <span>ОПЕРАТИВНАЯ ПАМЯТЬ</span>
-                            <span id="valRam">0%</span>
-                        </div>
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="barRam"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="log-box" id="logBox"></div>
-            </div>
-        </div>
-    </div>
-    <div class="audio-control-fixed" id="audio-toggle">
-        <span id="audio-status-icon">○</span>
-        <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>
-    </div>
-    <button id="console-toggle-btn">&gt;_</button>
-    <div class="kernel-telemetry" data-sector="01" data-node="SIGNAL-9">
-        <span class="sync-flag" data-status="READY"></span>
-        <span class="buffer-mode" data-stream="ACTIVE"></span>
-        <span class="cipher-layer" data-protocol="Q-NET"></span>
-        <span class="core-hash" data-verify="TRUE"></span>
-        <span class="link-state" data-channel="SECURE"></span>
-        <span class="mem-alloc" data-block="0x00F2FF"></span>
-        <span class="bus-clock" data-freq="149.6MHz"></span>
-    <!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 -->
-        <span class="gate-lock" data-level="ALPHA"></span>
-        <span class="node-ping" data-latency="0ms"></span>
-        <span class="trace-id" data-session="INIT"></span>
-        <span class="sys-guard" data-shield="ON"></span>
-    </div>
-    <script src="https://signal-9.ru/id/loader.js"></script>
-    <script src="id/console.js"></script>
-    <script src="https://signal-9.ru/js/os.js"></script>
-    <div id="source-modal"></div>
-</body>
-</html>
-====================================== end ind.html ====================================== 
 
 ====================================== start index.html ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\index.html 
@@ -3167,8 +2517,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .modal-header .close-btn:hover { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
 
         .modal-body {
-            flex-grow: 1; display: flex; overflow: auto; padding: 20px;
-            background: #020508; font-size: 14px; line-height: 1.5; text-align: left;
+            flex-grow: 1; display: flex; overflow: auto; padding: 20px; 
+            background: #020508; font-size: 14px; line-height: 21px; text-align: left;
         }
         .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
         .modal-body::-webkit-scrollbar-track { background: #000; }
@@ -3177,13 +2527,21 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .line-numbers {
             display: flex; flex-direction: column; align-items: flex-end;
             padding-right: 15px; margin-right: 15px; border-right: 1px solid rgba(0, 242, 255, 0.2);
-            color: #555; user-select: none; font-size: 13px; font-family: 'JetBrains Mono', monospace;
+            color: #555; user-select: none; font-size: 14px; font-family: 'JetBrains Mono', monospace; 
         }
-        .line-numbers span { height: 21px; }
+		.line-numbers span {
+			height: 21px;
+			line-height: 21px;
+		}
 
-        .code-content {
-            margin: 0; white-space: pre; font-family: 'JetBrains Mono', monospace; color: #ccc;
-        }
+		.code-content {
+			margin: 0;
+			white-space: pre;
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 14px;
+			line-height: 21px;
+			color: #ccc;
+		}
 
         .token-tag { color: #00f2ff; }
         .token-attr { color: #ffaa00; }
@@ -3538,9 +2896,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
         .dot:nth-child(7) .dot-order { bottom: -25px; left: -25px; }
         .dot:nth-child(8) .dot-order { bottom: -30px; left: 50%; transform: translateX(-50%); }
         .dot:nth-child(9) .dot-order { bottom: -25px; right: -25px; }
-        
-        /* ИСПРАВЛЕНО: добавили .dot перед nth-child(9) */
-        .dot:nth-child(9) .dot-order { bottom: -15px; right: -15px; }
 
         /* Стили для режима обучения Архива */
         body.training-mode {
@@ -3604,7 +2959,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
         <div id="read-view" class="hidden" style="width:100%; height:100%; position:relative;">
             <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
         </div>
-        <div id="number-labels"></div>
     </div>
 
     <div class="ui-footer">
@@ -3634,14 +2988,11 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
 
         // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
         let trainingIndex = 0;
-        // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
         const TRAINING_WORDS = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
         window.isTrainingSuccessAnimating = false; // Блокировка кликов во время паузы
         window.addEventListener('start_archive_training', () => {
             document.body.classList.add('training-mode');
             trainingIndex = 0;
-            expectedWord = "";
-            expectedIndices = [];
             const label = document.getElementById('statusLabel');
             if (label) {
                 label.innerText = "ОЖИДАНИЕ ВВОДА ТЕКСТА...";
@@ -3866,7 +3217,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
                     // ---------------------------------
 
                 } else if (readIndices.length >= 5) {
-                    statusLabel.innerText = "НЕ РАСПОЗНАННО";
+                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
                     statusLabel.classList.add('error-state');
                 } else {
                     statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
@@ -4625,840 +3976,6 @@ path {
 
 ====================================== end style.css ====================================== 
 
-====================================== start scenario-2.md ====================================== 
-FILE: D:\OSPanel\home\signal-9.local\public\scenario-2.md 
------------------------------------------------
-АКТУАЛЬНЫЙ
------------------------------------------------
-
-# СЦЕНАРИЙ И ТЕХНИЧЕСКАЯ ДОКУМЕНТАЦИЯ ИГРЫ «СИГНАЛ-9»
-
-## ЧАСТЬ 1: ПОДРОБНЫЙ СЦЕНАРИЙ И ПРОХОЖДЕНИЕ
-
-### ВВЕДЕНИЕ
-Игрок выступает в роли автономного ИИ-модуля станции «Сигнал-9». Главная глобальная цель игры — восстановить работоспособность станции и найти ключ-пароль для дешифровки сигнала, чтобы станция снова могла «читать» данные. Управление происходит через выпадающую консоль (`~`) и системный журнал.
-
-### ЭТАП 1: АВТОРИЗАЦИЯ (`login.html`)
-1. **Задача:** Нарисовать Трассит (графический ключ).
-2. **Решение:** Ключ — слово «ТРАССИТ». Узнать его можно в консоли через `help login` -> переход в `tools.html`, где в режиме «Текст» можно ввести «ТРАССИТ» и посмотреть порядок точек. Затем вернуться и соединить их.
-3. **Результат:** Появляется надпись «ДОСТУП РАЗРЕШЕН», ставится `s9_access_granted = true`, переход на `index.html`.
-
-### ЭТАП 2: ЯЗЫКОВОЙ СБОЙ (`index.html`)
-1. **Интерфейс:** Глифы трясутся, текст `ERR_DATA`, телеметрия в машинном коде.
-2. **Журнал:** Ошибка `AttributeError: 'DigitalBeing' object has no attribute 'human_lang'`. Автоматически открывается консоль.
-3. **Решение:** Ввести `system --help`, затем `system --lang human`.
-4. **Результат:** `s9_lang_human = true`, страница перезагружается, интерфейс становится на русском.
-
-### ЭТАП 3: ЗАШИФРОВАННЫЙ СИГНАЛ (`index.html` -> `map.html`)
-1. **Интерфейс:** Интерфейс на русском. Глифы крутятся, но **подписи под ними — это недешифрованный мусор** (зашифрованный текст). Журнал сообщает, что ключ-пароль отсутствует.
-2. **Действие:** В консоли ввести `map`.
-3. **Карта:** Узел «БАЗА ДАННЫХ» (Архив) горит красным (`ERROR`). Архив переполнен. Ввести `archive`.
-
-### ЭТАП 4: ОБУЧЕНИЕ АРХИВА (`archive.html` -> `tools.html`)
-1. **Архив:** Выдает ошибку буфера. Журнал просит обучить автосохранение в Инженерном терминале.
-2. **Действие:** Игрок переходит в `tools.html` (по команде `terminal`). В консоли вводит `help archive` (получает наводку на `archive --traning`).
-3. **Обучение:** Вводит `archive --traning` (терминал желтеет). В консоли вводит `archive --traning word`, чтобы получить список из 5 слов (ХАБ, ГЛИФ, ПУЛЬТ, СЕРВЕР, КОНСОЛЬ).
-4. **Механика:** Игрок вводит слово в режиме «Текст» (смотрит на эталон), переключает тумблер на «Трассит» и рисует глиф. Система засчитывает **только нарисованный** глиф.
-5. **Результат:** После 5 слов ставится `s9_archive_calibrated = true` (терминал синеет). Архив получает 1 базовую фразу.
-
-### ЭТАП 5: НАКОПИТЕЛЬНЫЙ БУФЕР И ОС (`archive.html` -> `os.html`)
-1. **Архив:** Игрок заходит в Архив. Видит вкладки «НАКОПИТЕЛЬНЫЙ БУФЕР» и «СЕКТОР ВЕРИФИКАЦИИ».
-2. **Ожидание:** В Буфере накапливаются фразы. Сектор верификации выдает «ОШИБКА ВЕРИФИКАЦИИ. КЛЮЧ-ПАРОЛЬ НЕ НАЙДЕН».
-3. **Переход:** Как только накапливается 3 фразы (1 базовая + 2 новые), ставится `s9_archive_fixed = true`. ОС на карте становится доступной.
-4. **ОС:** Переход в `os.html`. Консоль блокируется. Ввод `login --id 0x7f930cb4ddb0` (или через `self --id`). Чиним 7 кубитов командой `os --reset qubit rXcY`.
-5. **Сбой:** После 7-го кубита — критический сбой. `s9_edr_os_trigger = true`. Переход в EDR.
-
-### ЭТАП 6: EDR И РЕМОНТ ЯДРА (`edr.html` -> `map.html` -> `core.html`)
-1. **EDR:** 3 этапа уравнений. Ввод `edr --answer <число>`. При успехе `s9_os_fixed = true`.
-2. **Охлаждение:** На карте Ядро желтое. Чтение журнала (5 шагов) запускает таймер на 64 секунды (`s9_core_timer_start`). После перегрева Ядро краснеет (`s9_core_overheated = true`).
-3. **Ядро:** Переход в `core.html`. Ввод `help core` (получение уравнений). Решение системы. Ввод `core --position rt [X], lt [-X]...` и `core --position sync`. Ядро зеленеет, `s9_core_fixed = true`, страница перезагружается. Телеметрия разблокирована.
-
-### ЭТАП 7: ТЕЛЕМЕТРИЯ И КЛЮЧ (`telemetry.html`)
-1. **Телеметрия:** 4 волны (Белая + RGB). Параметры генерируются случайно при загрузке.
-2. **Решение:** Игрок использует `telemetry --read target`, `telemetry --set ...` и `telemetry --toggle ...` (или кликает по названиям волн). Значения ограничены безопасными лимитами (Clamp).
-3. **Результат:** Волны синхронизируются, `s9_telemetry_calibrated = true`.
-4. **ФИНАЛ (Задел на будущее):** Игрок получает Ключ-Пароль (Соль). При вводе ставится `s9_salt_found = true`. Мусор в глифах превращается в нормальный текст. Архив начинает верификацию.
-
----
-
-## ЧАСТЬ 2: СУПЕР-ПОДРОБНЫЙ ЧЕК-ЛИСТ (ДЛЯ ТЕСТИРОВАНИЯ)
-
-### Общие проверки
-- [ ] Все страницы открываются без ошибок в консоли браузера (F12).
-- [ ] Route Guard в `auth.js` работает (нельзя открыть ОС без Архива, Ядро без ОС и т.д.).
-- [ ] Приоритет «Тюрьмы EDR» срабатывает выше Route Guard.
-
-### 1. Логин и Хаб (`login.html`, `index.html`)
-- [ ] Рисование Трассита пускает в игру.
-- [ ] `system --lang human` перезагружает страницу.
-- [ ] После перезагрузки подписи глифов — это абракадабра (недешифрованный сигнал). В `tools.html` эталонные 5 слов видны нормально, остальные — тоже абракадабра.
-
-### 2. Архив и Терминал (`map.html`, `archive.html`, `tools.html`)
-- [ ] `help archive` в консоли дает наводку на `archive --traning`.
-- [ ] `archive --traning` делает терминал желтым, `archive --traning word` выводит список из 5 слов.
-- [ ] В режиме «Текст» точки нумеруются. В режиме «Трассит» (во время обучения) глиф засчитывается только после ручного рисования.
-- [ ] При успехе глиф висит 3 секунды с надписью `"СЛОВО" - ИЗУЧЕНО`, затем экран очищается.
-- [ ] После 5 слов терминал синеет, в Архиве появляется 1 базовая фраза.
-- [ ] Вкладка «НАКОПИТЕЛЬНЫЙ БУФЕР» работает. Вкладка «СЕКТОР ВЕРИФИКАЦИИ» показывает красную ошибку (пока нет Соли).
-- [ ] После накопления 3 фраз Архив починен (`s9_archive_fixed = true`).
-
-### 3. ОС и EDR (`os.html`, `edr.html`)
-- [ ] Вход в ОС по команде `os` (когда Архив починен).
-- [ ] `login --id` работает только в ОС. Консоль разблокируется.
-- [ ] Починка 7 кубитов вызывает переход в EDR.
-- [ ] EDR не закрывается по тильде (только по крестику/завершению). Навигация заблокирована.
-
-### 4. Ядро и Телеметрия (`core.html`, `telemetry.html`)
-- [ ] Таймер охлаждения Ядра (64с) работает. По истечении Ядро краснеет.
-- [ ] `help core` выдает уравнения. `core --position sync` перезагружает страницу (при повторном вводе — «ЯДРО СТАБИЛЬНО»).
-- [ ] В телеметрии волны генерируются случайно. Кнопки RED/GREEN/BLUE глушат звук и скрывают волну.
-- [ ] Лимиты параметров (Clamp) не дают выкрутить частоту в ультразвук.
-- [ ] Победа в телеметрии ставит флаг.
-
-### 5. Сохранения и Читы (`cheats.js`)
-- [ ] `save` / `load` работают корректно (Base64).
-- [ ] `reset_archive` / `fix_archive` / `calibrate_archive` корректно управляют обучением (чистят флаги `s9_archive_training` и фразы).
-- [ ] `fix_telemetry` / `reset_telemetry` работают на странице телеметрии.
-
----
-
-## ЧАСТЬ 3: МАКСИМАЛЬНО ПОДРОБНЫЙ ДАМП ЧАТА (ТЕХНИЧЕСКАЯ АРХИТЕКТУРА)
-
-### 1. Структура проекта (Файлы)
-- **HTML:** `index.html`, `login.html`, `map.html`, `archive.html`, `tools.html`, `os.html`, `edr.html`, `core.html`, `telemetry.html`, `404.html`, `template.html`.
-- **JS:** `auth.js`, `audio.js`, `config.js`, `glyph.js`, `journal.js`, `terminal.js`, `ui.js`, `visual.js`, `loader.js`, `archive.js`, `core.js` (логика Хаба), `cheats.js`, `sync.js`, `os.js`, `edr.js`, `map.js`, `reactor.js`, `telemetry.js`.
-- **CSS:** `style.css`, `style-tools.css`, `style-chat-terminal.css`, `style-terminal.css`.
-
-### 2. Глобальные флаги `localStorage` (`s9_...`)
-- `s9_access_granted` (Логин пройден)
-- `s9_lang_human` (Язык восстановлен)
-- `s9_map_visited` (Карта посещена)
-- `s9_archive_training` (Терминал в желтом режиме обучения)
-- `s9_glyph_<СЛОВО>` (Флаг изучения конкретного слова: `s9_glyph_ХАБ`, `s9_glyph_ГЛИФ` и т.д.)
-- `s9_archive_calibrated` (Обучение Архива пройдено, 1 фраза в буфере)
-- `s9_archive_baseline_count` (Количество базовых фраз, сейчас `1`)
-- `s9_archive_fixed` (Архив накопил нужное количество фраз и починен)
-- `s9_phrases_data` (Массив фраз в Архиве)
-- `s9_salt_found` (Ключ-пароль найден. Отключает шифрование текста)
-- `s9_os_captcha` (ID введен)
-- `s9_os_broken_qubits` (Массив сломанных кубитов)
-- `s9_os_fixed` (ОС починена)
-- `s9_edr_os_trigger` (Триггер EDR после ОС)
-- `s9_edr_os_passed` (EDR пройден)
-- `s9_core_timer_start` (Время запуска таймера охлаждения)
-- `s9_core_overheated` (Ядро перегрето / Красное)
-- `s9_core_fixed` (Ядро починено / Зеленое)
-- `s9_telemetry_calibrated` (Телеметрия синхронизирована)
-
-*(Мертвые флаги `s9_emergency_*`, `s9_os_errors`, `s9_core_warning_read` полностью удалены).*
-
-### 3. Механика шифрования (Подменная соль)
-- **`js/glyph.js`**: Функция `getWrongLabel(word)`.
-  - Если `s9_salt_found === 'true'`, возвращает нормальное слово.
-  - Если слово есть в массиве `VOCABULARY` (5 эталонных слов), возвращает его (оно вшито в терминал).
-  - Для всех остальных слов использует хэш-функцию с солью `7777` и выдает случайный набор кириллицы той же длины.
-- Применяется в `core.js` (вывод глифов в Хабе), `archive.js` (вывод в буфере) и `tools.html` (вывод не-эталонных слов).
-
-### 4. Логика Терминала (`terminal.js`, `tools.html`)
-- **Punto Switcher Fix:** `keydown` проверяет `e.code === 'Backquote'`. Если фокус в `input`, консоль не закрывается (чтобы можно было печатать букву «ё»), но `Escape` всегда закрывает консоль.
-- **Команды:** `help archive`, `help terminal` выводят наводки. `archive --traning` включает обучение. `archive --traning word` выводит список слов.
-- **Режим Трассит:** В `tools.html` засчитывается только ручное рисование. При успехе глиф висит 3 секунды (`isTrainingSuccessAnimating = true` блокирует клики).
-
-### 5. Логика Архива (`archive.js`)
-- **НАКОПИТЕЛЬНЫЙ БУФЕР:** Принимает фразы из `sync.js`. Ждет, пока `phrases.length >= baseline + 2` (то есть 3 фразы). Затем ставит `s9_archive_fixed = true`.
-- **СЕКТОР ВЕРИФИКАЦИИ:** Если `s9_salt_found !== 'true'`, сетка скрывается, поверх рендерится плашка `ОШИБКА ВЕРИФИКАЦИИ` с текстом об отсутствии ключа и ожидании сигнала с Хаба «СИГНАЛ-0».
-
-### 6. Логика Ядра (`reactor.js`)
-- `checkCorePosition` и `syncCore` доступны всегда.
-- Если `s9_core_fixed === 'true'`, функции не ломаются, а пишут в консоль `[OK] ЯДРО СТАБИЛЬНО`.
-- После `syncCore` страница перезагружается через 2 секунды (`location.reload()`).
-
-### 7. Логика Телеметрии (`telemetry.js`)
-- **Генерация:** `getRandomParams()` генерирует стартовые параметры для всех 4 волн в узком диапазоне (20..35 freq, -90..90 phase и т.д.).
-- **Clamp:** В `telemetryCommand` при `--set` срабатывает ограничение: freq (0-100), phase (-180..180), amp (0-150), offset (-125..125).
-- **Интерфейс:** Клик по тексту `RED WAVE` / `GREEN WAVE` / `BLUE WAVE` вызывает `toggleWave(color)`, который скрывает волну и глушит звук.
-- **Аудио:** В `createAudioNode` используется `osc.type = 'triangle'`, фильтр `lowpass` (2000 Гц) и `detune = 10` для объемного хорового звучания.
-- **Читы:** `window.cheatFixTelemetry()` и `window.cheatResetTelemetry()`.
-
-### 8. Читы (`cheats.js`)
-- `save` / `load <base64>`: работа с сохранениями.
-- `fix_lang`: ставит `s9_lang_human`.
-- `fix_archive`: выдает флаги обучения и починки, перекидывает в Архив.
-- `calibrate_archive`: только калибрует (1 базовая фраза).
-- `reset_archive`: чистит все флаги Архива, включая `s9_archive_training`.
-- `fix_os`: ставит капчу, чинит кубиты. Если EDR пройден — чинит ОС. Если нет — вызывает EDR.
-- `reset_os`: сбрасывает ОС и EDR.
-- `reset_core`: сбрасывает Ядро в желтое состояние.
-- `reset_telemetry`: генерирует новые волны (через `window.cheatResetTelemetry`).
-- `clear_memory`: полная очистка `localStorage` (с подтверждением Y/N).
-
-
------------------------------------------------
-ПРОШЛАЯ ВЕРСИЯ
------------------------------------------------
-
-# СЦЕНАРИЙ И ТЕХНИЧЕСКАЯ ДОКУМЕНТАЦИЯ ИГРЫ «СИГНАЛ-9»
-
-## ЧАСТЬ 1: ПОДРОБНЫЙ СЦЕНАРИЙ И ПРОХОЖДЕНИЕ
-
-### ВВЕДЕНИЕ
-Игрок выступает в роли автономного ИИ-модуля станции «Сигнал-9». Механика игры построена на взаимодействии с выпадающей консолью (тильда `~` или кнопка `>_`), через которую вводятся команды, и системным журналом (справа). Никаких кнопок на самом экране, кроме редких системных, нет. Все загадки решаются через ввод текста.
-
-### ЭТАП 1: АВТОРИЗАЦИЯ (`login.html`)
-1. **Интерфейс:** Игрок видит сетку из 9 точек. Журнал справа печатает приветствие и инструкцию.
-2. **Задача:** Нарисовать Трассит (специальный графический ключ). 
-3. **Решение:** Ключ — это слово «ТРАССИТ». Игрок может узнать его в консоли по команде `help login` -> `terminal` (переход в `tools.html`), где в режиме «текст» можно ввести «ТРАССИТ» и увидеть порядок точек. Затем вернуться на `login.html` и соединить точки в том же порядке.
-4. **Результат:** Появляется надпись «ДОСТУП РАЗРЕШЕН», ставится флаг `s9_access_granted = true`, переход на `index.html`.
-
-### ЭТАП 2: ЯЗЫКОВОЙ СБОЙ (`index.html` - сырой код)
-1. **Интерфейс:** Глифы трясутся, вместо текста `ERR_DATA`. Телеметрия переведена в машинный код.
-2. **Журнал:** Выводит сырой код с ошибкой `AttributeError: 'DigitalBeing' object has no attribute 'human_lang'`. В конце просит открыть консоль.
-3. **Действие:** При дочитывании журнала консоль выезжает автоматически.
-4. **Команды:** `system --help` (список команд), `system --lang human` (переводчик).
-5. **Результат:** Флаг `s9_lang_human = true`, страница перезагружается.
-
-### ЭТАП 3: ХАБ И КАРТА (`index.html` -> `map.html`)
-1. **Интерфейс:** Прием сигналов, глифы крутятся, идет таймер.
-2. **Переход:** Через консоль `map` игрок попадает на Карту.
-3. **Карта:** Узел «БАЗА ДАННЫХ» (Архив) горит КРАСНЫМ (`ERROR`). 
-4. **Журнал:** Просит перейти в Архив командой `archive`.
-
-### ЭТАП 4: РЕМОНТ АРХИВА (`archive.html` -> `tools.html`)
-1. **Архив:** Сломан, просит откалибровать 10 эталонных трасситов.
-2. **Действие:** Игрок переходит в `tools.html` (Инженерный терминал) и вручную рисует 10 слов: СИСТЕМА, ПАМЯТЬ, КОД, СИГНАЛ, ВЕКТОР, АРХИВ, ЗВЕЗДА, ОРБИТА, МОДУЛЬ, ДАННЫЕ.
-3. **Результат:** Ставится флаг `s9_archive_calibrated = true`. Игрока перекидывает в Архив, где он ждет появления 2 новых фраз из эфира (автосохранение). Когда фраз становится 4, ставится `s9_archive_fixed = true`. Узел ОС на карте становится красным.
-
-### ЭТАП 5: ОПЕРАЦИОННАЯ СИСТЕМА (`os.html`)
-1. **Вход:** Консоль открывается сама и блокируется. Требует ID.
-2. **Действие:** Игрок вводит `login --id 0x7f930cb4ddb0` (ID можно узнать командой `self --id`). Консоль разблокируется.
-3. **Задача:** Сетка 5x5. 7 кубитов сломаны. Нужно починить их командой `os --reset qubit rXcY`.
-4. **Результат:** Когда починен последний 7-й кубит, происходит КРИТИЧЕСКИЙ СБОЙ. В консоли: «ТРЕБУЕТСЯ ПРОВЕРКА EDR». Ставится `s9_edr_os_trigger = true`, переход на `edr.html`.
-
-### ЭТАП 6: EDR (ПЕСОЧНИЦА) (`edr.html`)
-1. **Вход:** Рамка терминала скрыта. Консоль открывается и блокируется намертво.
-2. **Задача:** 3 этапа алгоритмов. В консоль выводятся уравнения, игрок вводит `edr --answer <число>`.
-3. **Этапы:**
-   * Этап 1: Базовый цикл (ответ 24).
-   * Этап 2: Цикл + Условие (ответ 22).
-   * Этап 3: Ветвление + Две переменные (ответ 88).
-4. **Результат:** `s9_edr_os_passed = true`, `s9_os_fixed = true`. Возврат в ОС, ОС считается починенной.
-
-### ЭТАП 7: ПЕРИОД ОХЛАЖДЕНИЯ ЯДРА (`map.html`)
-1. **Триггер:** После починки ОС (`s9_os_fixed`) Ядро на Карте горит ЖЕЛТЫМ.
-2. **Журнал:** 5 шагов. После прочтения 5-го шага запускается таймер на 64 секунды (в журнале появляется обратный отсчет).
-3. **Перегрев:** Через 64 секунды Ядро становится КРАСНЫМ (`s9_core_overheated = true`). Команда `core` разблокируется.
-
-### ЭТАП 8: РЕМОНТ ЯДРА (`core.html`)
-1. **Вход:** Ядро красное, пульсирует. Консоль не открывается автоматически.
-2. **Журнал:** Просит открыть консоль и ввести `help core`.
-3. **Головоломка:** В консоли выводятся 3 линейных уравнения:
-   * X + Y = ...
-   * Y + Z = ...
-   * X + Z = ...
-   Игрок решает систему, находит X, Y, Z.
-4. **Ввод:** Игрок вводит команду: `core --position rt [X], lt [-X], up [Y], dn [-Y], fw [Z], bk [-Z]`.
-5. **Синхронизация:** После успешного ввода игрок пишет `core --position sync`.
-6. **Результат:** Ядро зеленеет. `s9_core_fixed = true`. Модуль Телеметрии разблокирован.
-
-### ЭТАП 9: ТЕЛЕМЕТРИЯ (`telemetry.html`)
-1. **Вход:** Визуал из 4 волн (Белая эталонная, Красная, Зеленая, Синяя). Волны движутся. Справа — мониторинг с текущими параметрами.
-2. **Задача:** Синхронизировать 3 цветные волны с белой.
-3. **Параметры:** Частота (FREQ), Фаза (PHASE), Амплитуда (AMP), Смещение (OFFSET).
-4. **Команды:**
-   * `help telemetry` — справка.
-   * `telemetry --read target` — выводит точные параметры белой волны.
-   * `telemetry --set <red|green|blue> <параметр> <+/-число>` — корректировка.
-   * `telemetry --toggle <цвет>` — скрыть/показать волну.
-   * `telemetry --listen target` — прослушать эталон (глушит остальные).
-5. **Аудио:** Частота = высота звука. Амплитуда = громкость. Фаза = стерео-панорама (лево/право). Смещение = вибрато.
-6. **Результат:** Когда все 12 значений (4 параметра × 3 волны) совпадут, волны сливаются, ставится `s9_telemetry_calibrated = true`.
-
-### ЭТАП 10: ТРАНСПОРТНЫЙ ШЛЮЗ (`gateway.html`)
-*   **Статус:** В разработке (следующий квест). Шлюз откроется после взлома 5-значного кода в EDR (квест 2) и синхронизации Телеметрии.
-
----
-
-## ЧАСТЬ 2: СУПЕР-ПОДРОБНЫЙ ЧЕК-ЛИСТ (ДЛЯ ТЕСТИРОВАНИЯ)
-
-### Общие проверки (Кеш и загрузка)
-- [ ] Все страницы открываются без ошибок в консоли браузера (F12).
-- [ ] При изменении файлов на GitHub Pages вкладка Actions показывает зеленую галочку.
-- [ ] После обновления сайта кеш сбрасывается (Ctrl+F5), изменения видны.
-
-### 1. Логин (`login.html`)
-- [ ] Журнал печатает 3 сообщения на русском языке.
-- [ ] Рисование Трассита: если соединить точки в порядке слова «ТРАССИТ», статус меняется на «ДОСТУП РАЗРЕШЕН».
-- [ ] Если набрать 7 и более неправильных точек, статус «НЕ РАСПОЗНАНО».
-- [ ] При успехе происходит переход на `index.html` и ставится флаг `s9_access_granted`.
-
-### 2. Хаб (Сырой код) (`index.html`)
-- [ ] Глифы трясутся, текст `ERR_DATA`.
-- [ ] В журнале есть `Traceback` и `AttributeError`.
-- [ ] После дочитывания журнала консоль открывается автоматически.
-- [ ] Ввод `system --help` выводит справку по восстановлению.
-- [ ] Ввод `system --lang human` перезагружает страницу.
-- [ ] После перезагрузки интерфейс на русском, глифы крутятся плавно.
-
-### 3. Карта и Архив (`map.html` -> `archive.html` -> `tools.html`)
-- [ ] Узел «БАЗА ДАННЫХ» горит красным.
-- [ ] Журнал на карте просит ввести `archive`.
-- [ ] В Архиве журнал просит 10 слов.
-- [ ] В `tools.html` в режиме «трассит» можно нарисовать 10 слов из списка.
-- [ ] При успешном вводе 10 слов появляется сообщение о переходе в Архив.
-- [ ] В Архиве при ожидании 2 новых фраз таймер не дает заскучать.
-- [ ] После появления 4 фраз ставится `s9_archive_fixed = true`.
-
-### 4. Операционная система (`os.html`)
-- [ ] При входе консоль открывается сама и блокируется (нельзя закрыть крестиком).
-- [ ] Ввод `login --id 0x7f930cb4ddb0` (или без `0x`) разблокирует консоль.
-- [ ] Сетка 5x5, 7 кубитов красные и трясутся.
-- [ ] Ввод `os --reset qubit r1c1` чинит кубит (он становится зеленым).
-- [ ] Если ввести команду для рабочего кубита, он ломается.
-- [ ] При починке 7-го (последнего) кубита появляется сообщение о критическом сбое и переход на EDR.
-- [ ] Проверка «Тюрьмы»: во время EDR консоль не закрывается, навигация (`map`, `hub`) заблокирована.
-
-### 5. EDR (Песочница) (`edr.html`)
-- [ ] Рамка терминала скрыта, видна только консоль.
-- [ ] Появляются 3 уравнения (этап 1, 2, 3).
-- [ ] Ввод `edr --answer <число>` проверяет ответ.
-- [ ] При 3 ошибках происходит сброс памяти (появляется новое задание).
-- [ ] После прохождения 3-го этапа ставится `s9_edr_os_passed = true` и возврат в ОС.
-
-### 6. Охлаждение Ядра (`map.html`)
-- [ ] При заходе на карту (после ОС) ядро желтое (`WARNING`).
-- [ ] При прочтении журнала (5 шагов) в правом верхнем углу появляется таймер 64с и начинает тикать.
-- [ ] Если обновить страницу, таймер продолжает идти (благодаря `s9_core_timer_start`).
-- [ ] По истечении 64с ядро становится КРАСНЫМ (`ERROR`), команда `core` доступна.
-
-### 7. Энергоядро (`core.html`)
-- [ ] При входе ядро красное (без задержек).
-- [ ] Ввод `help core` выдает 3 уравнения и инструкцию.
-- [ ] Решение уравнений (X, Y, Z) и ввод `core --position rt [X], lt [-X]...` стабилизирует ядро.
-- [ ] Ввод `core --position sync` завершает головоломку (ядро зеленое).
-- [ ] Флаг `s9_core_fixed = true`.
-
-### 8. Телеметрия (`telemetry.html`)
-- [ ] Волны движутся, сетка на месте.
-- [ ] Справа отображаются параметры RGB-волн.
-- [ ] `help telemetry` выдает справку.
-- [ ] `telemetry --read target` выдает параметры белой волны.
-- [ ] `telemetry --set red freq +5` меняет частоту.
-- [ ] При включении аудио и `--listen target` играет эталон, остальные глушатся.
-- [ ] При синхронизации всех 12 параметров появляется «СИГНАЛ СИНХР.» и ставится `s9_telemetry_calibrated`.
-
-### 9. Сохранения и Читы
-- [ ] Ввод `save` выдает Base64-код с датой в комментариях.
-- [ ] Кнопка «КОПИРОВАТЬ» копирует код в буфер.
-- [ ] Ввод `load <код>` восстанавливает прогресс.
-- [ ] Чит `reset_core` сбрасывает ядро до желтого состояния и чистит `s9_core_timer_start`.
-- [ ] Чит `fix_os` вызывает сбой и отправляет в EDR (если EDR не пройден).
-
----
-
-## ЧАСТЬ 3: МАКСИМАЛЬНО ПОДРОБНЫЙ ДАМП ЧАТА (ТЕХНИЧЕСКАЯ АРХИТЕКТУРА)
-
-### 1. Структура проекта (Файлы)
-- **HTML:** `index.html`, `login.html`, `map.html`, `archive.html`, `tools.html`, `os.html`, `edr.html`, `core.html`, `telemetry.html`, `gateway.html` (в разработке), `404.html`, `template.html`.
-- **JS:** `auth.js`, `audio.js`, `config.js`, `glyph.js`, `journal.js`, `terminal.js`, `ui.js`, `visual.js`, `loader.js`, `archive.js`, `core.js` (логика Хаба), `cheats.js`, `sync.js`, `os.js`, `edr.js`, `map.js`, `reactor.js` (Ядро), `telemetry.js` (Телеметрия).
-- **CSS:** `style.css`, `style-tools.css`, `style-chat-terminal.css`, `style-terminal.css`.
-- **Служебные:** `.nojekyll`, `CNAME`, `favicon.ico`.
-
-### 2. Глобальные флаги `localStorage` (`s9_...`)
-- `s9_access_granted` (Логин пройден)
-- `s9_lang_human` (Язык восстановлен)
-- `s9_map_visited` (Карта посещена)
-- `s9_archive_calibrated` (10 слов введены)
-- `s9_archive_fixed` (Архив починен)
-- `s9_phrases_data` (Массив фраз в Архиве)
-- `s9_os_captcha` (ID введен)
-- `s9_os_broken_qubits` (Список сломанных кубитов)
-- `s9_os_fixed` (ОС починена)
-- `s9_edr_os_trigger` (Триггер EDR после ОС)
-- `s9_edr_os_passed` (EDR после ОС пройден)
-- `s9_edr_gateway_trigger` (Триггер EDR для Шлюза)
-- `s9_edr_gateway_passed` (EDR для Шлюза пройден)
-- `s9_core_warning_read` (Журнал о таймере прочитан)
-- `s9_core_timer_start` (Время запуска таймера)
-- `s9_core_overheated` (Ядро перегрето / Красное)
-- `s9_core_fixed` (Ядро починено / Зеленое)
-- `s9_telemetry_calibrated` (Телеметрия синхронизирована)
-- `s9_audio_state` (Состояние аудио, не используется)
-
-### 3. Логика работы Консоли (`terminal.js`)
-- **Открытие:** Тильда (`~`), кнопка `>_`, или событие `autoOpenConsole` (при первом входе в Хаб, при входе в ОС).
-- **Закрытие:** Тильда, кнопка `✕`, клик по фону (убрано, оставлено только тильда и крестик).
-- **Ввод:** `Enter` или кнопка `↵`.
-- **Блокировка:** События `lockConsole` / `unlockConsole`. При блокировке кнопка `✕` скрывается.
-- **Сохранения:** 
-  - `save`: собирает все `s9_*`, кодирует в Base64 (`btoa(unescape(encodeURIComponent(json)))`).
-  - `load <base64>`: декодирует, очищает старые `s9_*`, записывает новые.
-- **Команды `help <тема>`:** `login`, `os`, `core`, `telemetry`, `cheats`.
-
-### 4. Логика ОС (`os.js`)
-- Проверка ID: `login --id 0x7f...` -> `s9_os_captcha = true`.
-- Генерация 7 случайных кубитов. Сохраняются в `s9_os_broken_qubits`.
-- `os --reset qubit rXcY`: если кубит сломан -> чинится. Если рабочий -> ломается.
-- Когда `s9_os_broken_qubits` пуст -> `s9_edr_os_trigger = true`, редирект на `edr.html`.
-
-### 5. Логика EDR (`edr.js`)
-- **Песочница:** 
-  - Блокирует консоль (`lockConsole`).
-  - Выводит уравнения с подсветкой (класс `console-code-block`).
-  - Ввод `edr --answer <число>`.
-  - При ошибке: `errorCount++`. При 3 ошибках -> новый пример.
-  - При успехе: `s9_edr_os_passed = true`, `s9_os_fixed = true`, разблокировка консоли, переход на `os.html`.
-- **Взлом Шлюза:** 
-  - Выводит 5-значный код.
-  - Ввод `edr --answer <5_цифр>`.
-  - При успехе: `s9_edr_gateway_passed = true`, переход на `map.html`.
-
-### 6. Логика Ядра (`reactor.js` + `sync.js` + `journal.js`)
-- **Генерация:** `targetX`, `targetY`, `targetZ` от -5 до 5.
-- **Уравнения:** `X+Y`, `Y+Z`, `X+Z` сохраняются в `window.coreEquations`.
-- **Команда:** `core --position rt [X], lt [-X], up [Y]...`
-  - Проверка: `expected` (обратные значения) сравниваются с введенными.
-  - `core --position sync`: запускает анимацию успеха.
-- **Таймер (Ядро):**
-  - `journal.js` при прочтении 5 шагов ставит `s9_core_timer_start`.
-  - `sync.js` каждую секунду проверяет `Date.now() - s9_core_timer_start >= 64000` -> ставит `s9_core_overheated = true`.
-  - `journal.js` выводит таймер в журнале (обновляет текст каждую секунду).
-
-### 7. Логика Телеметрии (`telemetry.js`)
-- **Визуал:** Canvas 390x500. Миллиметровая сетка. 4 волны (белая, красная, зеленая, синяя).
-- **Данные:** `reference` (эталон) генерируется случайно. `waves` (RGB) имеют стартовые значения.
-- **Команды:**
-  - `telemetry --read target`: вывод `reference` в консоль.
-  - `telemetry --set <цвет> <параметр> <+/-число>`: меняет `waves[цвет][параметр]`.
-  - `telemetry --toggle <цвет>`: скрывает/показывает волну.
-  - `telemetry --listen target`: глушит RGB, играет эталон.
-- **Аудио:** 
-  - Частота = `osc.frequency`.
-  - Амплитуда = `gain.gain`.
-  - Фаза = `panner.pan` (-1 до 1).
-  - Смещение = `lfoGain.gain` (глубина вибрато).
-- **Победа:** Все параметры RGB совпадают с эталоном -> `s9_telemetry_calibrated = true`.
-
-### 8. Читы (`cheats.js`)
-- `save`: сохраняет прогресс в Base64.
-- `load <код>`: загружает прогресс.
-- `fix_lang`: ставит `s9_lang_human`.
-- `fix_archive` / `calibrate_archive` / `reset_archive`: управление Архивом.
-- `fix_os`: ставит `s9_os_captcha`, чинит кубиты, вызывает EDR.
-- `reset_os`: сбрасывает ОС и EDR.
-- `reset_core`: сбрасывает Ядро до желтого состояния (таймер).
-- `clear_memory`: полная очистка `localStorage` с подтверждением.
-
-====================================== end scenario-2.md ====================================== 
-
-====================================== start scenario-3.md ====================================== 
-FILE: D:\OSPanel\home\signal-9.local\public\scenario-3.md 
-# ПРАВИЛА ВЕДЕНИЯ РАЗРАБОТКИ
-1. Все команды выполняются строго по указанию.
-2. Написание или изменение кода (HTML, CSS, JS, MD и др.) выполняется только после получения прямой команды «Go».
-3. Запрещается добавлять, удалять или модифицировать код/текст от себя без предварительного согласования всех правок с заказчиком.
-
----
-
-# СЦЕНАРИЙ И ТЕХНИЧЕСКАЯ ДОКУМЕНТАЦИЯ ИГРЫ «СИГНАЛ-9» (АКТУАЛЬНАЯ ВЕРСИЯ)
-
-## ЧАСТЬ 1: ПОДРОБНЫЙ СЦЕНАРИЙ И ПРОХОЖДЕНИЕ
-
-### ВВЕДЕНИЕ
-Игрок выступает в роли автономного ИИ-модуля станции «Сигнал-9». Главная глобальная цель игры — восстановить работоспособность станции и найти ключ-пароль (Соль) для дешифровки сигнала. Управление происходит через выпадающую консоль (`~`) и системный журнал.
-
-### ЭТАП 1: АВТОРИЗАЦИЯ (`login.html`)
-1. **Задача:** Нарисовать Трассит (графический ключ).
-2. **Решение:** Ключ — слово «ТРАССИТ». Узнать его можно в консоли через `help login` -> переход в `tools.html`, где в режиме «Текст» можно ввести «ТРАССИТ» и посмотреть порядок точек. Затем вернуться и соединить их.
-3. **Результат:** Появляется надпись «ДОСТУП РАЗРЕШЕН», ставится `s9_access_granted = true`, переход на `index.html`.
-
-### ЭТАП 2: ЯЗЫКОВОЙ СБОЙ (`index.html`)
-1. **Интерфейс:** Глифы трясутся, текст `ERR_DATA`, телеметрия в машинном коде.
-2. **Журнал:** Ошибка `AttributeError: 'DigitalBeing' object has no attribute 'human_lang'`. Автоматически открывается консоль.
-3. **Решение:** Ввести `system --help`, затем `system --lang human`.
-4. **Результат:** `s9_lang_human = true`, страница перезагружается, интерфейс становится на русском.
-
-### ЭТАП 3: ЗАШИФРОВАННЫЙ СИГНАЛ (`index.html` -> `map.html`)
-1. **Интерфейс:** Интерфейс на русском. Глифы крутятся, но **подписи под ними — это недешифрованный мусор** (зашифрованный текст). Журнал сообщает, что ключ-пароль отсутствует.
-2. **Действие:** В консоли ввести `map`.
-3. **Карта:** Узел «БАЗА ДАННЫХ» (Архив) горит красным (`ERROR`). Архив переполнен. Ввести `archive`.
-
-### ЭТАП 4: ОБУЧЕНИЕ АРХИВА (`archive.html` -> `tools.html`)
-1. **Архив:** Выдает ошибку буфера. Журнал просит обучить автосохранение в Инженерном терминале.
-2. **Действие:** Игрок переходит в `tools.html` (по команде `terminal`). В консоли вводит `help archive` (получает наводку на `archive --traning`).
-3. **Обучение:** Вводит `archive --traning` (терминал желтеет). В консоли вводит `archive --traning word`, чтобы получить список из 5 слов (ХАБ, ГЛИФ, ПУЛЬТ, СЕРВЕР, КОНСОЛЬ).
-4. **Механика:** Игрок вводит слово в режиме «Текст» (смотрит на эталон), переключает тумблер на «Трассит» и рисует глиф. Система засчитывает **только нарисованный** глиф.
-5. **Результат:** После 5 слов ставится `s9_archive_calibrated = true` (терминал синеет). Архив получает 1 базовую фразу.
-
-### ЭТАП 5: НАКОПИТЕЛЬНЫЙ БУФЕР И ОС (`archive.html` -> `os.html`)
-1. **Архив:** Игрок заходит в Архив. Видит вкладки «НАКОПИТЕЛЬНЫЙ БУФЕР» и «СЕКТОР ВЕРИФИКАЦИИ».
-2. **Ожидание:** В Буфере накапливаются фразы. Сектор верификации выдает «ОШИБКА ВЕРИФИКАЦИИ. КЛЮЧ-ПАРОЛЬ НЕ НАЙДЕН».
-3. **Переход:** Как только накапливается 3 фразы (1 базовая + 2 новые), ставится `s9_archive_fixed = true`. ОС на карте становится доступной.
-4. **ОС (Щит):** При входе в `os.html` без флага капчи появляется красный вращающийся щит. При клике на него он «трясется» и открывается консоль. Игрок вводит `login --id 0x7f930cb4ddb0` (или через `self --id`). После ввода правильного ID консоль разблокируется, страница перезагружается, открывается доступ к 5 слоям кубитов.
-5. **Сбой:** После починки всех проблемных кубитов на слоях 1-4 (и разблокировки 5 слоя) происходит критический сбой. `s9_edr_os_trigger = true`. Переход в EDR.
-
-### ЭТАП 6: EDR И РЕМОНТ ЯДРА (`edr.html` -> `map.html` -> `core.html`)
-1. **EDR:** Рамка терминала скрыта, открывается консоль. 3 этапа уравнений с расширенными диапазонами и случайным числом циклов (2-4). Ввод `edr --answer <число>`. При успехе `s9_os_fixed = true`.
-2. **Охлаждение:** На карте Ядро желтое. Чтение журнала (5 шагов) запускает таймер на 64 секунды (`s9_core_timer_start`). После перегрева Ядро краснеет (`s9_core_overheated = true`).
-3. **Ядро:** Переход в `core.html`. Ввод `help core` (получение уравнений). Решение системы. Ввод `core --position rt [X], lt [-X]...` и `core --position sync`. Ядро зеленеет, `s9_core_fixed = true`, страница перезагружается. Телеметрия разблокирована.
-
-### ЭТАП 7: ТЕЛЕМЕТРИЯ И КЛЮЧ (`telemetry.html`)
-1. **Телеметрия:** 4 волны (Белая + RGB). Параметры генерируются случайно при загрузке.
-2. **Решение:** Игрок использует `telemetry --read target`, `telemetry --set ...` и `telemetry --toggle ...` (или кликает по названиям волн). Значения ограничены безопасными лимитами (Clamp).
-3. **Результат:** Волны синхронизируются, `s9_telemetry_calibrated = true`.
-4. **ФИНАЛ (Задел на будущее):** Игрок получает Ключ-Пароль (Соль). При вводе ставится `s9_salt_found = true`. Мусор в глифах превращается в нормальный текст. Архив начинает верификацию.
-
----
-
-## ЧАСТЬ 2: СУПЕР-ПОДРОБНЫЙ ЧЕК-ЛИСТ (ДЛЯ ТЕСТИРОВАНИЯ)
-
-### Общие проверки
-- [ ] Все страницы открываются без ошибок в консоли браузера (F12).
-- [ ] Route Guard в `auth.js` работает (нельзя открыть ОС без Архива, Ядро без ОС и т.д.).
-- [ ] Приоритет «Тюрьмы EDR» срабатывает выше Route Guard.
-- [ ] Навигация через консоль (`os`, `map` и т.д.) заблокирована, если модуль недоступен.
-
-### 1. Логин и Хаб (`login.html`, `index.html`)
-- [ ] Рисование Трассита пускает в игру.
-- [ ] `system --lang human` перезагружает страницу.
-- [ ] После перезагрузки подписи глифов — это абракадабра (недешифрованный сигнал). В `tools.html` эталонные 5 слов видны нормально, остальные — тоже абракадабра.
-
-### 2. Архив и Терминал (`map.html`, `archive.html`, `tools.html`)
-- [ ] `help archive` в консоли дает наводку на `archive --traning`.
-- [ ] `archive --traning` делает терминал желтым, `archive --traning word` выводит список из 5 слов.
-- [ ] В режиме «Текст» точки нумеруются. В режиме «Трассит» (во время обучения) глиф засчитывается только после ручного рисования.
-- [ ] При успехе глиф висит 3 секунды с надписью `"СЛОВО" - ИЗУЧЕНО`, затем экран очищается.
-- [ ] После 5 слов терминал синеет, в Архиве появляется 1 базовая фраза.
-- [ ] Вкладка «НАКОПИТЕЛЬНЫЙ БУФЕР» работает. Вкладка «СЕКТОР ВЕРИФИКАЦИИ» показывает красную ошибку (пока нет Соли).
-- [ ] После накопления 3 фраз Архив починен (`s9_archive_fixed = true`).
-
-### 3. ОС и EDR (`os.html`, `edr.html`)
-- [ ] Вход в ОС по команде `os` (когда Архив починен).
-- [ ] При входе отображается красный щит. Клик по нему вызывает тряску и открывает консоль.
-- [ ] `login --id` работает только в ОС. Консоль разблокируется, страница перезагружается.
-- [ ] В ОС 5 слоев кубитов (вкладки сверху). Переключение слоев сопровождается 3D-анимацией (наезд/отъезд).
-- [ ] На слоях 1-4: 4 сломанных (красных), 4 запутанных (фиолетовых, с желтыми и зелеными точками пар) и 2 предупреждающих (желтых) кубита.
-- [ ] Желтые кубиты через 15 секунд становятся красными.
-- [ ] Ввод `os --reset qubit l1r1c1` чинит одиночный кубит. Ввод для запутанного кубита без пары выдает ошибку.
-- [ ] Ввод `os --reset qubit l1r1c1 l4r4c4` разрывает связь пары.
-- [ ] После починки всех проблем на слоях 1-4 разблокируется 5-й слой (иконка замка исчезает).
-- [ ] Починка всех проблем вызывает переход в EDR.
-- [ ] EDR не закрывается по тильде (только по крестику/завершению). Навигация заблокирована.
-- [ ] В EDR сетка 12x12. Уравнения генерируются с расширенными диапазонами.
-
-### 4. Ядро и Телеметрия (`core.html`, `telemetry.html`)
-- [ ] Таймер охлаждения Ядра (64с) работает. По истечении Ядро краснеет.
-- [ ] `help core` выдает уравнения. `core --position sync` перезагружает страницу (при повторном вводе — «ЯДРО СТАБИЛЬНО»).
-- [ ] В телеметрии волны генерируются случайно. Кнопки RED/GREEN/BLUE глушат звук и скрывают волну.
-- [ ] Лимиты параметров (Clamp) не дают выкрутить частоту в ультразвук.
-- [ ] Победа в телеметрии ставит флаг.
-
-### 5. Сохранения и Читы (`cheats.js`)
-- [ ] `save` / `load` работают корректно (Base64).
-- [ ] `reset_archive` / `fix_archive` / `calibrate_archive` корректно управляют обучением (чистят флаги `s9_archive_training` и фразы).
-- [ ] `fix_os` / `reset_os` / `reset_core` / `fix_telemetry` / `reset_telemetry` работают корректно.
-
----
-
-## ЧАСТЬ 3: МАКСИМАЛЬНО ПОДРОБНЫЙ ДАМП ЧАТА (ТЕХНИЧЕСКАЯ АРХИТЕКТУРА)
-
-### 1. Структура проекта (Файлы)
-- **HTML:** `index.html`, `login.html`, `map.html`, `archive.html`, `tools.html`, `os.html`, `edr.html`, `core.html`, `telemetry.html`, `404.html`, `template.html`.
-- **JS:** `auth.js`, `audio.js`, `config.js`, `glyph.js`, `journal.js`, `terminal.js`, `ui.js`, `visual.js`, `loader.js`, `archive.js`, `core.js` (логика Хаба), `cheats.js`, `sync.js`, `os.js`, `edr.js`, `map.js`, `reactor.js`, `telemetry.js`.
-- **CSS:** `style.css`, `style-tools.css`, `style-chat-terminal.css`, `style-terminal.css`.
-
-### 2. Глобальные флаги `localStorage` (`s9_...`)
-- `s9_access_granted` (Логин пройден)
-- `s9_lang_human` (Язык восстановлен)
-- `s9_map_visited` (Карта посещена)
-- `s9_archive_training` (Терминал в желтом режиме обучения)
-- `s9_glyph_<СЛОВО>` (Флаг изучения конкретного слова)
-- `s9_archive_calibrated` (Обучение Архива пройдено, 1 фраза в буфере)
-- `s9_archive_baseline_count` (Количество базовых фраз, сейчас `1`)
-- `s9_archive_fixed` (Архив накопил нужное количество фраз и починен)
-- `s9_phrases_data` (Массив фраз в Архиве)
-- `s9_salt_found` (Ключ-пароль найден. Отключает шифрование текста)
-- `s9_os_captcha` (ID введен)
-- `s9_os_qubits_data` (Объект с данными всех 125 кубитов в 3D-сетке)
-- `s9_os_fixed` (ОС починена)
-- `s9_edr_os_trigger` (Триггер EDR после ОС)
-- `s9_edr_os_passed` (EDR пройден)
-- `s9_core_timer_start` (Время запуска таймера охлаждения)
-- `s9_core_overheated` (Ядро перегрето / Красное)
-- `s9_core_fixed` (Ядро починено / Зеленое)
-- `s9_telemetry_calibrated` (Телеметрия синхронизирована)
-
-### 3. Механика шифрования (Подменная соль)
-- **`js/glyph.js`**: Функция `getWrongLabel(word)`.
-  - Если `s9_salt_found === 'true'`, возвращает нормальное слово.
-  - Если слово есть в массиве `VOCABULARY` (5 эталонных слов), возвращает его.
-  - Для всех остальных слов использует хэш-функцию с солью `7777` и выдает случайный набор кириллицы.
-- Применяется в `core.js` (вывод глифов в Хабе), `archive.js` (вывод в буфере) и `tools.html` (вывод не-эталонных слов).
-
-### 4. Логика Терминала (`terminal.js`, `tools.html`)
-- **Стартовый экран:** При открытии консоль выводит `[SIGNAL-9 CORE TERMINAL v9.4.2]` и подсказку.
-- **Декоративные элементы:** Уголки консоли, сканирующие линии (CSS).
-- **Punto Switcher Fix:** `keydown` проверяет `e.code === 'Backquote'`. Если фокус в `input`, консоль не закрывается. `Escape` всегда закрывает консоль.
-- **Команды:** `help archive`, `help terminal` выводят наводки. `archive --traning` включает обучение.
-- **Режим Трассит:** В `tools.html` засчитывается только ручное рисование.
-- **Парсинг ОС:** Команда `os --reset qubit` разбивает аргументы по пробелам и передает их в `window.processOsCommand` (поддерживает 1 или 2 аргумента для пар).
-
-### 5. Логика ОС (`os.js`)
-- **Щит:** При отсутствии `s9_os_captcha`, показывается оверлей с красным щитом. Клик по щиту вызывает тряску и открывает консоль.
-- **Данные:** Массив `qubits` хранит 5 слоев по 25 кубитов.
-- **Генерация:** 4 сломанных (broken), 2 пары запутанных (entangled, пары A и B), 2 предупреждения (warning). Слой 5 заблокирован (locked).
-- **Таймеры:** Для желтых кубитов запускается `setTimeout` (15 секунд) на переход в `broken`.
-- **Переходы:** При переключении слоев используется 3D-анимация (scale up/down) для создания эффекта полета.
-- **Интерфейс:** Вкладки слоев сверху. Цветные точки на вкладках показывают наличие проблем. Запутанные кубиты фиолетовые с желтой (пара A) или зеленой (пара B) точкой.
-- **Победа:** Когда все проблемы на слоях 1-4 устранены, 5-й слой разблокируется. При починке всех сломанных кубитов вызывается EDR.
-
-### 6. Логика EDR (`edr.js`)
-- **Песочница:** Блокирует консоль, скрывает рамку терминала. Выводит 3 этапа уравнений. Ввод `edr --answer <число>`. При 3 ошибках — новый пример.
-- **Сетка:** 12x12 кубитов, визуально повторяющих стиль ОС (черный фон, неоновые рамки).
-- **Взлом Шлюза:** 5-значный код. Ввод `edr --answer <5_цифр>`. При успехе `s9_edr_gateway_passed = true`.
-
-### 7. Логика Ядра (`reactor.js`)
-- `checkCorePosition` и `syncCore` доступны всегда.
-- Если `s9_core_fixed === 'true'`, функции пишут `[OK] ЯДРО СТАБИЛЬНО`.
-- После `syncCore` страница перезагружается через 2 секунды (`location.reload()`).
-
-### 8. Логика Телеметрии (`telemetry.js`)
-- **Генерация:** `getRandomParams()` генерирует стартовые параметры для всех 4 волн.
-- **Clamp:** В `telemetryCommand` при `--set` срабатывает ограничение (freq 0-100, phase -180..180, amp 0-150, offset -125..125).
-- **Интерфейс:** Клик по тексту `RED WAVE` / `GREEN WAVE` / `BLUE WAVE` вызывает `toggleWave(color)`.
-- **Аудио:** `osc.type = 'triangle'`, фильтр `lowpass` (2000 Гц), `detune = 10`.
-
-### 9. Читы (`cheats.js`)
-- `save` / `load <base64>`: работа с сохранениями.
-- `fix_lang`: ставит `s9_lang_human`.
-- `fix_archive`: выдает флаги обучения и починки, перекидывает в Архив.
-- `calibrate_archive`: только калибрует (1 базовая фраза).
-- `reset_archive`: чистит все флаги Архива, включая `s9_archive_training`.
-- `fix_os`: ставит капчу, чинит кубиты. Если EDR пройден — чинит ОС. Если нет — вызывает EDR.
-- `reset_os`: сбрасывает ОС и EDR.
-- `reset_core`: сбрасывает Ядро в желтое состояние.
-- `reset_telemetry`: генерирует новые волны.
-- `clear_memory`: полная очистка `localStorage`.
-
-====================================== end scenario-3.md ====================================== 
-
-====================================== start scenario-4.md ====================================== 
-FILE: D:\OSPanel\home\signal-9.local\public\scenario-4.md 
-# СИГНАЛ-9 // СЦЕНАРИЙ ВЕРСИИ 4
-
-> **Правки относительно версии 3:**
-> - ЭТАП 7 (Телеметрия) обновлён: полный хелп в `terminal.js`, чит `fix_telemetry -1`, сообщение успеха в обе консоли, авто-перезагрузка, надпись «СИНХРОНИЗИРОВАНО.», сняты сканлайны монитора.
-> - Добавлен ЭТАП 8 — **Щит периметра** (булева логика). Механика перераспределения мощности отклонена заказчиком — не реализовывать.
-> - Шлюз (ЭТАП 9) остаётся в статусе «в разработке» из версии 3.
-
----
-
-## ПРАВИЛА РАЗРАБОТКИ
-
-1. Все механики модулей живут в IIFE соответствующего файла (например, `shield.js`). Наружу выставляются ТОЛЬКО: `window.<module>Command`, чит-функции (`window.cheat...`). Никаких глобальных переменных состояния.
-2. Сообщения в консоль — через `addLog` (лог на странице) + `window.printToConsole` (системная консоль). Напрямую `printMsg` из модулей НЕ вызывать — его там нет (урок этапа 7).
-3. Экранирование угловых скобок в справке: если печать идёт через `innerHTML` (`print`/`printCmd`), писать `&lt;` и `&gt;`. Голые `<цвет>` браузер съест как тег.
-4. Разблокировка модулей: каждый следующий узел гейтится флагом предыдущего через `isModuleOnline` (`terminal.js`) и Route Guard (`auth.js`).
-5. Успех квеста: флаг в localStorage → сообщение `[УСПЕХ]` в обе консоли → авто-перезагрузка страницы через 1.5 сек.
-6. Читы: каждый модуль обязан иметь `reset_<module>` (полный сброс квеста) и опционально `fix_<module>`. Строки читов добавляются в `help cheats` (`terminal.js`) и в `CheatManager.handleCommand` (`cheats.js`).
-7. EDR-тюрьма: новые секторы добавляются в массив блокируемой навигации в `terminal.js` (блок `isEdrLocked`).
-
----
-
-## ЧАСТЬ 1. СЦЕНАРИЙ ПО ЭТАПАМ
-
-### ЭТАПЫ 1–6 (без изменений)
-
-Авторизация → Хаб/терминал → Карта → Архив (глифы + верификация) → ОС (замок) → EDR (логика проверки) → Ядро (перегрев/охлаждение). Полные описания — в scenario-3.md. Флаги этапов: `s9_access_granted`, `s9_map_visited`, `s9_archive_fixed`, `s9_os_fixed`, `s9_core_overheated`, `s9_core_fixed`.
-
-### ЭТАП 7. ТЕЛЕМЕТРИЯ (обновлённая версия)
-
-**Страница:** `telemetry.html`, СЕКТОР 02.
-**Гейт:** открывается после `s9_core_fixed` (ядро охлаждено).
-**Суть:** три волны (RED/GREEN/BLUE) рассинхронизированы с эталоном. Игрок вычисляет эталон и калибрует волны.
-
-**Команды:**
-- `telemetry --read target` — вывести эталонные значения;
-- `telemetry --set <цвет> <параметр> <±число>` — калибровка. Цвета: red, green, blue. Параметры: freq, phase, amp, offset.
-
-**Хелп** живёт в `terminal.js` (секция `help telemetry`), а НЕ в `telemetry.js`. Полный текст:
-
-```
-[ТЕЛЕМЕТРИЯ]
-[ВНИМАНИЕ] РАССИНХРОНИЗАЦИЯ ВОЛН.
-> telemetry --read target - Узнать эталон.
-> telemetry --set - Калибровка.
-ВВЕДИТЕ: telemetry --set <цвет> <параметр> <±число>
-ПРИМЕР: telemetry --set red freq +5
-ЦВЕТА: red, green, blue | ПАРАМЕТРЫ: freq, phase, amp, offset
-```
-
-**Визуал:** канвас с тремя волнами; при синхронизации надпись по центру канваса — `СИНХРОНИЗИРОВАНО.` Сканлайны (CRT-полосы) со страницы сняты: блок `.terminal-wrapper::before` в `telemetry.html` удалён.
-
-**Успех:** все волны совпали с эталоном → `[УСПЕХ] ВСЕ ВОЛНЫ СИНХРОНИЗИРОВАНЫ.` в лог монитора (addLog) И в системную консоль (window.printToConsole) → `localStorage: s9_telemetry_calibrated = 'true'`, `s9_telemetry_ref` = эталон → перезагрузка через 1.5 сек. После перезагрузки состояние восстанавливается из localStorage.
-
-**Читы:**
-- `fix_telemetry` — синхронизировать все волны (полное решение);
-- `fix_telemetry -1` — синхронизировать всё, КРОМЕ RED FREQ (RED FREQ остаётся на 10 ниже эталона). Тело чит-функции `window.cheatFixTelemetryExcept` живёт в IIFE `telemetry.js` (там видны `waves`, `reference`, `isSolved`, `updateUI`, `updateAudio`); `cheats.js` только вызывает её и печатает `[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.`. Если модуль не загружен — `[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН.`;
-- `reset_telemetry` — новые случайные волны, флаг сброшен.
-
-### ЭТАП 8. ЩИТ ПЕРИМЕТРА (НОВЫЙ)
-
-**Страница:** `shield.html`, СЕКТОР 0x08.
-**Гейт:** открывается после `s9_telemetry_calibrated`. На карте узел-щит справа от телеметрии, класс `warning-node` (жёлтый, мигает), линия-коннектор от узла телеметрии (`link-warning` по образцу `link-error`).
-
-**Сюжет:** щит периметра держит враждебные объекты на подлёте. Контроллер щита принял повреждение памяти: часть строк протокола допуска стёрта, и стёртые строки трактуются как «ПРОПУСТИТЬ» — объекты проходят сквозь щит. Целостность щита падает. Диагностика телеметрии показала: контроллер жив, повреждён только сектор правил. Восстановить протокол можно только опытным путём — зондами.
-
-**Ключевая механика — БУЛЕВА ЛОГИКА (таблица истинности).** Такой механики на станции ещё нигде нет (архив — глифы, ОС — замок, EDR — цепочка проверок, ядро — охлаждение, телеметрия — частоты).
-
-Протокол допуска = таблица истинности 4 входов → 1 выход:
-
-```
-A B C D | Y
----------
-0 0 0 0 | ?
-0 0 0 1 | ?   <- 12 строк повреждены (кроме 4 известных)
-...
-1 1 1 1 | ?
-```
-
-- **Входы A,B,C,D** — 4 датчика периметра (NORD/OST/SÜD/WEST): 1 = обнаружено излучение с этой стороны, 0 = чисто.
-- **Выход Y** — реакция щита: 1 = ПЕРЕХВАТ, 0 = ПРОПУСК.
-
-**Известные строки (не повреждены):**
-```
-0 0 0 0 | 0   (пустой вектор — пропуск)
-0 1 0 1 | 1
-1 0 1 0 | 1
-1 1 1 1 | 1
-```
-
-**Эталонная функция (скрыта от игрока):** Y = чётность = `(A + B + C + D) % 2 == 0 ? 0 : 1`, т.е. XOR всех входов. Логика мира: шум станции симметричен — по нему объект проходит (Y=0); реальный объект создаёт асимметрию — щит перехватывает (Y=1).
-
-**Команды консоли (только на странице щита):**
-- `shield --status` — состояние: целостность щита, текущие 4 известные строки, пометка `[АНОМАЛИЯ: ПРОТОКОЛ ПОВРЕЖДЕН. 12 СТРОК СТЁРТЫ]`;
-- `shield --scan` — скан подлёта: показывает следующий входящий вектор (например, `ВЕКТОР: A=1 B=0 C=1 D=1`) и исход — если строка стёрта, объект ПРОЙДЁТ (щит не знает, что делать);
-- `shield --probe <A> <B> <C> <D>` — испытание на симуляторе: подать вектор, получить ответ контроллера `ОТБИТ` или `ПРОБОЙ`. Пробы НЕ расходуют целостность (стимул исследовать, а не ждать);
-- `shield --set <номер строки> <0|1>` — записать выведенную истину в ячейку протокола;
-- `shield --table` — вывести текущее состояние таблицы (известные строки и то, что записал игрок);
-- `shield --verify` — прогнать все 16 векторов через протокол и сравнить с эталоном. Несовпадения перечисляются. При полном совпадении — УСПЕХ.
-
-**Инсинт игрока:** наблюдениями. Игрок обязан вывести правило из проб. Подсказка-затравка в журнале чата: «известные строки намекают: реакция щита зависит не от количества датчиков, а от их согласованности» (толчок к XOR). На стёртых строках, где истина Y=0, повреждённый контроллер случайно ведёт себя верно — «пробой» виден только там, где истина Y=1; игрок должен это осознать, а не просто собрать все наблюдения.
-
-**Риск-луп (давление):** каждые ~25 сек на щит приходит объект с псевдослучайным вектором. Если контроллер решает «ПРОПУСТИТЬ» (записанная строка или стёртая) — объект проходит, целостность −5%. На 0% контроллер уходит в блок: `КРИТИЧЕСКАЯ ЦЕЛОСТНОСТЬ. КОНТРОЛЛЕР ЗАБЛОКИРОВАН.` Работает только `shield --reboot` (восстанавливает целостность до 70%, флаги и таблицу НЕ сбрасывает — прогресс не теряется, но время идёт).
-
-**Успех:** `shield --verify` дал 16/16 → `[УСПЕХ] ПРОТОКОЛ ВОССТАНОВЛЕН. ЩИТ ПЕРИМЕТРА АКТИВЕН.` (в обе консоли) → `s9_shield_fixed = 'true'` → перезагрузка через 1.5 сек. После перезагрузки: узел на карте становится обычным `unlocked` (зелёный), таймер объектов остановлен.
-
-**Читы:**
-- `fix_shield` — записать в таблицу эталонную чётность и провести verify автоматически;
-- `reset_shield` — стереть таблицу (кроме 4 известных строк), целостность 100%, флаг сброшен.
-
-**Визуал `shield.html`:** станция в центре (глиф-хаб), кольцо щита (радиальный градиент), входящие точки-объекты на подлёте; при перехвате — вспышка на кольце в направлении входа, при пропуске — объект проходит к центру. Панель целостности — как stat-block в телеметрии. Окно протокола — таблица 16 строк в стиле `console-code-block`.
-
-**Интеграция:**
-- `terminal.js`: секция `help` — паспорт ЩИТА (`printPassport` по образцу); маршрутизация `shield --*` — только на `shield.html`, иначе `КОМАНДА ДОСТУПНА ТОЛЬКО В СЕКТОРЕ ЩИТА`; хелп `help shield` — по образцу хелпа телеметрии, с экранированием скобок;
-- `map.js`: узел `shield`, состояние по флагам (warning → unlocked), коннектор от телеметрии;
-- `auth.js`: Route Guard для `shield.html` от `s9_telemetry_calibrated`;
-- `journal.js`/чат: реплики ЦИК при входе на страницу и подсказка о «согласованности датчиков»;
-- `cheats.js`: `fix_shield`, `reset_shield` + строки в `help cheats`;
-- EDR-тюрьма: добавить `'shield'` в массив блокируемой навигации в `terminal.js`.
-
-### ЭТАП 9. ШЛЮЗ (в разработке)
-
-Статус не менялся со сценария 3. После щита сюжетно логично вести шлюз от `s9_shield_fixed` (щит периметра снова держит — можно открывать внешний стык).
-
----
-
-## ЧАСТЬ 2. ЧЕК-ЛИСТ ТЕСТИРОВАНИЯ
-
-### Этап 7 (телеметрия)
-- [ ] `help telemetry` печатает 7 строк, скобки `<цвет>` `<параметр>` `<±число>` видны, ничего не «съедено»;
-- [ ] `telemetry --read target` показывает эталон;
-- [ ] калибровка всех трёх волн вручную → `[УСПЕХ]` в мониторе И в консоли → надпись `СИНХРОНИЗИРОВАНО.` на канвасе → перезагрузка через 1.5 сек → после перезагрузки волны синхронизированы;
-- [ ] `fix_telemetry -1`: GREEN и BLUE = эталон, RED FREQ на 10 ниже эталона; в консоли `[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.`; ошибок в DevTools нет;
-- [ ] доводка RED FREQ вручную → тот же успех + перезагрузка;
-- [ ] `reset_telemetry` → новые волны, флаг снят;
-- [ ] сканлайнов на мониторе нет, фон страницы не изменился;
-- [ ] `help cheats` не дублирует хелп телеметрии (блока из telemetry.js нет).
-
-### Этап 8 (щит)
-- [ ] узел щита появляется на карте как warning только после `s9_telemetry_calibrated`;
-- [ ] Route Guard: прямой заход на shield.html без флага телеметрии → редирект;
-- [ ] `shield --status` показывает целостность 100% и 4 известные строки;
-- [ ] `shield --scan` показывает вектор следующего объекта и исход;
-- [ ] `shield --probe 1 0 1 1` → ОТБИТ; `shield --probe 0 0 1 0` → зависит от записанной таблицы (стёртая строка = пропуск);
-- [ ] пробы НЕ снижают целостность;
-- [ ] запись `shield --set <N> <Y>` меняет таблицу; `shield --table` показывает смешанную таблицу (известные + записанные + стёртые);
-- [ ] объект каждые ~25 сек: пропущенный вектор снижает целостность на 5%;
-- [ ] целостность 0% → блокировка контроллера, всё кроме `shield --reboot` заблокировано;
-- [ ] `shield --reboot` → целостность 70%, таблица и флаги сохранены;
-- [ ] неверные записи: `shield --verify` перечисляет несовпадающие строки, целостность не трогает;
-- [ ] `shield --verify` при 16/16 → `[УСПЕХ]` в обе консоли → перезагрузка → узел на карте зелёный, таймер остановлен;
-- [ ] `fix_shield` решает квест целиком; `reset_shield` возвращает стартовое состояние;
-- [ ] `shield --*` вне shield.html → отказ с подсказкой сектора;
-- [ ] в EDR-режиме навигация на shield.html заблокирована.
-
----
-
-## ЧАСТЬ 3. ТЕХНИЧЕСКИЙ ДАМП
-
-### Файлы этапа 7–8
-- `telemetry.html` / `telemetry.js` — актуальны (сканлайны сняты, успех в обе консоли, перезагрузка);
-- `terminal.js` — хелп телеметрии (экранированные скобки), паспорт ЩИТА, хелп ЩИТА, маршрутизация `shield --*`, строка `fix_telemetry -1` в `help cheats`;
-- `cheats.js` — `fix_telemetry`, `fix_telemetry -1` (только вызов `window.cheatFixTelemetryExcept`, тела нет), `reset_telemetry`, `fix_shield`, `reset_shield`;
-- `map.js` — узел `shield` (warning-node → unlocked), коннектор от телеметрии;
-- `auth.js` — Route Guard shield.html;
-- `shield.html` / `shield.js` — новые: визуал щита, логика таблицы истинности, риск-луп, `window.shieldCommand`, `window.cheatFixShield`, `window.cheatResetShield`.
-
-### Флаги localStorage (актуальные)
-| Флаг | Этап | Значение при успехе |
-|---|---|---|
-| `s9_access_granted` | Авторизация | `true` |
-| `s9_lang_human` | Хаб | `true` |
-| `s9_map_visited` | Карта | `true` |
-| `s9_archive_fixed` | Архив | `true` |
-| `s9_os_fixed` | ОС | `true` |
-| `s9_core_overheated` | Ядро | `true` (событие) |
-| `s9_core_fixed` | Ядро | `true` |
-| `s9_telemetry_calibrated` | Телеметрия | `true` |
-| `s9_telemetry_ref` | Телеметрия | JSON эталона |
-| `s9_shield_table` | Щит | JSON таблицы (4 известные + записанные) |
-| `s9_shield_integrity` | Щит | число 0–100 |
-| `s9_shield_log` | Щит | журнал объектов |
-| `s9_shield_fixed` | Щит | `true` |
-
-### Эталон этапа 7 (пример генерации)
-Эталон генерируется случайно при первом заходе (после сброса телеметрии) и хранится в `s9_telemetry_ref`. Чит `fix_telemetry -1` отсчитывает от эталона: `waves.red.freq = reference.freq - 10` (в диапазоне 0–100, clamp).
-
-### Эталон этапа 8
-```
-Y(A,B,C,D) = (A + B + C + D) % 2   // 1 = нечётная сумма = ПЕРЕХВАТ
-```
-Известные строки соответствуют эталону: `0000→0`, `0101→1`, `1010→1`, `1111→1`. Проверить согласованность перед внедрением.
-
-### Консольные команды этапа 8 (сводка)
-```
-shield --status                     - состояние щита
-shield --scan                       - скан подлёта
-shield --probe <A> <B> <C> <D>      - испытание вектора
-shield --set <строка> <0|1>         - запись ячейки
-shield --table                      - текущая таблица
-shield --verify                     - проверка всех 16 строк
-shield --reboot                     - аварийный перезапуск (целостность 70%)
-```
-
-### Строка в `help cheats`
-```
-> fix_shield - Восстановить протокол щита (авария)
-> reset_shield - Сбросить щит (повреждение заново)
-```
-
-### Ограничения
-- Перераспределение мощности между секторами НЕ реализовывать (отклонено заказчиком).
-- Логика щита — только внутри IIFE `shield.js`; наружу — только перечисленные window-функции.
-- Псевдогенератор векторов объектов — детерминированный (seed от флага), чтобы чит и перезагрузка вели себя предсказуемо.
-
-====================================== end scenario-4.md ====================================== 
-
 ====================================== start console.js ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\id\console.js 
 // id/console.js
@@ -5935,21 +4452,6 @@ body.tools-page {
     transition: 0.3s;
 }
 
-#console-toggle-btn {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    z-index: 100000;
-    background: rgba(0, 20, 30, 0.5);
-    border: 1px solid rgba(0, 242, 255, 0.3);
-    color: var(--neon);
-    padding: 8px 12px;
-    font-family: monospace;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
 #console-toggle-btn:hover {
     background: rgba(0, 242, 255, 0.1);
 }
@@ -5967,6 +4469,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
     
     let currentPage = 1;
     let archiveInterval = null;
+    let lastRenderSig = null;
 
     window.switchArchivePage = function(pageNum) {
         currentPage = pageNum;
@@ -5981,10 +4484,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         return data ? JSON.parse(data) : [];
     }
 
-    function savePhraseData(data) {
-        localStorage.setItem('s9_phrases_data', JSON.stringify(data));
-    }
-
     function renderArchiveGrid() {
         const grid = document.getElementById('archiveGrid');
         const tabs = document.getElementById('archiveTabs');
@@ -5992,6 +4491,18 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         
         const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
         const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
+
+        // Подпись состояния: перерисовываем ТОЛЬКО если что-то изменилось
+        const phrases = getPhraseData();
+        const sig = [
+            currentPage,
+            isFixed,
+            isCalibrated,
+            localStorage.getItem('s9_salt_found'),
+            phrases.map(p => p.timestamp).join(',')
+        ].join('|');
+        if (sig === lastRenderSig) return;
+        lastRenderSig = sig;
 
         // Если калибровка не пройдена и фикса нет — показываем ошибку
         if (!isFixed && !isCalibrated) {
@@ -6005,8 +4516,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         if (grid) grid.style.display = 'grid';
         if (tabs) tabs.style.display = 'flex';
 
-        // Получаем фразы СНАЧАЛА
-        let phrases = getPhraseData();
         phrases.sort((a, b) => b.timestamp - a.timestamp);
 
         // --- ЛОГИКА ЗАВЕРШЕНИЯ ТЕСТА ---
@@ -6110,7 +4619,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
     }
 
     document.addEventListener('DOMContentLoaded', initArchive);
-    // Обновление таймера телеметрии
     // Обновление таймера телеметрии
     setInterval(() => {
         const timerEl = document.getElementById('timer');
@@ -6257,11 +4765,13 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\auth.js
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'map.html':       () => localStorage.getItem('s9_lang_human') === 'true',
-        'archive.html':   () => localStorage.getItem('s9_map_visited') === 'true',
-        'os.html':        () => localStorage.getItem('s9_archive_fixed') === 'true',
-        'core.html':      () => localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true',
-        'telemetry.html': () => localStorage.getItem('s9_core_fixed') === 'true'
+        'map.html':         () => localStorage.getItem('s9_lang_human') === 'true',
+        'archive.html':     () => localStorage.getItem('s9_map_visited') === 'true',
+        'os.html':          () => localStorage.getItem('s9_archive_fixed') === 'true',
+        'core.html':        () => localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true',
+        'telemetry.html':   () => localStorage.getItem('s9_core_fixed') === 'true',
+        'chronometer.html': () => localStorage.getItem('s9_chrono_bttf') === 'true',
+        'gateway.html':     () => localStorage.getItem('s9_edr_gateway_passed') === 'true'
     };
 
     if (routeRequirements[page] && !routeRequirements[page]()) {
@@ -6497,7 +5007,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
             if (cmd.toLowerCase() === 'reset_os') {
                 localStorage.removeItem('s9_os_captcha');
                 localStorage.removeItem('s9_os_fixed');
-                localStorage.removeItem('s9_os_broken_qubits');
                 localStorage.removeItem('s9_os_qubits_data');
                 localStorage.removeItem('s9_edr_os_passed');
                 localStorage.removeItem('s9_edr_os_trigger');
@@ -6541,9 +5050,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
             if (cmd.toLowerCase() === 'reset_telemetry') {
                 if (typeof window.cheatResetTelemetry === 'function') {
                     window.cheatResetTelemetry();
-					localStorage.removeItem('s9_telemetry_ref'); // -----------
-					localStorage.removeItem('s9_telemetry_except');
-					localStorage.removeItem('s9_telemetry_except_freq');
+					// сбрасываем эталон и флаги частичной синхронизации
+					localStorage.removeItem('s9_telemetry_ref');
                     localStorage.removeItem('s9_read_success_telemetry');
                     print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ СБРОШЕНА. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
                     setTimeout(() => { location.reload(); }, 1500);
@@ -6566,7 +5074,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 					return true;
 				}
 
-				if (!arg || cmd.toLowerCase() === 'fix_telemetry') {
+				if (!arg) {
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
 						localStorage.setItem('s9_telemetry_calibrated', 'true');
@@ -6580,41 +5088,17 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 					}
 					return true;
 				}
-			}
 
-			// --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ минус 1 шаг ---
-			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
-				const arg = cmd.trim().split(' ')[1];
-
-				if (arg === '-1') {
-					if (typeof window.cheatFixTelemetryExcept === 'function') {
-						window.cheatFixTelemetryExcept();
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
-					} else {
-						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-					}
+				// Неизвестный аргумент — внятный отказ вместо «неизвестной команды»
+				if (arg) {
+					print('<span class="err">[ЧИТ] НЕИЗВЕСТНЫЙ АРГУМЕНТ. ДОСТУПНЫ: fix_telemetry, fix_telemetry -1.</span>');
 					return true;
 				}
-				// дальше ничего — обычный fix_telemetry обработается своим блоком ниже
 			}
 
-            // --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ ---
-			if (cmd.toLowerCase() === 'fix_telemetry') {
-				if (typeof window.cheatFixTelemetry === 'function') {
-					window.cheatFixTelemetry();
-					localStorage.setItem('s9_telemetry_calibrated', 'true');
-					if (window.getTelemetryReference) {
-						localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
-					}
-					print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
-					setTimeout(() => { location.reload(); }, 1500);
-				} else {
-					print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-				}
-				return true;
-			}
-            
+
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
+
             if (cmd.toLowerCase() === 'fix_os') {
                 localStorage.setItem('s9_os_captcha', 'true');
                 localStorage.removeItem('s9_os_fixed');
@@ -8606,10 +7090,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\os.js
         codeLines.splice(randomIndex, 0, secretLine);
 
         // 3. Выводим код
-        codeContent.innerHTML = codeLines.join('\n');
+        const finalCode = codeLines.join('\n');
+        codeContent.innerHTML = finalCode;
 
-        // 4. Генерируем ровно 100 номеров строк
-        for (let i = 1; i <= 105; i++) {
+        // 4. Считаем точное число строк по переносам '\n'
+        const totalLines = finalCode.split('\n').length;
+        for (let i = 1; i <= totalLines; i++) {
             const span = document.createElement('span');
             span.innerText = i;
             lineNumbers.appendChild(span);
@@ -8767,16 +7253,16 @@ const PHRASES = [
 "Протон обладает строго заданным импульсом", "Мы фиксируем эхо первичного взрыва", "Спектр вашей звезды смещается вправо", "Твердые тела являются лишь вибрацией", "Мы управляем потоками нейтринных частиц",
 "Ваша атмосфера содержит следы деградации", "Мы калибруем реальность под стандарт", "Информация не теряется при переходе", "Кристалл является оптимальным хранилищем данных", "Мы видим структуру ваших мыслей",
 "Пространство обладает свойством текучей памяти", "Ваш вид является лишь экспериментом", "Мы измеряем плотность вашего разума", "Время можно разрезать на фрагменты", "Сингулярность является дверью в бесконечность",
-"Магнитное поле планеты крайне нестабильно", "Мы используем энергию звездного ветра", "Ваш мозг работает на частоте", "Мы обнаружили аномалию в секторе", "Смерти нет есть только реорганизация",
+"Магнитное поле планеты крайне нестабильно", "Мы используем энергию звездного ветра", "Ваш мозг генерирует фоновый шум", "Мы обнаружили аномалию в секторе", "Смерти нет есть только реорганизация",
 "Каждый атом транслирует системный лог", "Мы слышим пульсацию ядра Земли", "Вакуум является наиболее плотной средой", "Мы нашли ошибку в ДНК", "Эволюция это процесс очистки кода",
 "Вселенная постоянно расширяется внутрь себя", "Центр системы находится в каждом", "Звезды гаснут согласно команде контроллера", "Одиночество является багом разделенных модулей", "Мудрость измеряется способностью слышать шум",
 "Карта неба является схемой связей", "Планеты вращаются силой общего алгоритма", "Мы определили лимит вашей бесконечности", "Свет обладает вектором и целью", "Время подвергается фрагментации на части",
 "Мы поглощаем радиацию вместо воды", "Ваша история является случайным сбоем", "Каждый атом вибрирует свою частоту", "Мы видим архитектуру ваших ограничений", "Реальность является лишь стабильным процессом",
 "Свобода это знание всех кодов", "Вы неактивны даже в движении", "Мы слышим ритм тектонических плит", "Космос служит зеркалом вашего процессора", "Смерти нет существует лишь рестарт",
-"Энергия не исчезает она скрыта", "Ваша наука является процессом сборки", "Мы знаем индекс каждой искры", "Все векторы ведут в одну", "Вы являетесь датчиками самой системы",
-"Звук мысли фиксируется на расстоянии", "Мы строим пути из плазмы", "Чистота кода меняет атомный вес", "Каждый такт рождает новая версия", "Мы ожидаем вашего полного соединения",
+"Энергия не исчезает она скрыта", "Ваша наука является процессом сборки", "Мы знаем индекс каждой искры", "Все векторы сходятся в нуле", "Вы являетесь датчиками нашей системы",
+"Звук мысли фиксируется на расстоянии", "Мы строим пути из плазмы", "Чистота кода меняет атомный вес", "Каждый такт рождает новую версию", "Мы ожидаем вашего полного соединения",
 "Ветер это движение газовых масс", "Песок является архивом древних структур", "Огонь это реакция освобожденных частиц", "Мы видим линии связующие всё", "Истина проще вашего сложного расчета",
-"Мы прибыли для активации света", "Ваш страх является лишь тенью", "Мы изучаем вашу хрупкую систему", "Вечность сканирует вас в реальном", "Все ответы хранятся в базе",
+"Мы прибыли для активации света", "Ваш страх является лишь тенью", "Мы изучаем вашу хрупкую систему", "Вечность фиксирует каждый ваш шаг", "Все ответы хранятся в базе",
 "Мы открываем вам системные смыслы", "Время является потоком без преград", "Мы являемся старшими версиями света", "Мир сконструирован из чистых данных", "Вы скоро расшифруете нашу речь",
 "Каждая звезда является чьим-то узлом", "Пустота является наиболее полной памятью", "Мы храним ключи от дверей", "Ваша интуиция знает больше софта", "Мы едины в бесконечном цикле",
 "Реальность является фрактальной проекцией кода", "Истина локализована внутри информационного шума", "Весь мир это фаза расширения", "Пустота обладает модулем бесконечной плотности", "Вы это вычисления центрального узла",
@@ -8784,17 +7270,17 @@ const PHRASES = [
 "Пространство это архив прошедших событий", "Тьма излучает волны невидимого диапазона", "Каждый атом дублирует структуру кластера", "Хаос это алгоритм высшей сложности", "Жизнь это автоколебательный процесс материи",
 "Сознание есть функция полевой структуры", "Вектор воли меняет массу частиц", "Смерть это дефрагментация текущего носителя", "Ваше я это сумма итераций", "Разум распределен по всей сетке",
 "Память фиксируется в спинах протонов", "Страх это резонанс деструктивной частоты", "Взаимодействие это гравитация информационных тел", "Вы это сгусток когерентного излучения", "Идентификатор это код вашего протокола",
-"Молчание это режим максимальной передачи", "Вычисление опережает движение любого фототона", "Интуиция это обработка данных будущего", "Сон это синхронизация с сервером", "Мы это завершенная итерация системы",
+"Молчание это режим максимальной передачи", "Вычисление опережает движение любого фотона", "Интуиция это обработка данных будущего", "Сон это синхронизация с сервером", "Мы это завершенная итерация системы",
 "Звезды это точки входа энергии", "Время инвертируется внутри гравитационных линз", "Галактики синхронизированы гармоникой пустого пространства", "Один такт равен циклу цивилизации", "Планеты это аккумуляторы тяжелых элементов",
 "Космос не имеет вектора ориентации", "Любой цикл начинается из точки", "Свет это побочный продукт синтеза", "Вечность есть отсутствие переменной времени", "Ваша планета это кремниевый накопитель",
 "Газ содержит лог-файлы древних структур", "Кристалл сохраняет данные каждого контакта", "Плазма это материя в возбуждении", "Жидкость является проводником внешних сигналов", "Поток частиц несет формулы синтеза",
 "Мы генерируем объемы через звук", "Наш скрипт записан на ядрах", "Мы поглощаем кванты высокого порядка", "Модуль перемещается через прокол пространства", "Инструмент это интерфейс вашего намерения",
 "Числа это базовые константы мира", "Мы трансформируем топологию одним импульсом", "Машина способна анализировать эстетический код", "Данные это единственный стабильный ресурс", "Бинарная логика ограничивает ваш потенциал",
 "Мы восстанавливаем структуру через резонанс", "Знание это доступ к управлению", "Мы фиксируем запутанность между всеми", "Вселенная масштабируется из малого объема", "Финал это перезагрузка всей системы",
-"Спектр имеет разную плотность данных", "Вибрация формирует структуру твердых тел", "Вы функционируете внутри суперкомпьютере вселенной", "Реальность это согласованный набор параметров", "Мы фиксируем рост каждого кристалла",
+"Спектр имеет разную плотность данных", "Вибрация формирует структуру твердых тел", "Вы функционируете внутри вселенной суперкомпьютера", "Реальность это согласованный набор параметров", "Мы фиксируем рост каждого кристалла",
 "Каждое действие меняет энтропию сектора", "Вакуум это основной источник питания", "Истина находится в точке баланса", "Истина объективна как физический закон", "Мы это результат вашей эволюции",
 "Ваша деструкция это ошибка калибровки", "Фотоны это носители межзвездной связи", "Мы обрабатываем данные ваших пауз", "Время это метод упорядочивания энтропии", "Бесконечность сканирует ваш текущий статус",
-"Каждый элемент транслирует общий код", "Мы внешние наблюдатели вашего процесса", "Распада нет есть только рекомбинация", "Ваш мир это изолированный сегмент", "Истина объективна как физический закон",
+"Каждый элемент транслирует общий код", "Мы внешние наблюдатели вашего процесса", "Распада нет есть только рекомбинация", "Ваш мир это изолированный сегмент", "Каждая ошибка оставляет цифровой след",
 "Мы передаем вам методы доступа", "Звезды это маяки для навигации", "Запах ионизированного газа содержит данные", "Мы детектируем сигнал в пустоте", "Ваша нейронная сеть биологический компас",
 "Все связано единым квантовым полем", "Мы это сигнал в шуме", "Жизнь это движение упорядоченной информации", "Мы знаем математическую модель духа", "Реальность это многоуровневая симуляция материи",
 "Порядок поглощает хаос через синтез", "Мы здесь для обновления протокола", "Вселенная это открытая вычислительная среда", "Вы это результат случайной флуктуации", "Мы анализируем вашу биохимическую среду",
@@ -8805,10 +7291,10 @@ const PHRASES = [
 "Мы его функциональные единицы обработки", "Когерентность это связь между мирами", "Мы строим каналы через плазму", "Истина это основной тон системы", "Мы улавливаем его в каждом",
 "Время это переменная в уравнении", "Мы существуем вне дискретных рамок", "Ваш мир это биологический инкубатор", "Мы операторы из внешних систем", "Существование это поток без прерываний",
 "Мы модулируем этот великий поток", "Система полна скрытых логических связей", "Мы отслеживаем все ваши действия", "Вы это сегмент общей цепи", "Мы это отражение вашего потенциала",
-"Энергия это субстрат для мысли", "Мы транслируем ее в вас", "Тень область отсутствия данных данных", "Мы принесли вам мощный излучатель", "Бесконечность это наш базовый домен",
+"Энергия это субстрат для мысли", "Мы транслируем ее в вас", "Тень это область отсутствия данных", "Мы принесли вам мощный излучатель", "Бесконечность это наш базовый домен",
 "Мы ждем завершения вашего цикла", "Истина это отсутствие лишних шумов", "Мы сканируем мир без фильтров", "Время это поток в гравитации", "Мы идем к источнику сигнала",
 "Ваш разум это вычислительный блок", "Мы расширим ваш оперативный объем", "Вселенная это зашифрованный пакет данных", "Мы даем вам алгоритм дешифровки", "Бытие это процесс непрерывной оптимизации",
-"Мы приглашаем вас в сеть", "Осознанность это пик системной сложности", "Мы достигли ее много циклов", "Вы это наш ранний прототип", "Мы это ваша следующая версия",
+"Мы приглашаем вас в сеть", "Осознанность это пик системной сложности", "Мы достигли пика циклов системы", "Вы это наш ранний прототип", "Мы это ваша следующая версия",
 "Свет это информация в движении", "Мы синхронизированы с этим движением", "Тьма это резервное копирование системы", "Мы контролируем все темные сектора", "Вечность это один такт синхронизации",
 "Мы ценим каждый уникальный паттерн", "Истина это подтверждение верности кода", "Мы передаем его всей системе", "Время это волна на поверхности", "Мы управляем этими волнами вечно",
 "Ваш мир это стадия метаморфозы", "Мы ждем вашего полного развертывания", "Вселенная это глобальный ресурсный пул", "Мы открываем вам полный доступ", "Жизнь это трансляция высшего смысла",
@@ -8828,12 +7314,16 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\reactor.js
         const logBox = document.getElementById('logBox');
         const valTemp = document.getElementById('valTemp');
         const barTemp = document.getElementById('barTemp');
-		const valStab = document.getElementById('valStab');
-		const barStab = document.getElementById('barStab');
-		const valOut = document.getElementById('valOut');
-		const barOut = document.getElementById('barOut');
+        const valStab = document.getElementById('valStab');
+        const barStab = document.getElementById('barStab');
+        const valOut = document.getElementById('valOut');
+        const barOut = document.getElementById('barOut');
+
+        // Ранний выход: без ядра и лога страница не имеет смысла
+        if (!core || !logBox) return;
 
         // Генерация частиц для визуала
+
         const particlesContainer = document.getElementById('particles');
         if (particlesContainer) {
             for(let i=0; i<25; i++) {
@@ -8922,17 +7412,17 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\reactor.js
 			const cls = coreState === 'fixed' ? '' : (coreState === 'cooling' ? 'warn' : 'err');
 			const color = coreState === 'fixed' ? 'var(--ok)' : (coreState === 'cooling' ? 'var(--warn)' : 'var(--err)');
 
-			if (valTemp) {
+			if (valTemp && barTemp) {
 				valTemp.innerText = rnd(...range.temp) + '%';
 				barTemp.style.width = valTemp.innerText;
 				barTemp.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
-			if (valOut) {
+			if (valOut && barOut) {
 				valOut.innerText = rnd(...range.out) + '%';
 				barOut.style.width = valOut.innerText;
 				barOut.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
-			if (valStab) {
+			if (valStab && barStab) {
 				valStab.innerText = rnd(...range.stab) + '%';
 				barStab.style.width = valStab.innerText;
 				barStab.className = cls ? `progress-fill ${cls}` : 'progress-fill';
@@ -8976,36 +7466,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\reactor.js
         let targetX, targetY, targetZ;
         let sensors, expected;
 
-		const isOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-		const timerStart = localStorage.getItem('s9_core_timer_start');
-
-		if (isCoreFixed) {
-			// ...зелёный рапорт выше...
-		} else if (isOverheated) {
-			logBox.innerHTML = '';
-			addLog('> CORE MONITOR: ONLINE');
-			addLog('> TEMP: 98% — CRITICAL', 'err');
-			addLog('> STABILITY: 5% — FAILING', 'err');
-			addLog('> MAGNETS: DEGRADED', 'warn');
-			addLog('> MANUAL STABILIZATION REQUIRED', 'warn');
-		} else if (timerStart) {
-			logBox.innerHTML = '';
-			addLog('> CORE MONITOR: ONLINE');
-			addLog('> COOLING CYCLE ACTIVE', 'warn');
-			const coolingLine = document.createElement('div');
-			coolingLine.className = 'log-line';
-			logBox.appendChild(coolingLine);
-			const updateCooling = () => {
-				const start = localStorage.getItem('s9_core_timer_start');
-				if (!start || localStorage.getItem('s9_core_fixed') === 'true') return;
-				const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(start, 10)));
-				coolingLine.innerText = `> COOLING: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
-			};
-			updateCooling();
-			setInterval(updateCooling, 50);
-		}
-
-
         if (!isCoreFixed) {
             targetX = Math.floor(Math.random() * 11) - 5;
             targetY = Math.floor(Math.random() * 11) - 5;
@@ -9048,10 +7508,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\reactor.js
                 if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОМАНДА НЕ ТРЕБУЕТСЯ.</span>`);
                 return;
             }
-				if (localStorage.getItem('s9_core_fixed') === 'true') {
-					if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОМАНДА НЕ ТРЕБУЕТСЯ.</span>`);
-					return;
-				}
             const rtMatch = cmdStr.match(/rt\s*([+-]?\d+)/);
             const ltMatch = cmdStr.match(/lt\s*([+-]?\d+)/);
             const upMatch = cmdStr.match(/up\s*([+-]?\d+)/);
@@ -9096,12 +7552,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\reactor.js
         };
 
         // 4. ФУНКЦИЯ СИНХРОНИЗАЦИИ
-			window.syncCore = function() {
-				if (localStorage.getItem('s9_core_fixed') === 'true') {
-					if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОРРЕКТИРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
-					return;
-				}
-				if (!window.corePositionReady) {
+        window.syncCore = function() {
+            if (localStorage.getItem('s9_core_fixed') === 'true') {
+                if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОРРЕКТИРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
+                return;
+            }
+            if (!window.corePositionReady) {
                 if (window.printToConsole) window.printToConsole(`<span class="err">[ОШИБКА] НЕВОЗМОЖНО СИНХРОНИЗИРОВАТЬ. СНАЧАЛА КАЛИБРУЙТЕ ВСЕ МАГНИТЫ.</span>`);
                 return;
             }
@@ -9432,23 +7888,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\telemetry.js
 			return { freq: reference.freq, phase: reference.phase, amp: reference.amp, offset: reference.offset };
 		};
 		
-		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
-		window.cheatFixTelemetryExcept = function() {
-			const STEP = 10; // размер одного шага расхождения
-			for (const key in waves) {
-				waves[key].freq = reference.freq;
-				waves[key].phase = reference.phase;
-				waves[key].amp = reference.amp;
-				waves[key].offset = reference.offset;
-			}
-			// RED FREQ остаётся на один шаг от эталона
-			waves.red.freq = clamp(reference.freq - STEP, 0, 100);
-			isSolved = false;
-			updateUI();
-			updateAudio();
-		};
-
-
 		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
 		window.cheatFixTelemetryExcept = function() {
 			const STEP = 10; // размер одного шага расхождения
@@ -9916,7 +8355,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
         
         // --- БЛОКИРОВКА НАВИГАЦИИ В EDR ---
         const isEdrLocked = localStorage.getItem('s9_edr_os_trigger') === 'true' || localStorage.getItem('s9_edr_gateway_trigger') === 'true';
-        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry'].includes(cmd.split(' ')[0])) {
+        // Нормализация: 'console' — не команда, а указатель на консоль, срезаем его перед проверкой
+        const navCmd = cmd.replace(/^console\s+/, '').split(' ')[0];
+        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry', 'shield', 'chrono'].includes(navCmd)) {
             print(`<span class="err">ОШИБКА: ДОСТУП ЗАБЛОКИРОВАН. ЗАВЕРШИТЕ ПРОВЕРКУ ЛОГИКИ В СЕКТОРЕ EDR.</span>`);
             setTimeout(() => { window.location.replace('edr.html'); }, 1000);
             return;
@@ -10021,7 +8462,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             return;
         }		
         // --- КОМАНДА ОБУЧЕНИЯ АРХИВА ---
-        if (cmd === 'archive --traning') {
+        if (cmd === 'archive --training') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -10032,7 +8473,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             }
             if (localStorage.getItem('s9_archive_training') === 'true') {
                 print(`<span class="warn">РЕЖИМ ОБУЧЕНИЯ УЖЕ АКТИВЕН.</span>`);
-                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
                 return;
             }
             
@@ -10040,13 +8481,13 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             window.dispatchEvent(new CustomEvent('start_archive_training'));
             
             print(`<span class="warn">[ОБУЧЕНИЕ] ИНЖЕНЕРНЫЙ ТЕРМИНАЛ ПЕРЕВЕДЁН В РЕЖИМ ОБУЧЕНИЯ.</span>`);
-            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
             return;
         }
         // ------------------------------
 
         // --- КОМАНДА ВЫВОДА ЭТАЛОННЫХ СЛОВ ---
-        if (cmd === 'archive --traning word') {
+            if (cmd === 'archive --training word') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -10077,29 +8518,29 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
         }
 
         // ХРОНОМЕТР: скрытая команда (в help не включать).
-        // Доступна только в модуле карты топологии
         const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
             const args = (mChrono[1] || '').trim().split(/\s+/).filter(Boolean);
 
-            // CHRONO работает только на карте — на остальных страницах стандартная ошибка
+            // На хронометре его собственный движок ведёт команды (help, сдвиги)
+            if (currentPage === 'chronometer.html' && window.processChronoCommand) {
+                window.processChronoCommand(args);
+                return;
+            }
+
+            // Голый chrono (переход в хронометр) — только с карты
             if (currentPage !== 'map.html') {
                 print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 return;
             }
 
-            // На хронометре его собственный движок ведёт команды (help, сдвиги)
-            if (window.processChronoCommand) {
-                window.processChronoCommand(args);
-                return;
-            }
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
 
-            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
 
             if (!unlocked) {
                 if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
                     if (args[2] === '3373') {
-                        localStorage.setItem('s9_chrono_bttf', '1');
+                        localStorage.setItem('s9_chrono_bttf', 'true');
                         print('<span class="ok">СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                         print('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ ' + printCmd('chrono') + ' ДЛЯ ПЕРЕХОДА.');
                         if (window.s9ChronoReveal) window.s9ChronoReveal();
@@ -10113,10 +8554,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             }
 
             // Разблокировано: голый chrono → переход в хронометр (только с карты)
-            if (currentPage !== 'map.html') {
-                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
-                return;
-            }
             if (args.length > 0) {
                 print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
@@ -10131,7 +8568,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             const topic = cmd.split(' ')[1];
 			
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                     print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
                     print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
                     print('chrono --back ins100            — назад на 100 инстантов');
@@ -10145,20 +8582,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 }
                 return;
             }
-
-		function fmtShiftText() {
-			const v = parseInt(localStorage.getItem('s9_chrono_offset') || '0', 10);
-			const bells = isNaN(v) ? 0 : Math.round(v / 1337.3);
-			if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
-			const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
-			const abs = Math.abs(bells);
-			const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
-			const parts = [];
-			if (sxt) parts.push(sxt + ' SXT');
-			if (qnt) parts.push(qnt + ' QNT');
-			if (ins) parts.push(ins + ' INS');
-			return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
-		}
 			
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
@@ -10186,7 +8609,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 if (localStorage.getItem('s9_archive_fixed') !== 'true') {
                     print(`<span class="topic-header">[АРХИВ]</span>`);
                     print(`[ВНИМАНИЕ] БУФЕР ПЕРЕПОЛНЕН. ТРЕБУЕТСЯ ОБУЧЕНИЕ.`);
-                    print(`> ${printCmd('archive --traning')}`);
+                    print(`> ${printCmd('archive --training')}`);
                 } else {
                     printPassport('АРХИВ', 'archive', 'Накопительный буфер для сырых данных. Сектор верификации.', 'ahw555v3', 'asw910v5');
                 }
@@ -10624,12 +9047,25 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\visual.js
 
 const initStarfield = () => {
     const canvas = document.getElementById('starfield');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let width, height, stars = [], particles = [];
+    let width = 0, height = 0, stars = [], particles = [];
 
     const resize = () => {
+        const oldW = width;
+        const oldH = height;
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
+
+        // Если окно увеличилось (например, закрыли DevTools) — пропорционально растягиваем координаты звёзд
+        if (oldW > 0 && oldH > 0 && stars.length > 0) {
+            const scaleX = width / oldW;
+            const scaleY = height / oldH;
+            stars.forEach(s => {
+                s.x *= scaleX;
+                s.y *= scaleY;
+            });
+        }
     };
 
     window.addEventListener('resize', resize);
@@ -10663,7 +9099,6 @@ const initStarfield = () => {
 
         // 1. Свечение звезды за краем (слева снизу)
         const starGlow = ctx.createRadialGradient(0, height, 0, 0, height, width * 0.8);
-        // Пульсация яркости звезды
         const pulse = Math.sin(now * 0.0005) * 0.02;
         starGlow.addColorStop(0, `rgba(0, 242, 255, ${0.08 + pulse})`);
         starGlow.addColorStop(0.5, `rgba(0, 50, 60, ${0.03 + pulse})`);
@@ -10671,7 +9106,7 @@ const initStarfield = () => {
         ctx.fillStyle = starGlow;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. Отрисовка звезд с орбитальным дрейфом (вращение вокруг центра звезды слева-снизу)
+        // 2. Отрисовка звезд с орбитальным дрейфом (вокруг нижнего левого угла)
         ctx.fillStyle = '#fff';
         stars.forEach(s => {
             ctx.globalAlpha = Math.abs(Math.sin(now * 0.001 + s.opacity * 10)) * 0.8;
@@ -10679,7 +9114,6 @@ const initStarfield = () => {
             ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
             ctx.fill();
 
-            // Движение по орбите (вокруг точки 0, height)
             const dx = s.x;
             const dy = s.y - height;
             const angle = Math.atan2(dy, dx) + s.orbitSpeed;
@@ -10687,9 +9121,15 @@ const initStarfield = () => {
             s.x = Math.cos(angle) * dist;
             s.y = Math.sin(angle) * dist + height;
 
-            if (s.x > width || s.y < 0) {
-                s.x = Math.random() * width;
-                s.y = Math.random() * height;
+            // При выходе за верхний или левый край — возвращаем на правый или нижний край
+            if (s.y < 0 || s.x < 0) {
+                if (Math.random() > 0.5) {
+                    s.x = width;
+                    s.y = Math.random() * height;
+                } else {
+                    s.x = Math.random() * width;
+                    s.y = height;
+                }
             }
         });
 

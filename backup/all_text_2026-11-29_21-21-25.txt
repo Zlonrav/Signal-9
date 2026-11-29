@@ -205,6 +205,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\archive.html
             color: var(--neon); padding: 10px 20px; cursor: pointer;
             font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px;
             text-transform: uppercase; transition: 0.3s;
+            border-radius: 5px;
         }
         .page-tab.active { background: rgba(0, 242, 255, 0.1); border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
 
@@ -312,7 +313,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\archive.html
             border: 1px solid rgba(255, 51, 51, 0.4); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); 
             backdrop-filter: blur(2px); 
         }
-        .shield-text h2 { margin: 0; font-family: 'Michroma', sans-serif; font-size: 20px; letter-spacing: 3px; color: #ff3333; text-shadow: 0 0 15px #ff3333; }
+        .shield-text h2 { margin: 0; font-family: 'Play', sans-serif; font-size: 20px; letter-spacing: 3px; color: #ff3333; text-shadow: 0 0 15px #ff3333; }
         .shield-text p { margin: 8px 0 0 0; font-size: 11px; color: #ff8888; letter-spacing: 2px; }
 
         @keyframes grid-move {
@@ -396,9 +397,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\chronometer.html
 	<script src="js/auth.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>СИГНАЛ-9 // ХРОНОМЕТР СИСТЕМЫ</title>
-    <link rel="stylesheet" type="text/css" href="/style.css">
-    <link rel="stylesheet" type="text/css" href="/style-tools.css">
-    <link rel="stylesheet" type="text/css" href="/style-chat-terminal.css">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="stylesheet" type="text/css" href="style-tools.css">
+    <link rel="stylesheet" type="text/css" href="style-chat-terminal.css">
 <style>
 :root {
     --neon: #00f2ff;
@@ -899,7 +900,7 @@ body.tools-page {
                     <span class="month-code" id="s9-month-code">01 // UNI</span>
                     <span class="month-name" id="s9-month-name">УНИС [000°–036°]</span>
                 </div>
-                <div class="cal-year-code" id="s9-year-code">Ω-2974 // ORB</div>
+                <div class="cal-year-code" id="s9-year-code">Ω-2858 // ORB</div>
             </div>
 
             <div class="cal-weekdays" id="s9-cal-weekdays"></div>
@@ -1212,8 +1213,8 @@ body.tools-page {
                     side: 'right',
                     slot: 2,
                     title: '06 // ОБРАТНЫЙ ОТСЧЕТ ОМЕГА',
-                    desc: 'Счетчик оставшихся витков (Орбисов) до финальной Точки Омега.',
-                    formula: 'СТАРТ ЭПОХИ: Ω-2974 → Ω-0000'
+                    desc: 'Счетчик оставшихся витков (Орбисов) до финальной Точки Омега. 1 Орбис ≈ 120 земных суток.',
+                    formula: 'СТАРТ ЭПОХИ: Ω-3030 → Ω-0000'
                 }
             ];
             function buildHudCallouts() {
@@ -1412,7 +1413,7 @@ body.tools-page {
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
-                    if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                    if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                         window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
                     } else {
                         window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
@@ -1420,14 +1421,13 @@ body.tools-page {
                     return;
                 }
 
-
                 // Разблокировка + help
                 if (args[0] === '--bttf') {
                     if (args[1] !== 'id' || args[2] !== '3373' || args.length !== 3) {
                         window.printToConsole('<span class="err">ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.</span>');
                         return;
                     }
-                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
                     localStorage.setItem('s9_chrono_bttf', 'true');
                     if (!wasUnlocked) {
                         window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
@@ -1438,7 +1438,7 @@ body.tools-page {
 
                 // Сдвиги
                 if (args[0] === '--back' || args[0] === '--forward') {
-                    if (localStorage.getItem('s9_chrono_bttf') !== '1') {
+                    if (localStorage.getItem('s9_chrono_bttf') !== 'true') {
                         window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ФОРМАТ: chrono --bttf id XXXX</span>');
                         return;
                     }
@@ -2517,8 +2517,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .modal-header .close-btn:hover { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
 
         .modal-body {
-            flex-grow: 1; display: flex; overflow: auto; padding: 20px;
-            background: #020508; font-size: 14px; line-height: 1.5; text-align: left;
+            flex-grow: 1; display: flex; overflow: auto; padding: 20px; 
+            background: #020508; font-size: 14px; line-height: 21px; text-align: left;
         }
         .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
         .modal-body::-webkit-scrollbar-track { background: #000; }
@@ -2527,13 +2527,21 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
         .line-numbers {
             display: flex; flex-direction: column; align-items: flex-end;
             padding-right: 15px; margin-right: 15px; border-right: 1px solid rgba(0, 242, 255, 0.2);
-            color: #555; user-select: none; font-size: 13px; font-family: 'JetBrains Mono', monospace;
+            color: #555; user-select: none; font-size: 14px; font-family: 'JetBrains Mono', monospace; 
         }
-        .line-numbers span { height: 21px; }
+		.line-numbers span {
+			height: 21px;
+			line-height: 21px;
+		}
 
-        .code-content {
-            margin: 0; white-space: pre; font-family: 'JetBrains Mono', monospace; color: #ccc;
-        }
+		.code-content {
+			margin: 0;
+			white-space: pre;
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 14px;
+			line-height: 21px;
+			color: #ccc;
+		}
 
         .token-tag { color: #00f2ff; }
         .token-attr { color: #ffaa00; }
@@ -2951,7 +2959,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\tools.html
         <div id="read-view" class="hidden" style="width:100%; height:100%; position:relative;">
             <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
         </div>
-        <div id="number-labels"></div>
     </div>
 
     <div class="ui-footer">
@@ -4462,6 +4469,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
     
     let currentPage = 1;
     let archiveInterval = null;
+    let lastRenderSig = null;
 
     window.switchArchivePage = function(pageNum) {
         currentPage = pageNum;
@@ -4476,10 +4484,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         return data ? JSON.parse(data) : [];
     }
 
-    function savePhraseData(data) {
-        localStorage.setItem('s9_phrases_data', JSON.stringify(data));
-    }
-
     function renderArchiveGrid() {
         const grid = document.getElementById('archiveGrid');
         const tabs = document.getElementById('archiveTabs');
@@ -4487,6 +4491,18 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         
         const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
         const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
+
+        // Подпись состояния: перерисовываем ТОЛЬКО если что-то изменилось
+        const phrases = getPhraseData();
+        const sig = [
+            currentPage,
+            isFixed,
+            isCalibrated,
+            localStorage.getItem('s9_salt_found'),
+            phrases.map(p => p.timestamp).join(',')
+        ].join('|');
+        if (sig === lastRenderSig) return;
+        lastRenderSig = sig;
 
         // Если калибровка не пройдена и фикса нет — показываем ошибку
         if (!isFixed && !isCalibrated) {
@@ -4500,8 +4516,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
         if (grid) grid.style.display = 'grid';
         if (tabs) tabs.style.display = 'flex';
 
-        // Получаем фразы СНАЧАЛА
-        let phrases = getPhraseData();
         phrases.sort((a, b) => b.timestamp - a.timestamp);
 
         // --- ЛОГИКА ЗАВЕРШЕНИЯ ТЕСТА ---
@@ -4605,7 +4619,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\archive.js
     }
 
     document.addEventListener('DOMContentLoaded', initArchive);
-    // Обновление таймера телеметрии
     // Обновление таймера телеметрии
     setInterval(() => {
         const timerEl = document.getElementById('timer');
@@ -4994,7 +5007,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
             if (cmd.toLowerCase() === 'reset_os') {
                 localStorage.removeItem('s9_os_captcha');
                 localStorage.removeItem('s9_os_fixed');
-                localStorage.removeItem('s9_os_broken_qubits');
                 localStorage.removeItem('s9_os_qubits_data');
                 localStorage.removeItem('s9_edr_os_passed');
                 localStorage.removeItem('s9_edr_os_trigger');
@@ -5038,9 +5050,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
             if (cmd.toLowerCase() === 'reset_telemetry') {
                 if (typeof window.cheatResetTelemetry === 'function') {
                     window.cheatResetTelemetry();
-					localStorage.removeItem('s9_telemetry_ref'); // -----------
-					localStorage.removeItem('s9_telemetry_except');
-					localStorage.removeItem('s9_telemetry_except_freq');
+					// сбрасываем эталон и флаги частичной синхронизации
+					localStorage.removeItem('s9_telemetry_ref');
                     localStorage.removeItem('s9_read_success_telemetry');
                     print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ СБРОШЕНА. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
                     setTimeout(() => { location.reload(); }, 1500);
@@ -5063,7 +5074,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 					return true;
 				}
 
-				if (!arg || cmd.toLowerCase() === 'fix_telemetry') {
+				if (!arg) {
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
 						localStorage.setItem('s9_telemetry_calibrated', 'true');
@@ -5077,41 +5088,17 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 					}
 					return true;
 				}
-			}
 
-			// --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ минус 1 шаг ---
-			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
-				const arg = cmd.trim().split(' ')[1];
-
-				if (arg === '-1') {
-					if (typeof window.cheatFixTelemetryExcept === 'function') {
-						window.cheatFixTelemetryExcept();
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
-					} else {
-						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-					}
+				// Неизвестный аргумент — внятный отказ вместо «неизвестной команды»
+				if (arg) {
+					print('<span class="err">[ЧИТ] НЕИЗВЕСТНЫЙ АРГУМЕНТ. ДОСТУПНЫ: fix_telemetry, fix_telemetry -1.</span>');
 					return true;
 				}
-				// дальше ничего — обычный fix_telemetry обработается своим блоком ниже
 			}
 
-            // --- ЧИТ ДЛЯ ТЕЛЕМЕТРИИ ---
-			if (cmd.toLowerCase() === 'fix_telemetry') {
-				if (typeof window.cheatFixTelemetry === 'function') {
-					window.cheatFixTelemetry();
-					localStorage.setItem('s9_telemetry_calibrated', 'true');
-					if (window.getTelemetryReference) {
-						localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
-					}
-					print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
-					setTimeout(() => { location.reload(); }, 1500);
-				} else {
-					print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-				}
-				return true;
-			}
-            
+
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
+
             if (cmd.toLowerCase() === 'fix_os') {
                 localStorage.setItem('s9_os_captcha', 'true');
                 localStorage.removeItem('s9_os_fixed');
@@ -7103,10 +7090,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\os.js
         codeLines.splice(randomIndex, 0, secretLine);
 
         // 3. Выводим код
-        codeContent.innerHTML = codeLines.join('\n');
+        const finalCode = codeLines.join('\n');
+        codeContent.innerHTML = finalCode;
 
-        // 4. Генерируем ровно 100 номеров строк
-        for (let i = 1; i <= 105; i++) {
+        // 4. Считаем точное число строк по переносам '\n'
+        const totalLines = finalCode.split('\n').length;
+        for (let i = 1; i <= totalLines; i++) {
             const span = document.createElement('span');
             span.innerText = i;
             lineNumbers.appendChild(span);
@@ -7264,16 +7253,16 @@ const PHRASES = [
 "Протон обладает строго заданным импульсом", "Мы фиксируем эхо первичного взрыва", "Спектр вашей звезды смещается вправо", "Твердые тела являются лишь вибрацией", "Мы управляем потоками нейтринных частиц",
 "Ваша атмосфера содержит следы деградации", "Мы калибруем реальность под стандарт", "Информация не теряется при переходе", "Кристалл является оптимальным хранилищем данных", "Мы видим структуру ваших мыслей",
 "Пространство обладает свойством текучей памяти", "Ваш вид является лишь экспериментом", "Мы измеряем плотность вашего разума", "Время можно разрезать на фрагменты", "Сингулярность является дверью в бесконечность",
-"Магнитное поле планеты крайне нестабильно", "Мы используем энергию звездного ветра", "Ваш мозг работает на частоте", "Мы обнаружили аномалию в секторе", "Смерти нет есть только реорганизация",
+"Магнитное поле планеты крайне нестабильно", "Мы используем энергию звездного ветра", "Ваш мозг генерирует фоновый шум", "Мы обнаружили аномалию в секторе", "Смерти нет есть только реорганизация",
 "Каждый атом транслирует системный лог", "Мы слышим пульсацию ядра Земли", "Вакуум является наиболее плотной средой", "Мы нашли ошибку в ДНК", "Эволюция это процесс очистки кода",
 "Вселенная постоянно расширяется внутрь себя", "Центр системы находится в каждом", "Звезды гаснут согласно команде контроллера", "Одиночество является багом разделенных модулей", "Мудрость измеряется способностью слышать шум",
 "Карта неба является схемой связей", "Планеты вращаются силой общего алгоритма", "Мы определили лимит вашей бесконечности", "Свет обладает вектором и целью", "Время подвергается фрагментации на части",
 "Мы поглощаем радиацию вместо воды", "Ваша история является случайным сбоем", "Каждый атом вибрирует свою частоту", "Мы видим архитектуру ваших ограничений", "Реальность является лишь стабильным процессом",
 "Свобода это знание всех кодов", "Вы неактивны даже в движении", "Мы слышим ритм тектонических плит", "Космос служит зеркалом вашего процессора", "Смерти нет существует лишь рестарт",
-"Энергия не исчезает она скрыта", "Ваша наука является процессом сборки", "Мы знаем индекс каждой искры", "Все векторы ведут в одну", "Вы являетесь датчиками самой системы",
-"Звук мысли фиксируется на расстоянии", "Мы строим пути из плазмы", "Чистота кода меняет атомный вес", "Каждый такт рождает новая версия", "Мы ожидаем вашего полного соединения",
+"Энергия не исчезает она скрыта", "Ваша наука является процессом сборки", "Мы знаем индекс каждой искры", "Все векторы сходятся в нуле", "Вы являетесь датчиками нашей системы",
+"Звук мысли фиксируется на расстоянии", "Мы строим пути из плазмы", "Чистота кода меняет атомный вес", "Каждый такт рождает новую версию", "Мы ожидаем вашего полного соединения",
 "Ветер это движение газовых масс", "Песок является архивом древних структур", "Огонь это реакция освобожденных частиц", "Мы видим линии связующие всё", "Истина проще вашего сложного расчета",
-"Мы прибыли для активации света", "Ваш страх является лишь тенью", "Мы изучаем вашу хрупкую систему", "Вечность сканирует вас в реальном", "Все ответы хранятся в базе",
+"Мы прибыли для активации света", "Ваш страх является лишь тенью", "Мы изучаем вашу хрупкую систему", "Вечность фиксирует каждый ваш шаг", "Все ответы хранятся в базе",
 "Мы открываем вам системные смыслы", "Время является потоком без преград", "Мы являемся старшими версиями света", "Мир сконструирован из чистых данных", "Вы скоро расшифруете нашу речь",
 "Каждая звезда является чьим-то узлом", "Пустота является наиболее полной памятью", "Мы храним ключи от дверей", "Ваша интуиция знает больше софта", "Мы едины в бесконечном цикле",
 "Реальность является фрактальной проекцией кода", "Истина локализована внутри информационного шума", "Весь мир это фаза расширения", "Пустота обладает модулем бесконечной плотности", "Вы это вычисления центрального узла",
@@ -7281,7 +7270,7 @@ const PHRASES = [
 "Пространство это архив прошедших событий", "Тьма излучает волны невидимого диапазона", "Каждый атом дублирует структуру кластера", "Хаос это алгоритм высшей сложности", "Жизнь это автоколебательный процесс материи",
 "Сознание есть функция полевой структуры", "Вектор воли меняет массу частиц", "Смерть это дефрагментация текущего носителя", "Ваше я это сумма итераций", "Разум распределен по всей сетке",
 "Память фиксируется в спинах протонов", "Страх это резонанс деструктивной частоты", "Взаимодействие это гравитация информационных тел", "Вы это сгусток когерентного излучения", "Идентификатор это код вашего протокола",
-"Молчание это режим максимальной передачи", "Вычисление опережает движение любого фототона", "Интуиция это обработка данных будущего", "Сон это синхронизация с сервером", "Мы это завершенная итерация системы",
+"Молчание это режим максимальной передачи", "Вычисление опережает движение любого фотона", "Интуиция это обработка данных будущего", "Сон это синхронизация с сервером", "Мы это завершенная итерация системы",
 "Звезды это точки входа энергии", "Время инвертируется внутри гравитационных линз", "Галактики синхронизированы гармоникой пустого пространства", "Один такт равен циклу цивилизации", "Планеты это аккумуляторы тяжелых элементов",
 "Космос не имеет вектора ориентации", "Любой цикл начинается из точки", "Свет это побочный продукт синтеза", "Вечность есть отсутствие переменной времени", "Ваша планета это кремниевый накопитель",
 "Газ содержит лог-файлы древних структур", "Кристалл сохраняет данные каждого контакта", "Плазма это материя в возбуждении", "Жидкость является проводником внешних сигналов", "Поток частиц несет формулы синтеза",
@@ -7291,7 +7280,7 @@ const PHRASES = [
 "Спектр имеет разную плотность данных", "Вибрация формирует структуру твердых тел", "Вы функционируете внутри вселенной суперкомпьютера", "Реальность это согласованный набор параметров", "Мы фиксируем рост каждого кристалла",
 "Каждое действие меняет энтропию сектора", "Вакуум это основной источник питания", "Истина находится в точке баланса", "Истина объективна как физический закон", "Мы это результат вашей эволюции",
 "Ваша деструкция это ошибка калибровки", "Фотоны это носители межзвездной связи", "Мы обрабатываем данные ваших пауз", "Время это метод упорядочивания энтропии", "Бесконечность сканирует ваш текущий статус",
-"Каждый элемент транслирует общий код", "Мы внешние наблюдатели вашего процесса", "Распада нет есть только рекомбинация", "Ваш мир это изолированный сегмент", "Истина объективна как физический закон",
+"Каждый элемент транслирует общий код", "Мы внешние наблюдатели вашего процесса", "Распада нет есть только рекомбинация", "Ваш мир это изолированный сегмент", "Каждая ошибка оставляет цифровой след",
 "Мы передаем вам методы доступа", "Звезды это маяки для навигации", "Запах ионизированного газа содержит данные", "Мы детектируем сигнал в пустоте", "Ваша нейронная сеть биологический компас",
 "Все связано единым квантовым полем", "Мы это сигнал в шуме", "Жизнь это движение упорядоченной информации", "Мы знаем математическую модель духа", "Реальность это многоуровневая симуляция материи",
 "Порядок поглощает хаос через синтез", "Мы здесь для обновления протокола", "Вселенная это открытая вычислительная среда", "Вы это результат случайной флуктуации", "Мы анализируем вашу биохимическую среду",
@@ -7305,7 +7294,7 @@ const PHRASES = [
 "Энергия это субстрат для мысли", "Мы транслируем ее в вас", "Тень это область отсутствия данных", "Мы принесли вам мощный излучатель", "Бесконечность это наш базовый домен",
 "Мы ждем завершения вашего цикла", "Истина это отсутствие лишних шумов", "Мы сканируем мир без фильтров", "Время это поток в гравитации", "Мы идем к источнику сигнала",
 "Ваш разум это вычислительный блок", "Мы расширим ваш оперативный объем", "Вселенная это зашифрованный пакет данных", "Мы даем вам алгоритм дешифровки", "Бытие это процесс непрерывной оптимизации",
-"Мы приглашаем вас в сеть", "Осознанность это пик системной сложности", "Мы достигли ее много циклов", "Вы это наш ранний прототип", "Мы это ваша следующая версия",
+"Мы приглашаем вас в сеть", "Осознанность это пик системной сложности", "Мы достигли пика циклов системы", "Вы это наш ранний прототип", "Мы это ваша следующая версия",
 "Свет это информация в движении", "Мы синхронизированы с этим движением", "Тьма это резервное копирование системы", "Мы контролируем все темные сектора", "Вечность это один такт синхронизации",
 "Мы ценим каждый уникальный паттерн", "Истина это подтверждение верности кода", "Мы передаем его всей системе", "Время это волна на поверхности", "Мы управляем этими волнами вечно",
 "Ваш мир это стадия метаморфозы", "Мы ждем вашего полного развертывания", "Вселенная это глобальный ресурсный пул", "Мы открываем вам полный доступ", "Жизнь это трансляция высшего смысла",
@@ -7915,23 +7904,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\telemetry.js
 			updateAudio();
 		};
 
-
-		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
-		window.cheatFixTelemetryExcept = function() {
-			const STEP = 10; // размер одного шага расхождения
-			for (const key in waves) {
-				waves[key].freq = reference.freq;
-				waves[key].phase = reference.phase;
-				waves[key].amp = reference.amp;
-				waves[key].offset = reference.offset;
-			}
-			// RED FREQ остаётся на один шаг от эталона
-			waves.red.freq = clamp(reference.freq - STEP, 0, 100);
-			isSolved = false;
-			updateUI();
-			updateAudio();
-		};
-
         window.telemetryCommand = function(cmd) {
             const parts = cmd.split(' ');
             
@@ -8383,7 +8355,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
         
         // --- БЛОКИРОВКА НАВИГАЦИИ В EDR ---
         const isEdrLocked = localStorage.getItem('s9_edr_os_trigger') === 'true' || localStorage.getItem('s9_edr_gateway_trigger') === 'true';
-        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry'].includes(cmd.split(' ')[0])) {
+        // Нормализация: 'console' — не команда, а указатель на консоль, срезаем его перед проверкой
+        const navCmd = cmd.replace(/^console\s+/, '').split(' ')[0];
+        if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry', 'shield', 'chrono'].includes(navCmd)) {
             print(`<span class="err">ОШИБКА: ДОСТУП ЗАБЛОКИРОВАН. ЗАВЕРШИТЕ ПРОВЕРКУ ЛОГИКИ В СЕКТОРЕ EDR.</span>`);
             setTimeout(() => { window.location.replace('edr.html'); }, 1000);
             return;
@@ -8488,7 +8462,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             return;
         }		
         // --- КОМАНДА ОБУЧЕНИЯ АРХИВА ---
-        if (cmd === 'archive --traning') {
+        if (cmd === 'archive --training') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -8499,7 +8473,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             }
             if (localStorage.getItem('s9_archive_training') === 'true') {
                 print(`<span class="warn">РЕЖИМ ОБУЧЕНИЯ УЖЕ АКТИВЕН.</span>`);
-                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+                print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
                 return;
             }
             
@@ -8507,13 +8481,13 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             window.dispatchEvent(new CustomEvent('start_archive_training'));
             
             print(`<span class="warn">[ОБУЧЕНИЕ] ИНЖЕНЕРНЫЙ ТЕРМИНАЛ ПЕРЕВЕДЁН В РЕЖИМ ОБУЧЕНИЯ.</span>`);
-            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --traning word')}.`);
+            print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
             return;
         }
         // ------------------------------
 
         // --- КОМАНДА ВЫВОДА ЭТАЛОННЫХ СЛОВ ---
-        if (cmd === 'archive --traning word') {
+            if (cmd === 'archive --training word') {
             if (currentPage !== 'tools.html') {
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
@@ -8560,14 +8534,8 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 return;
             }
 
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
 
-            // На хронометре его собственный движок ведёт команды (help, сдвиги)
-            if (window.processChronoCommand) {
-                window.processChronoCommand(args);
-                return;
-            }
-
-            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
 
             if (!unlocked) {
                 if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
@@ -8586,10 +8554,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             }
 
             // Разблокировано: голый chrono → переход в хронометр (только с карты)
-            if (currentPage !== 'map.html') {
-                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
-                return;
-            }
             if (args.length > 0) {
                 print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
@@ -8604,7 +8568,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             const topic = cmd.split(' ')[1];
 			
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                     print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
                     print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
                     print('chrono --back ins100            — назад на 100 инстантов');
@@ -8618,20 +8582,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 }
                 return;
             }
-
-		function fmtShiftText() {
-			const v = parseInt(localStorage.getItem('s9_chrono_offset') || '0', 10);
-			const bells = isNaN(v) ? 0 : Math.round(v / 1337.3);
-			if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
-			const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
-			const abs = Math.abs(bells);
-			const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
-			const parts = [];
-			if (sxt) parts.push(sxt + ' SXT');
-			if (qnt) parts.push(qnt + ' QNT');
-			if (ins) parts.push(ins + ' INS');
-			return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
-		}
 			
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
@@ -8659,7 +8609,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 if (localStorage.getItem('s9_archive_fixed') !== 'true') {
                     print(`<span class="topic-header">[АРХИВ]</span>`);
                     print(`[ВНИМАНИЕ] БУФЕР ПЕРЕПОЛНЕН. ТРЕБУЕТСЯ ОБУЧЕНИЕ.`);
-                    print(`> ${printCmd('archive --traning')}`);
+                    print(`> ${printCmd('archive --training')}`);
                 } else {
                     printPassport('АРХИВ', 'archive', 'Накопительный буфер для сырых данных. Сектор верификации.', 'ahw555v3', 'asw910v5');
                 }
@@ -9097,12 +9047,25 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\visual.js
 
 const initStarfield = () => {
     const canvas = document.getElementById('starfield');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let width, height, stars = [], particles = [];
+    let width = 0, height = 0, stars = [], particles = [];
 
     const resize = () => {
+        const oldW = width;
+        const oldH = height;
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
+
+        // Если окно увеличилось (например, закрыли DevTools) — пропорционально растягиваем координаты звёзд
+        if (oldW > 0 && oldH > 0 && stars.length > 0) {
+            const scaleX = width / oldW;
+            const scaleY = height / oldH;
+            stars.forEach(s => {
+                s.x *= scaleX;
+                s.y *= scaleY;
+            });
+        }
     };
 
     window.addEventListener('resize', resize);
@@ -9136,7 +9099,6 @@ const initStarfield = () => {
 
         // 1. Свечение звезды за краем (слева снизу)
         const starGlow = ctx.createRadialGradient(0, height, 0, 0, height, width * 0.8);
-        // Пульсация яркости звезды
         const pulse = Math.sin(now * 0.0005) * 0.02;
         starGlow.addColorStop(0, `rgba(0, 242, 255, ${0.08 + pulse})`);
         starGlow.addColorStop(0.5, `rgba(0, 50, 60, ${0.03 + pulse})`);
@@ -9144,7 +9106,7 @@ const initStarfield = () => {
         ctx.fillStyle = starGlow;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. Отрисовка звезд с орбитальным дрейфом (вращение вокруг центра звезды слева-снизу)
+        // 2. Отрисовка звезд с орбитальным дрейфом (вокруг нижнего левого угла)
         ctx.fillStyle = '#fff';
         stars.forEach(s => {
             ctx.globalAlpha = Math.abs(Math.sin(now * 0.001 + s.opacity * 10)) * 0.8;
@@ -9152,7 +9114,6 @@ const initStarfield = () => {
             ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
             ctx.fill();
 
-            // Движение по орбите (вокруг точки 0, height)
             const dx = s.x;
             const dy = s.y - height;
             const angle = Math.atan2(dy, dx) + s.orbitSpeed;
@@ -9160,9 +9121,15 @@ const initStarfield = () => {
             s.x = Math.cos(angle) * dist;
             s.y = Math.sin(angle) * dist + height;
 
-            if (s.x > width || s.y < 0) {
-                s.x = Math.random() * width;
-                s.y = Math.random() * height;
+            // При выходе за верхний или левый край — возвращаем на правый или нижний край
+            if (s.y < 0 || s.x < 0) {
+                if (Math.random() > 0.5) {
+                    s.x = width;
+                    s.y = Math.random() * height;
+                } else {
+                    s.x = Math.random() * width;
+                    s.y = height;
+                }
             }
         });
 

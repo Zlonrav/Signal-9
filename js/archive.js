@@ -20,10 +20,6 @@
     }
 
     function renderArchiveGrid() {
-        localStorage.setItem('s9_phrases_data', JSON.stringify(data));
-    }
-
-    function renderArchiveGrid() {
         const grid = document.getElementById('archiveGrid');
         const tabs = document.getElementById('archiveTabs');
         const errorScreen = document.getElementById('archiveErrorScreen');

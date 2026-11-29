@@ -42,7 +42,6 @@ body.tools-page {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    margin-top: 18px;
 }
 
 .chrono-panel {
@@ -210,6 +209,53 @@ body.tools-page {
     box-shadow: 0 0 10px var(--neon);
     transition: width 0.25s linear;
 }
+
+/* --- БАР АНАХРОНИЗМА (ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО) --- */
+.deviation-wrap {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+	margin: 0 0 10px 0;
+}
+.deviation-wrap.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.deviation-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--warn);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.deviation-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 170, 0, 0.1);
+    border: 1px solid rgba(255, 170, 0, 0.35);
+    border-radius: 5px;
+}
+
+.deviation-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+    transition: width 0.25s linear;
+}
+
+.deviation-fill.critical {
+    background: #ff3333;
+    box-shadow: 0 0 10px #ff3333;
+}
+
+.deviation-wrap.returned .deviation-info { color: var(--ok); }
+.deviation-wrap.returned .deviation-bar { border-color: rgba(0, 255, 68, 0.35); background: rgba(0, 255, 68, 0.1); }
+.deviation-wrap.returned .deviation-fill { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
 /* --- 6 ТАКТОВ СЕКСТИДИУМА (НЕДЕЛИ) --- */
 .tacts-bar {
     display: grid;
@@ -459,6 +505,18 @@ body.tools-page {
     <div class="chrono-wrapper">
         <!-- Верхняя панель: Секстанс / Квант / Инстант -->
         <div class="chrono-panel clock-panel">
+		
+            <!-- АНАХРОНИЗМ: бар остатка задержки вне настоящего -->
+            <div class="deviation-wrap" id="deviation-wrap">
+                <div class="deviation-info">
+                    <span id="deviation-label">АНАХРОНИЗМ</span>
+                    <span id="deviation-remaining">АНКЕР: 33 БЕЛЛ</span>
+                </div>
+                <div class="deviation-bar">
+                    <div class="deviation-fill" id="deviation-fill"></div>
+                </div>
+            </div>
+			
             <div class="panel-header">
                 <span class="badge-quadrant" id="s9-orbit-coord">ORBIT // 000° 00' 00"</span>
                 <div class="header-right">
@@ -734,7 +792,35 @@ body.tools-page {
                 const offsetBells = getOffsetBells();
                 const p = getPulsarDateTime(Date.now() + offsetBells * BELL_MS);
 
-
+                // --- БАР АНАХРОНИЗМА ---
+                const devWrap = document.getElementById('deviation-wrap');
+                const devFill = document.getElementById('deviation-fill');
+                const devLabel = document.getElementById('deviation-label');
+                const devRemain = document.getElementById('deviation-remaining');
+                const devBells = getOffsetBells();
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (devWrap) {
+                    if (devBells !== 0 && retAt) {
+                        const totalMs = DWELL_LIMIT_BELLS * BELL_MS;
+                        const remainMs = Math.max(0, retAt - Date.now());
+                        const remainBells = Math.ceil(remainMs / BELL_MS);
+                        const pct = (remainMs / totalMs) * 100;
+                        devWrap.classList.add('visible');
+                        devWrap.classList.remove('returned');
+                        devLabel.textContent = `АНАХРОНИЗМ: ${fmtShift(devBells)}`;
+                        devRemain.textContent = remainMs <= BELL_MS ? 'ВОЗВРАТ В НАСТОЯЩЕЕ' : `АНКЕР: ${remainBells} БЕЛЛ`;
+                        devFill.style.width = pct.toFixed(1) + '%';
+                        devFill.classList.toggle('critical', pct <= 25);
+                    } else if (window.s9ReturnFlashUntil && Date.now() < window.s9ReturnFlashUntil) {
+                        devWrap.classList.add('visible', 'returned');
+                        devLabel.textContent = 'АНАХРОНИЗМ';
+                        devRemain.textContent = 'ВОЗВРАТ В НАСТОЯЩЕЕ';
+                        devFill.classList.remove('critical');
+                        devFill.style.width = '100%';
+                    } else {
+                        devWrap.classList.remove('visible', 'returned');
+                    }
+                }
 
                 if (p.totalInstants !== lastInstant) {
                     lastInstant = p.totalInstants;
@@ -979,8 +1065,13 @@ body.tools-page {
                 const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
                 if (bells !== 0 && retAt && Date.now() >= retAt) {
                     setOffsetBells(0);
-                    if (window.printToConsole) {
-                        window.printToConsole('<span class="ok">[АНКЕР] ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО ИСТЕКЛА. ВОЗВРАТ В НАСТОЯЩЕЕ.</span>');
+                    window.s9ReturnFlashUntil = Date.now() + 1000;
+                    const out = document.getElementById('terminal-output');
+                    if (out) {
+                        const line = document.createElement('div');
+                        line.innerHTML = '<span class="ok">[АНКЕР] ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО ИСТЕКЛА. ВОЗВРАТ В НАСТОЯЩЕЕ.</span>';
+                        out.appendChild(line);
+                        out.scrollTop = out.scrollHeight;
                     }
                 }
             }, 500);
@@ -1007,16 +1098,15 @@ body.tools-page {
             }
 			
 			function showBttfHelp() {
-                window.printToConsole('<span class="ok">[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</span>');
-                window.printToConsole('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
-                window.printToConsole('chrono --back ins100            — назад на 100 инстантов');
-                window.printToConsole('chrono --forward ins100         — вперёд на 100 инстантов');
-                window.printToConsole('chrono --back sxt100 qnt100 ins100    — комбинированный сдвиг назад');
-                window.printToConsole('chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд');
-                window.printToConsole('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
-                window.printToConsole('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
-            }
-
+				window.printToConsole('<span class="ok">[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</span>');
+				window.printToConsole('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
+				window.printToConsole('<span class="cmd-text">chrono --back ins100</span>            — назад на 100 инстантов');
+				window.printToConsole('<span class="cmd-text">chrono --forward ins100</span>         — вперёд на 100 инстантов');
+				window.printToConsole('<span class="cmd-text">chrono --back sxt100 qnt100 ins100</span>    — комбинированный сдвиг назад');
+				window.printToConsole('<span class="cmd-text">chrono --forward sxt100 qnt100 ins100</span> — комбинированный сдвиг вперёд');
+				window.printToConsole('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
+				window.printToConsole('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
+			}
 
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
@@ -1071,11 +1161,23 @@ body.tools-page {
                         window.printToConsole('<span class="err">ОШИБКА: ГРАНИЦА ОКНА СДВИГА. ОТКЛОНЕНИЕ ОТ АНКЕРА НЕ БОЛЕЕ ±216 SXT (1 МЕНСИС).</span>');
                         return;
                     }
-                    setOffsetBells(target);
-                    window.printToConsole(`<span class="ok">[CHRONO] СДВИГ ПРИНЯТ: ${fmtShift(target)}</span>`);
-                    const stamp = currentStamp(target);
-                    if (stamp) window.printToConsole(`[CHRONO] ОКНО НАБЛЮДЕНИЯ: ${stamp}`);
+                    if (window.s9ShiftBusy) return;
+                    window.s9ShiftBusy = true;
+                    const out = document.getElementById('terminal-output');
+                    if (out) {
+                        out.insertAdjacentHTML('beforeend', `<div><span class="warn">[CHRONO] ЗАХВАТ ОПОРНОГО ИМПУЛЬСА...</span></div>`);
+                        setOffsetBells(target);
+                        out.insertAdjacentHTML('beforeend', `<div><span class="ok">[CHRONO] СДВИГ ПРИНЯТ: ${fmtShift(target)}</span></div>`);
+                        const stamp = currentStamp(target);
+                        if (stamp) out.insertAdjacentHTML('beforeend', `<div>[CHRONO] ОКНО НАБЛЮДЕНИЯ: ${stamp}</div>`);
+                        out.scrollTop = out.scrollHeight;
+                    }
+                    setTimeout(() => {
+                        window.s9ShiftBusy = false;
+                        if (window.toggleConsole) window.toggleConsole(false);
+                    }, 1500);
                     return;
+
                 }
 
                 window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ВВЕДИТЕ: chrono --bttf id 3373</span>');

@@ -222,7 +222,6 @@
             if (cmd.toLowerCase() === 'reset_os') {
                 localStorage.removeItem('s9_os_captcha');
                 localStorage.removeItem('s9_os_fixed');
-                localStorage.removeItem('s9_os_broken_qubits');
                 localStorage.removeItem('s9_os_qubits_data');
                 localStorage.removeItem('s9_edr_os_passed');
                 localStorage.removeItem('s9_edr_os_trigger');

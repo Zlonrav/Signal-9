@@ -239,7 +239,9 @@
             setTimeout(() => input.focus(), 50);
         }
     }
-
+	
+    window.toggleConsole = toggleConsole;
+	
     function printCmd(cmdName) {
         return `<span class="cmd-text">${cmdName}</span>`;
     }
@@ -505,10 +507,10 @@
                 if (localStorage.getItem('s9_chrono_bttf') === 'true') {
                     print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
                     print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
-                    print('chrono --back ins100            — назад на 100 инстантов');
-                    print('chrono --forward ins100         — вперёд на 100 инстантов');
-                    print('chrono --back sxt100 qnt100 ins100    — комбинированный сдвиг назад');
-                    print('chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд');
+					print(printCmd('chrono --back ins100') + '            — назад на 100 инстантов');
+					print(printCmd('chrono --forward ins100') + '         — вперёд на 100 инстантов');
+					print(printCmd('chrono --back sxt100 qnt100 ins100') + '    — комбинированный сдвиг назад');
+					print(printCmd('chrono --forward sxt100 qnt100 ins100') + ' — комбинированный сдвиг вперёд');
                     print('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
                     print('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
                 } else {
