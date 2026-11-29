@@ -449,10 +449,17 @@
             return;
         }
 
-        // ХРОНОМЕТР: скрытая команда (в help не включать)
+        // ХРОНОМЕТР: скрытая команда (в help не включать).
+        // Доступна только в модуле карты топологии
         const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
             const args = (mChrono[1] || '').trim().split(/\s+/).filter(Boolean);
+
+            // CHRONO работает только на карте — на остальных страницах стандартная ошибка
+            if (currentPage !== 'map.html') {
+                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                return;
+            }
 
             // На хронометре его собственный движок ведёт команды (help, сдвиги)
             if (window.processChronoCommand) {
@@ -478,7 +485,11 @@
                 return;
             }
 
-            // Разблокировано: голый chrono → переход в хронометр (отъезд там)
+            // Разблокировано: голый chrono → переход в хронометр (только с карты)
+            if (currentPage !== 'map.html') {
+                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                return;
+            }
             if (args.length > 0) {
                 print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
@@ -487,7 +498,6 @@
             setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
             return;
 
-        }
 
 
         if (cmd.startsWith('help ')) {
