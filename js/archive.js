@@ -19,7 +19,7 @@
         return data ? JSON.parse(data) : [];
     }
 
-    function savePhraseData(data) {
+    function renderArchiveGrid() {
         localStorage.setItem('s9_phrases_data', JSON.stringify(data));
     }
 
