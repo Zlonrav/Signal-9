@@ -94,15 +94,10 @@ const initStarfield = () => {
             s.x = Math.cos(angle) * dist;
             s.y = Math.sin(angle) * dist + height;
 
-            // При выходе за верхний или левый край — возвращаем на правый или нижний край
-            if (s.y < 0 || s.x < 0) {
-                if (Math.random() > 0.5) {
-                    s.x = width;
-                    s.y = Math.random() * height;
-                } else {
-                    s.x = Math.random() * width;
-                    s.y = height;
-                }
+            // Звезда вышла за любой край экрана — возвращаем в случайную точку внутри экрана
+            if (s.y < 0 || s.y > height || s.x < 0 || s.x > width) {
+                s.x = Math.random() * width;
+                s.y = Math.random() * height;
             }
         });
 
