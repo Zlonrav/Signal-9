@@ -7131,6 +7131,31 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\edr.js
             cells.push(cell);
         }
 
+        // НЕЗАКРЫТЫЕ УГРОЗЫ ПРОШЛЫХ СЕССИЙ — рисуем их активными, автосистема добьёт
+        let carryover = Math.max(0, stats.threats - stats.cleared);
+        let attempts = 0;
+        while (carryover > 0 && attempts < 500) {
+            attempts++;
+            const cell = cells[Math.floor(Math.random() * cells.length)];
+            if (cell.classList.contains('threat') || cell.classList.contains('cleared')) continue;
+            carryover--;
+            cell.classList.add('threat');
+            const idx = cells.indexOf(cell);
+            const r = Math.floor(idx / cols) + 1;
+            const c = (idx % cols) + 1;
+            addLog(`> PID ${Math.floor(Math.random()*9000)+1000}: WARNING! THREAT AT [${r},${c}]`, 'warn');
+            setTimeout(() => {
+                cell.classList.remove('threat');
+                cell.classList.add('cleared');
+                stats.cleared++;
+                elCleared.innerText = formatNumber(stats.cleared);
+                saveStats();
+                addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
+                setTimeout(() => cell.classList.remove('cleared'), 1000);
+            }, 1500 + Math.floor(Math.random() * 2000));
+        }
+
+
         function addLog(text, type = '') {
             const line = document.createElement('div');
             line.className = `log-line ${type}`;
@@ -8567,7 +8592,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\os.js
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"source-modal"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
             `<span class="token-tag">&lt;/body&gt;</span>`,
             `<span class="token-tag">&lt;/html&gt;</span>`
         ];
@@ -10052,10 +10076,17 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             return;
         }
 
-        // ХРОНОМЕТР: скрытая команда (в help не включать)
+        // ХРОНОМЕТР: скрытая команда (в help не включать).
+        // Доступна только в модуле карты топологии
         const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
             const args = (mChrono[1] || '').trim().split(/\s+/).filter(Boolean);
+
+            // CHRONO работает только на карте — на остальных страницах стандартная ошибка
+            if (currentPage !== 'map.html') {
+                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                return;
+            }
 
             // На хронометре его собственный движок ведёт команды (help, сдвиги)
             if (window.processChronoCommand) {
@@ -10081,7 +10112,11 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 return;
             }
 
-            // Разблокировано: голый chrono → переход в хронометр (отъезд там)
+            // Разблокировано: голый chrono → переход в хронометр (только с карты)
+            if (currentPage !== 'map.html') {
+                print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                return;
+            }
             if (args.length > 0) {
                 print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
@@ -10089,7 +10124,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
             print('[CHRONO] ВЫХОД НА ВНЕШНЮЮ ОРБИТУ...');
             setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
             return;
-
         }
 
 
@@ -10262,9 +10296,12 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 if (isModuleOnline('archive')) print(`> ${printCmd('archive')} - Архив`);
                 if (isModuleOnline('os')) print(`> ${printCmd('os')} - ОС`);
                 if (isModuleOnline('edr')) print(`> ${printCmd('edr')} - EDR`);
+                if (isModuleOnline('core')) print(`> ${printCmd('core')} - Энергоядро`);
+                if (isModuleOnline('telemetry')) print(`> ${printCmd('telemetry')} - Телеметрия`);
                 print(`> ${printCmd('help [тема]')} - Справка`);
                 print(`> ${printCmd('clear')} - Очистка`);
                 break;
+
             case 'clear': output.innerHTML = ''; break;
             case 'hub': 
                 if (isModuleOnline('hub')) window.location.href = 'index.html'; 
@@ -10286,6 +10323,14 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
                 break;
             case 'edr': 
                 if (isModuleOnline('edr')) window.location.href = 'edr.html'; 
+                else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                break;
+            case 'core':
+                if (isModuleOnline('core')) window.location.href = 'core.html';
+                else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                break;
+            case 'telemetry':
+                if (isModuleOnline('telemetry')) window.location.href = 'telemetry.html';
                 else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 break;
             default:

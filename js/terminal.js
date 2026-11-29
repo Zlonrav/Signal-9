@@ -698,6 +698,14 @@
                 if (isModuleOnline('edr')) window.location.href = 'edr.html'; 
                 else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 break;
+            case 'core':
+                if (isModuleOnline('core')) window.location.href = 'core.html';
+                else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                break;
+            case 'telemetry':
+                if (isModuleOnline('telemetry')) window.location.href = 'telemetry.html';
+                else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                break;
             default:
                 print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
         }
