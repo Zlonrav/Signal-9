@@ -435,35 +435,6 @@ body.tools-page {
     cursor: pointer;
     transition: 0.3s;
 }
-
-#console-toggle-btn:hover {
-    background: rgba(0, 242, 255, 0.1);
-}
-/* ПАНЕЛЬ HELP ПРОТОКОЛА BTTF */
-.bttf-help {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
-    z-index: 3000; padding: 22px 30px; cursor: pointer;
-    background: rgba(0, 10, 14, .93); border: 1px solid var(--neon);
-    box-shadow: 0 0 24px rgba(0, 242, 255, .25);
-    font-family: 'JetBrains Mono', monospace; color: #cfefff; font-size: 13px; line-height: 1.9;
-    text-transform: uppercase; white-space: nowrap;
-}
-.bttf-help-title { color: var(--neon); border-bottom: 1px solid rgba(0,242,255,.3); padding-bottom: 8px; margin-bottom: 8px; text-shadow: 0 0 8px rgba(0,242,255,.6); }
-.bttf-help-close { margin-top: 8px; opacity: .6; font-size: 11px; }
-        #chrono-map-overlay {
-            position: fixed; inset: 0; z-index: 5000; overflow: hidden;
-            background: #010306;
-            transition: transform 2s cubic-bezier(.45,0,.55,1), opacity 2s ease, filter 2s ease;
-            transform-origin: 50% 50%;
-        }
-        #chrono-map-overlay iframe {
-            width: 100%; height: 100%; border: 0; pointer-events: none;
-        }
-        #chrono-map-overlay.away {
-            transform: scale(0.35);
-            opacity: 0;
-            filter: blur(3px) brightness(0.4);
-        }
 </style>
 </head>
 <body class="tools-page">
@@ -552,12 +523,7 @@ body.tools-page {
     </div>
 
     <button id="console-toggle-btn">&gt;_</button>
-	    
-	<!-- ═══ ПЕРЕХОД: КОПИЯ КАРТЫ ОТЪЕЗЖАЕТ, ОТКРЫВАЕТСЯ ХРОНОМЕТР ═══ -->
-    <div id="chrono-map-overlay">
-        <iframe id="chrono-map-frame" src="map.html" scrolling="no" tabindex="-1"></iframe>
-    </div>
-
+	
 	<script src="js/loader.js"></script>
     <script>
         (function () {
@@ -1024,37 +990,26 @@ body.tools-page {
                 const p = Signal9Time.getNow(Date.now() + bells * BELL_MS);
                 return `ORB // ${p.omegaCode}.${p.month.code}.${String(p.dayNum).padStart(2, '0')} :: ${p.tact.code} // SXT-${p.sxtNum}.QNT-${p.qnt}.INS-${p.ins}`;
             }
-
-            function showBttfHelp() {
-                const old = document.getElementById('bttf-help');
-                if (old) old.remove();
-                const box = document.createElement('div');
-                box.id = 'bttf-help';
-                box.innerHTML = `
-                    <div class="bttf-help-title">CHRONO // ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</div>
-                    <div class="bttf-help-line">ЕДИНИЦЫ: 1 SXT = 60 QNT &nbsp;·&nbsp; 1 QNT = 60 INS &nbsp;·&nbsp; 1 INS = 1 БЕЛЛ (1,3373 С)</div>
-                    <div class="bttf-help-line">chrono --back ins100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— назад на 100 инстантов</div>
-                    <div class="bttf-help-line">chrono --forward ins100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— вперёд на 100 инстантов</div>
-                    <div class="bttf-help-line">chrono --back sxt100 qnt100 ins100 &nbsp;&nbsp;&nbsp;— комбинированный сдвиг назад</div>
-                    <div class="bttf-help-line">chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд</div>
-                    <div class="bttf-help-line">ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)</div>
-                    <div class="bttf-help-line">АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ</div>
-                    <div class="bttf-help-close">[ КЛИК ПО ПАНЕЛИ — ЗАКРЫТЬ ]</div>`;
-                box.addEventListener('click', () => box.remove());
-                document.body.appendChild(box);
-            }
 			
-			window.showChronoHelp = showBttfHelp;
+			function showBttfHelp() {
+                window.printToConsole('<span class="ok">[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</span>');
+                window.printToConsole('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
+                window.printToConsole('chrono --back ins100            — назад на 100 инстантов');
+                window.printToConsole('chrono --forward ins100         — вперёд на 100 инстантов');
+                window.printToConsole('chrono --back sxt100 qnt100 ins100    — комбинированный сдвиг назад');
+                window.printToConsole('chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд');
+                window.printToConsole('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
+                window.printToConsole('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
+            }
+
 
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
                     if (localStorage.getItem('s9_chrono_bttf') === '1') {
-                        showBttfHelp();
                         window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
                     } else {
                         window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
-                        window.printToConsole('ОПОРНЫЙ КОД ПЕРЕДАЁТСЯ В АУДИТ-ДАМПЕ ЯДРА.');
                     }
                     return;
                 }
@@ -1078,7 +1033,7 @@ body.tools-page {
                 // Сдвиги
                 if (args[0] === '--back' || args[0] === '--forward') {
                     if (localStorage.getItem('s9_chrono_bttf') !== '1') {
-                        window.printToConsole('<span class="err">МАШИНА ВРЕМЕНИ НЕ СИНХРОНИЗИРОВАНА. ВВЕДИТЕ: chrono --bttf id 3373</span>');
+                        window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ФОРМАТ: chrono --bttf id XXXX</span>');
                         return;
                     }
                     if (args.length < 2) {
@@ -1114,16 +1069,6 @@ body.tools-page {
 
 
         })();
-    </script>
-
-    <script>
-        (function () {
-            const overlay = document.getElementById('chrono-map-overlay');
-            // Копия карты висит ~0.8 с, затем отъезжает в глубину
-            setTimeout(() => overlay.classList.add('away'), 800);
-            // После отъезда убираем оверлей совсем — хронометр уже под ним
-            setTimeout(() => overlay.remove(), 3000);
-        })();
-    </script>
+    </script> 
 </body>
 </html>

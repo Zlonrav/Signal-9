@@ -473,7 +473,7 @@
                         print('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.', 'err');
                     }
                 } else {
-                    print('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: ' + printCmd('chrono --bttf id 3373'));
+                    print('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: ' + printCmd('chrono --bttf id XXXX'));
                 }
                 return;
             }
@@ -493,17 +493,36 @@
         if (cmd.startsWith('help ')) {
             const topic = cmd.split(' ')[1];
 			
-            // ХРОНОМЕТР: справка по скрытой команде (только после разблокировки)
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_chrono_bttf') === '1' && typeof window.showChronoHelp === 'function') {
-                    window.showChronoHelp();
+                if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                    print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
+                    print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
+                    print('chrono --back ins100            — назад на 100 инстантов');
+                    print('chrono --forward ins100         — вперёд на 100 инстантов');
+                    print('chrono --back sxt100 qnt100 ins100    — комбинированный сдвиг назад');
+                    print('chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд');
+                    print('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
+                    print('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
                 } else {
                     print(`НЕТ ИНФОРМАЦИИ ПО ТЕМЕ '${topic}'.`, 'err');
                 }
                 return;
             }
 
-		
+		function fmtShiftText() {
+			const v = parseInt(localStorage.getItem('s9_chrono_offset') || '0', 10);
+			const bells = isNaN(v) ? 0 : Math.round(v / 1337.3);
+			if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
+			const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
+			const abs = Math.abs(bells);
+			const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
+			const parts = [];
+			if (sxt) parts.push(sxt + ' SXT');
+			if (qnt) parts.push(qnt + ' QNT');
+			if (ins) parts.push(ins + ' INS');
+			return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
+		}
+			
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
                 print(`<span class="topic-header">[${title}]</span>`);
