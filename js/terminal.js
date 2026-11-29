@@ -578,7 +578,7 @@
         switch(cmd) {
             case 'self --id':
                 print(`<span class="err">[ОШИБКА] ПРЯМОЙ ЗАПРОС ID ЗАБЛОКИРОВАН СИСТЕМОЙ БЕЗОПАСНОСТИ.</span>`);
-                print(`ПОПРОБУЙТЕ НАЙТИ ИДЕНТИФИКАТОР В ИСХОДНОМ КОДЕ СТРАНИЦЫ (КОМАНДА ${printCmd('view --source')}).`);
+                print(`ИДЕНТИФИКАТОР В ИСХОДНОМ КОДЕ СТРАНИЦЫ (КОМАНДА ${printCmd('view --source')}).`);
                 break;
             case 'help':
                 print(`<span class="topic-header">[ПРОТОКОЛЫ ПЕРЕМЕЩЕНИЯ]</span>`);
