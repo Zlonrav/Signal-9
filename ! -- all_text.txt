@@ -394,7 +394,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\chronometer.html
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>СИГНАЛ-9 // ПУЛЬСАРНЫЙ ХРОНОМЕТР</title>
+    <title>СИГНАЛ-9 // ХРОНОМЕТР СИСТЕМЫ</title>
     <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style.css">
     <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-tools.css">
     <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-chat-terminal.css">
@@ -1114,7 +1114,23 @@ body.tools-page {
             }
 
             function updateChronometer() {
-                const p = getPulsarDateTime(Date.now());
+                // --- МАШИНА ВРЕМЕНИ: СДВИГ АГЕНТА В БЕЛЛАХ ---
+                // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА = 1,3373 с
+                const BELL_MS = 1337.3;
+                const DWELL_LIMIT_BELLS = 33;
+                const OFFSET_KEY = 's9_chrono_offset';
+                const RETURN_KEY = 's9_chrono_return_at';
+
+                function getOffsetMs() {
+                    const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
+                    return isNaN(v) ? 0 : v;
+                }
+                function getBells() {
+                    return Math.round(getOffsetMs() / BELL_MS);
+                }
+
+                const p = getPulsarDateTime(Date.now() + getOffsetMs());
+
 
                 if (p.totalInstants !== lastInstant) {
                     lastInstant = p.totalInstants;
@@ -1331,6 +1347,129 @@ body.tools-page {
 
             updateChronometer();
             setInterval(updateChronometer, 100);
+			
+			            // ═══ ПАНЕЛЬ МАШИНЫ ВРЕМЕНИ ═══
+            const shiftPanel = document.createElement('div');
+            shiftPanel.style.cssText = `
+                border:1px solid rgba(0,242,255,0.25); border-radius:8px;
+                padding:10px 14px; margin-top:12px; text-align:center;
+                font-family:'JetBrains Mono', monospace;
+            `;
+            shiftPanel.innerHTML = `
+                <div style="font-size:10px; letter-spacing:3px; color:#00f2ff; text-shadow:0 0 8px rgba(0,242,255,.6);">
+                    МАШИНА ВРЕМЕНИ // СДВИГ АГЕНТА
+                </div>
+                <div id="s9-shift-value" style="font-size:12px; letter-spacing:2px; color:#7eaab3; margin:6px 0;">СДВИГ: 0 БЕЛЛ</div>
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0;">
+                    <button class="s9-shift-btn" data-d="-100">−100</button>
+                    <button class="s9-shift-btn" data-d="-10">−10</button>
+                    <button class="s9-shift-btn" data-d="-1">−1</button>
+                    <button class="s9-shift-btn" data-d="0">НАСТОЯЩЕЕ</button>
+                    <button class="s9-shift-btn" data-d="1">+1</button>
+                    <button class="s9-shift-btn" data-d="10">+10</button>
+                    <button class="s9-shift-btn" data-d="100">+100</button>
+                </div>
+                <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
+                    <input id="s9-shift-input" type="number" step="1" placeholder="БЕЛЛ"
+                        style="width:90px; background:transparent; border:1px solid rgba(0,242,255,.3);
+                               color:#cfefff; font-family:inherit; font-size:11px; padding:4px 8px; text-align:center;">
+                    <button class="s9-shift-btn" id="s9-shift-go">ПЕРЕХОД</button>
+                </div>
+                <div id="s9-shift-note" style="font-size:9px; letter-spacing:1px; color:#7eaab3;">
+                    1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.
+                </div>
+            `;
+            document.body.appendChild(shiftPanel);
+
+            const s9css = document.createElement('style');
+            s9css.textContent = `
+                .s9-shift-btn {
+                    background: rgba(0,242,255,0.06); border: 1px solid rgba(0,242,255,0.35);
+                    color: #9fe8ff; font-family: inherit; font-size: 10px; letter-spacing: 1px;
+                    padding: 5px 10px; cursor: pointer; transition: all .2s ease;
+                }
+                .s9-shift-btn:hover { background: rgba(0,242,255,0.16); box-shadow: 0 0 10px rgba(0,242,255,.35); }
+                .s9-shift-btn:disabled { opacity: .3; cursor: default; }
+            `;
+            document.head.appendChild(s9css);
+
+            const shiftValue = document.getElementById('s9-shift-value');
+            const shiftNote = document.getElementById('s9-shift-note');
+            const shiftInput = document.getElementById('s9-shift-input');
+
+            function saveState(bells) {
+                const ms = Math.round(bells * BELL_MS);
+                localStorage.setItem(OFFSET_KEY, String(ms));
+                if (bells === 0) {
+                    localStorage.removeItem(RETURN_KEY);
+                } else {
+                    // Визит вне настоящего: ровно 33 белла, отсчёт уже идёт
+                    localStorage.setItem(RETURN_KEY, String(Date.now() + Math.round(DWELL_LIMIT_BELLS * BELL_MS)));
+                }
+                lastInstant = -1;
+                renderedMonthKey = '';
+            }
+
+            function renderShift() {
+                const bells = getBells();
+                let text = `СДВИГ: ${bells >= 0 ? '+' : ''}${bells} БЕЛЛ`;
+
+                // Тонкий счётчик визита — без отдельного таймера
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (bells !== 0 && retAt) {
+                    const left = Math.max(0, Math.ceil((retAt - Date.now()) / BELL_MS));
+                    text += ` · ЗАДЕРЖКА: ${left}/33`;
+                    if (left <= 5) shiftNote.style.color = '#ff6b6b';
+                    else shiftNote.style.color = '#7eaab3';
+                }
+                shiftValue.textContent = text;
+
+                if (bells === 0) {
+                    shiftNote.textContent = '1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.';
+                } else if (bells > 0) {
+                    shiftNote.textContent = `АГЕНТ СМЕЩЁН ВПЕРЁД НА ${bells} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ БУДУЩУЮ ТОЧКУ ОРБИТЫ.`;
+                } else {
+                    shiftNote.textContent = `АГЕНТ СМЕЩЁН НАЗАД НА ${Math.abs(bells)} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ ПРОШЕДШИЙ ОТРЕЗОК.`;
+                }
+            }
+
+            function setOffset(bells) {
+                saveState(bells);
+                renderShift();
+            }
+
+            shiftPanel.querySelectorAll('.s9-shift-btn[data-d]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const d = parseInt(btn.dataset.d, 10);
+                    setOffset(d === 0 ? 0 : getBells() + d);
+                });
+            });
+            document.getElementById('s9-shift-go').addEventListener('click', () => {
+                const v = parseInt(shiftInput.value, 10);
+                if (!isNaN(v)) setOffset(v);
+            });
+            shiftInput.addEventListener('keydown', e => {
+                if (e.key === 'Enter') document.getElementById('s9-shift-go').click();
+            });
+
+            // Автовозврат: время вне настоящего истекло — анкер тянет обратно
+            function checkReturn() {
+                const bells = getBells();
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (bells !== 0 && retAt && Date.now() >= retAt) {
+                    saveState(0);
+                    renderShift();
+                    const log = document.getElementById('chrono-log');
+                    if (log) {
+                        const line = document.createElement('div');
+                        line.textContent = '> ПОДХОД К АНКЕРУ НАСТОЯЩЕГО. СИНХРОНИЗАЦИЯ ЗАВЕРШЕНА.';
+                        log.appendChild(line);
+                    }
+                }
+            }
+            setInterval(checkReturn, 500);
+            renderShift();
+
         })();
     </script>
 
@@ -2846,6 +2985,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\map.html
 
     <script src="js/loader.js"></script>
     <script src="js/map.js"></script>
+	<script src="js/chrono.js"></script>
 </body>
 </html>
 
@@ -3149,162 +3289,6 @@ FILE: D:\OSPanel\home\signal-9.local\public\os.html
     <script src="js/loader.js"></script>
     <script src="js/os.js"></script>
     
-    <!-- СКРИПТ ГЕНЕРАЦИИ КОДА -->
-    <script>
-        window.closeSourceViewer = function() {
-            document.getElementById('source-modal').classList.remove('active');
-        };
-
-        window.openSourceViewer = function() {
-            const modal = document.getElementById('source-modal');
-            const lineNumbers = document.getElementById('source-line-numbers');
-            const codeContent = document.getElementById('source-code-content');
-            
-            modal.classList.add('active');
-            lineNumbers.innerHTML = '';
-            codeContent.innerHTML = '';
-
-            let codeLines = [
-                `<span class="token-tag">&lt;!DOCTYPE html&gt;</span>`,
-                `<span class="token-tag">&lt;html</span> <span class="token-attr">lang=</span><span class="token-string">"ru"</span><span class="token-tag">&gt;</span>`,
-                `<span class="token-tag">&lt;head&gt;</span>`,
-                `    <span class="token-tag">&lt;meta</span> <span class="token-attr">charset=</span><span class="token-string">"UTF-8"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;meta</span> <span class="token-attr">name=</span><span class="token-string">"viewport"</span> <span class="token-attr">content=</span><span class="token-string">"width=device-width, initial-scale=1.0"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;title&gt;</span>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА<span class="token-tag">&lt;/title&gt;</span>`,
-				`    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"icon"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/favicon.ico"</span> <span class="token-attr">type=</span><span class="token-string">"image/x-icon"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style.css"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-tools.css"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-chat-terminal.css"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/id/style.css"</span><span class="token-tag">&gt;</span>`,
-                `<span class="token-tag">&lt;/head&gt;</span>`,
-                `<span class="token-tag">&lt;body</span> <span class="token-attr">class=</span><span class="token-string">"tools-page"</span><span class="token-tag">&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"chat-system"</span><span class="token-tag">&gt;</span>`,
-                `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"quest-field"</span> <span class="token-attr">class=</span><span class="token-string">"question"</span> <span class="token-attr">onclick=</span><span class="token-string">"handleChatClick()"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"answer-field"</span> <span class="token-attr">class=</span><span class="token-string">"answer-field"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;canvas</span> <span class="token-attr">id=</span><span class="token-string">"starfield"</span><span class="token-tag">&gt;&lt;/canvas&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"scanner-line"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"overlay-noise"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"sector-title"</span><span class="token-tag">&gt;</span>ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01<span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"terminal-wrapper"</span><span class="token-tag">&gt;</span>`,
-                `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"os-shield-overlay"</span><span class="token-tag">&gt;</span>`,
-                `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-shaker"</span><span class="token-tag">&gt;</span>`,
-                `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-container"</span><span class="token-tag">&gt;</span>`,
-                `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-base"</span><span class="token-tag">&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-bg"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"rotator"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b2"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b4"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-text"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;h2&gt;</span>ДОСТУП ЗАБЛОКИРОВАН<span class="token-tag">&lt;/h2&gt;</span>`,
-                `                            <span class="token-tag">&lt;p&gt;</span>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА<span class="token-tag">&lt;/p&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                    <span class="token-tag">&lt;/div&gt;</span>`,
-                `                <span class="token-tag">&lt;/div&gt;</span>`,
-                `            <span class="token-tag">&lt;/div&gt;</span>`,
-                `        <span class="token-tag">&lt;/div&gt;</span>`,
-                `        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"main-layout"</span> <span class="token-attr">id=</span><span class="token-string">"os-desktop"</span> <span class="token-attr">style=</span><span class="token-string">"display: none;"</span><span class="token-tag">&gt;</span>`,
-                `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"left-panel"</span><span class="token-tag">&gt;</span>`,
-                `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-container"</span><span class="token-tag">&gt;</span>`,
-                `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-wrapper"</span> <span class="token-attr">id=</span><span class="token-string">"gridWrapper"</span><span class="token-tag">&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"qubit-grid"</span> <span class="token-attr">id=</span><span class="token-string">"qubitGrid"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                    <span class="token-tag">&lt;/div&gt;</span>`,
-                `                <span class="token-tag">&lt;/div&gt;</span>`,
-                `            <span class="token-tag">&lt;/div&gt;</span>`,
-                `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"monitor-panel"</span><span class="token-tag">&gt;</span>`,
-                `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"tabs-container"</span> <span class="token-attr">id=</span><span class="token-string">"layerTabs"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"sys-stats"</span><span class="token-tag">&gt;</span>`,
-                `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;span&gt;</span>ЗАГРУЗКА CPU<span class="token-tag">&lt;/span&gt;</span>`,
-                `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valCpu"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barCpu"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                    <span class="token-tag">&lt;/div&gt;</span>`,
-                `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;span&gt;</span>ОПЕРАТИВНАЯ ПАМЯТЬ<span class="token-tag">&lt;/span&gt;</span>`,
-                `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valRam"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
-                `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barRam"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `                        <span class="token-tag">&lt;/div&gt;</span>`,
-                `                    <span class="token-tag">&lt;/div&gt;</span>`,
-                `                <span class="token-tag">&lt;/div&gt;</span>`,
-                `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"log-box"</span> <span class="token-attr">id=</span><span class="token-string">"logBox"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `            <span class="token-tag">&lt;/div&gt;</span>`,
-                `        <span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"audio-control-fixed"</span> <span class="token-attr">id=</span><span class="token-string">"audio-toggle"</span><span class="token-tag">&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status-icon"</span><span class="token-tag">&gt;</span>○<span class="token-tag">&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status"</span><span class="token-tag">&gt;</span>АУДИОДАТЧИКИ: ВЫКЛ<span class="token-tag">&lt;/span&gt;</span>`,
-                `    <span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;button</span> <span class="token-attr">id=</span><span class="token-string">"console-toggle-btn"</span><span class="token-tag">&gt;</span>&amp;gt;_<span class="token-tag">&lt;/button&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"kernel-telemetry"</span> <span class="token-attr">data-sector=</span><span class="token-string">"01"</span> <span class="token-attr">data-node=</span><span class="token-string">"SIGNAL-9"</span><span class="token-tag">&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sync-flag"</span> <span class="token-attr">data-status=</span><span class="token-string">"READY"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"buffer-mode"</span> <span class="token-attr">data-stream=</span><span class="token-string">"ACTIVE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"cipher-layer"</span> <span class="token-attr">data-protocol=</span><span class="token-string">"Q-NET"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"core-hash"</span> <span class="token-attr">data-verify=</span><span class="token-string">"TRUE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"link-state"</span> <span class="token-attr">data-channel=</span><span class="token-string">"SECURE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"mem-alloc"</span> <span class="token-attr">data-block=</span><span class="token-string">"0x00F2FF"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"bus-clock"</span> <span class="token-attr">data-freq=</span><span class="token-string">"149.6MHz"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"gate-lock"</span> <span class="token-attr">data-level=</span><span class="token-string">"ALPHA"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"node-ping"</span> <span class="token-attr">data-latency=</span><span class="token-string">"0ms"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"trace-id"</span> <span class="token-attr">data-session=</span><span class="token-string">"INIT"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sys-guard"</span> <span class="token-attr">data-shield=</span><span class="token-string">"ON"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
-                `    <span class="token-tag">&lt;/div&gt;</span>`,
-                `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-                `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-				`    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-                `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"source-modal"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
-                `<span class="token-tag">&lt;/body&gt;</span>`,
-                `<span class="token-tag">&lt;/html&gt;</span>`
-            ];
-
-            // 1. Удаляем старый ID, если он каким-то чудом остался
-            codeLines = codeLines.filter(line => !line.includes('SYSTEM_AUTH'));
-
-            // 2. Теперь в массиве ровно 100 строк. 
-            // Выбираем случайную строку от 40 до 89 и заменяем её на секрет.
-            const secretLine = `    <span class="token-comment">&lt;!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 --&gt;</span>`;
-            const randomIndex = Math.floor(Math.random() * 50) + 40;
-            codeLines.splice(randomIndex, 0, secretLine);
-
-            // 3. Выводим код
-            codeContent.innerHTML = codeLines.join('\n');
-
-            // 4. Генерируем ровно 100 номеров строк
-            for (let i = 1; i <= 104; i++) {
-                const span = document.createElement('span');
-                span.innerText = i;
-                lineNumbers.appendChild(span);
-            }
-
-            // 5. Обработчик кнопки копирования
-            document.getElementById('copy-code-btn').onclick = () => {
-                const tempDiv = document.createElement('div');
-                tempDiv.innerHTML = codeContent.innerHTML;
-                const rawText = tempDiv.innerText;
-                
-                navigator.clipboard.writeText(rawText).then(() => {
-                    const btn = document.getElementById('copy-code-btn');
-                    btn.innerText = '✅ СКОПИРОВАНО';
-                    btn.style.color = '#00ff44';
-                    btn.style.borderColor = '#00ff44';
-                    setTimeout(() => {
-                        btn.innerText = '📋 КОПИРОВАТЬ';
-                        btn.style.color = 'var(--neon)';
-                        btn.style.borderColor = 'rgba(0, 242, 255, 0.4)';
-                    }, 2000);
-                });
-            };
-        };
-    </script>
-
-
 </body>
 </html>
 ====================================== end os.html ====================================== 
@@ -5270,6 +5254,224 @@ FILE: D:\OSPanel\home\signal-9.local\public\scenario-3.md
 
 ====================================== end scenario-3.md ====================================== 
 
+====================================== start scenario-4.md ====================================== 
+FILE: D:\OSPanel\home\signal-9.local\public\scenario-4.md 
+# СИГНАЛ-9 // СЦЕНАРИЙ ВЕРСИИ 4
+
+> **Правки относительно версии 3:**
+> - ЭТАП 7 (Телеметрия) обновлён: полный хелп в `terminal.js`, чит `fix_telemetry -1`, сообщение успеха в обе консоли, авто-перезагрузка, надпись «СИНХРОНИЗИРОВАНО.», сняты сканлайны монитора.
+> - Добавлен ЭТАП 8 — **Щит периметра** (булева логика). Механика перераспределения мощности отклонена заказчиком — не реализовывать.
+> - Шлюз (ЭТАП 9) остаётся в статусе «в разработке» из версии 3.
+
+---
+
+## ПРАВИЛА РАЗРАБОТКИ
+
+1. Все механики модулей живут в IIFE соответствующего файла (например, `shield.js`). Наружу выставляются ТОЛЬКО: `window.<module>Command`, чит-функции (`window.cheat...`). Никаких глобальных переменных состояния.
+2. Сообщения в консоль — через `addLog` (лог на странице) + `window.printToConsole` (системная консоль). Напрямую `printMsg` из модулей НЕ вызывать — его там нет (урок этапа 7).
+3. Экранирование угловых скобок в справке: если печать идёт через `innerHTML` (`print`/`printCmd`), писать `&lt;` и `&gt;`. Голые `<цвет>` браузер съест как тег.
+4. Разблокировка модулей: каждый следующий узел гейтится флагом предыдущего через `isModuleOnline` (`terminal.js`) и Route Guard (`auth.js`).
+5. Успех квеста: флаг в localStorage → сообщение `[УСПЕХ]` в обе консоли → авто-перезагрузка страницы через 1.5 сек.
+6. Читы: каждый модуль обязан иметь `reset_<module>` (полный сброс квеста) и опционально `fix_<module>`. Строки читов добавляются в `help cheats` (`terminal.js`) и в `CheatManager.handleCommand` (`cheats.js`).
+7. EDR-тюрьма: новые секторы добавляются в массив блокируемой навигации в `terminal.js` (блок `isEdrLocked`).
+
+---
+
+## ЧАСТЬ 1. СЦЕНАРИЙ ПО ЭТАПАМ
+
+### ЭТАПЫ 1–6 (без изменений)
+
+Авторизация → Хаб/терминал → Карта → Архив (глифы + верификация) → ОС (замок) → EDR (логика проверки) → Ядро (перегрев/охлаждение). Полные описания — в scenario-3.md. Флаги этапов: `s9_access_granted`, `s9_map_visited`, `s9_archive_fixed`, `s9_os_fixed`, `s9_core_overheated`, `s9_core_fixed`.
+
+### ЭТАП 7. ТЕЛЕМЕТРИЯ (обновлённая версия)
+
+**Страница:** `telemetry.html`, СЕКТОР 02.
+**Гейт:** открывается после `s9_core_fixed` (ядро охлаждено).
+**Суть:** три волны (RED/GREEN/BLUE) рассинхронизированы с эталоном. Игрок вычисляет эталон и калибрует волны.
+
+**Команды:**
+- `telemetry --read target` — вывести эталонные значения;
+- `telemetry --set <цвет> <параметр> <±число>` — калибровка. Цвета: red, green, blue. Параметры: freq, phase, amp, offset.
+
+**Хелп** живёт в `terminal.js` (секция `help telemetry`), а НЕ в `telemetry.js`. Полный текст:
+
+```
+[ТЕЛЕМЕТРИЯ]
+[ВНИМАНИЕ] РАССИНХРОНИЗАЦИЯ ВОЛН.
+> telemetry --read target - Узнать эталон.
+> telemetry --set - Калибровка.
+ВВЕДИТЕ: telemetry --set <цвет> <параметр> <±число>
+ПРИМЕР: telemetry --set red freq +5
+ЦВЕТА: red, green, blue | ПАРАМЕТРЫ: freq, phase, amp, offset
+```
+
+**Визуал:** канвас с тремя волнами; при синхронизации надпись по центру канваса — `СИНХРОНИЗИРОВАНО.` Сканлайны (CRT-полосы) со страницы сняты: блок `.terminal-wrapper::before` в `telemetry.html` удалён.
+
+**Успех:** все волны совпали с эталоном → `[УСПЕХ] ВСЕ ВОЛНЫ СИНХРОНИЗИРОВАНЫ.` в лог монитора (addLog) И в системную консоль (window.printToConsole) → `localStorage: s9_telemetry_calibrated = 'true'`, `s9_telemetry_ref` = эталон → перезагрузка через 1.5 сек. После перезагрузки состояние восстанавливается из localStorage.
+
+**Читы:**
+- `fix_telemetry` — синхронизировать все волны (полное решение);
+- `fix_telemetry -1` — синхронизировать всё, КРОМЕ RED FREQ (RED FREQ остаётся на 10 ниже эталона). Тело чит-функции `window.cheatFixTelemetryExcept` живёт в IIFE `telemetry.js` (там видны `waves`, `reference`, `isSolved`, `updateUI`, `updateAudio`); `cheats.js` только вызывает её и печатает `[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.`. Если модуль не загружен — `[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН.`;
+- `reset_telemetry` — новые случайные волны, флаг сброшен.
+
+### ЭТАП 8. ЩИТ ПЕРИМЕТРА (НОВЫЙ)
+
+**Страница:** `shield.html`, СЕКТОР 0x08.
+**Гейт:** открывается после `s9_telemetry_calibrated`. На карте узел-щит справа от телеметрии, класс `warning-node` (жёлтый, мигает), линия-коннектор от узла телеметрии (`link-warning` по образцу `link-error`).
+
+**Сюжет:** щит периметра держит враждебные объекты на подлёте. Контроллер щита принял повреждение памяти: часть строк протокола допуска стёрта, и стёртые строки трактуются как «ПРОПУСТИТЬ» — объекты проходят сквозь щит. Целостность щита падает. Диагностика телеметрии показала: контроллер жив, повреждён только сектор правил. Восстановить протокол можно только опытным путём — зондами.
+
+**Ключевая механика — БУЛЕВА ЛОГИКА (таблица истинности).** Такой механики на станции ещё нигде нет (архив — глифы, ОС — замок, EDR — цепочка проверок, ядро — охлаждение, телеметрия — частоты).
+
+Протокол допуска = таблица истинности 4 входов → 1 выход:
+
+```
+A B C D | Y
+---------
+0 0 0 0 | ?
+0 0 0 1 | ?   <- 12 строк повреждены (кроме 4 известных)
+...
+1 1 1 1 | ?
+```
+
+- **Входы A,B,C,D** — 4 датчика периметра (NORD/OST/SÜD/WEST): 1 = обнаружено излучение с этой стороны, 0 = чисто.
+- **Выход Y** — реакция щита: 1 = ПЕРЕХВАТ, 0 = ПРОПУСК.
+
+**Известные строки (не повреждены):**
+```
+0 0 0 0 | 0   (пустой вектор — пропуск)
+0 1 0 1 | 1
+1 0 1 0 | 1
+1 1 1 1 | 1
+```
+
+**Эталонная функция (скрыта от игрока):** Y = чётность = `(A + B + C + D) % 2 == 0 ? 0 : 1`, т.е. XOR всех входов. Логика мира: шум станции симметричен — по нему объект проходит (Y=0); реальный объект создаёт асимметрию — щит перехватывает (Y=1).
+
+**Команды консоли (только на странице щита):**
+- `shield --status` — состояние: целостность щита, текущие 4 известные строки, пометка `[АНОМАЛИЯ: ПРОТОКОЛ ПОВРЕЖДЕН. 12 СТРОК СТЁРТЫ]`;
+- `shield --scan` — скан подлёта: показывает следующий входящий вектор (например, `ВЕКТОР: A=1 B=0 C=1 D=1`) и исход — если строка стёрта, объект ПРОЙДЁТ (щит не знает, что делать);
+- `shield --probe <A> <B> <C> <D>` — испытание на симуляторе: подать вектор, получить ответ контроллера `ОТБИТ` или `ПРОБОЙ`. Пробы НЕ расходуют целостность (стимул исследовать, а не ждать);
+- `shield --set <номер строки> <0|1>` — записать выведенную истину в ячейку протокола;
+- `shield --table` — вывести текущее состояние таблицы (известные строки и то, что записал игрок);
+- `shield --verify` — прогнать все 16 векторов через протокол и сравнить с эталоном. Несовпадения перечисляются. При полном совпадении — УСПЕХ.
+
+**Инсинт игрока:** наблюдениями. Игрок обязан вывести правило из проб. Подсказка-затравка в журнале чата: «известные строки намекают: реакция щита зависит не от количества датчиков, а от их согласованности» (толчок к XOR). На стёртых строках, где истина Y=0, повреждённый контроллер случайно ведёт себя верно — «пробой» виден только там, где истина Y=1; игрок должен это осознать, а не просто собрать все наблюдения.
+
+**Риск-луп (давление):** каждые ~25 сек на щит приходит объект с псевдослучайным вектором. Если контроллер решает «ПРОПУСТИТЬ» (записанная строка или стёртая) — объект проходит, целостность −5%. На 0% контроллер уходит в блок: `КРИТИЧЕСКАЯ ЦЕЛОСТНОСТЬ. КОНТРОЛЛЕР ЗАБЛОКИРОВАН.` Работает только `shield --reboot` (восстанавливает целостность до 70%, флаги и таблицу НЕ сбрасывает — прогресс не теряется, но время идёт).
+
+**Успех:** `shield --verify` дал 16/16 → `[УСПЕХ] ПРОТОКОЛ ВОССТАНОВЛЕН. ЩИТ ПЕРИМЕТРА АКТИВЕН.` (в обе консоли) → `s9_shield_fixed = 'true'` → перезагрузка через 1.5 сек. После перезагрузки: узел на карте становится обычным `unlocked` (зелёный), таймер объектов остановлен.
+
+**Читы:**
+- `fix_shield` — записать в таблицу эталонную чётность и провести verify автоматически;
+- `reset_shield` — стереть таблицу (кроме 4 известных строк), целостность 100%, флаг сброшен.
+
+**Визуал `shield.html`:** станция в центре (глиф-хаб), кольцо щита (радиальный градиент), входящие точки-объекты на подлёте; при перехвате — вспышка на кольце в направлении входа, при пропуске — объект проходит к центру. Панель целостности — как stat-block в телеметрии. Окно протокола — таблица 16 строк в стиле `console-code-block`.
+
+**Интеграция:**
+- `terminal.js`: секция `help` — паспорт ЩИТА (`printPassport` по образцу); маршрутизация `shield --*` — только на `shield.html`, иначе `КОМАНДА ДОСТУПНА ТОЛЬКО В СЕКТОРЕ ЩИТА`; хелп `help shield` — по образцу хелпа телеметрии, с экранированием скобок;
+- `map.js`: узел `shield`, состояние по флагам (warning → unlocked), коннектор от телеметрии;
+- `auth.js`: Route Guard для `shield.html` от `s9_telemetry_calibrated`;
+- `journal.js`/чат: реплики ЦИК при входе на страницу и подсказка о «согласованности датчиков»;
+- `cheats.js`: `fix_shield`, `reset_shield` + строки в `help cheats`;
+- EDR-тюрьма: добавить `'shield'` в массив блокируемой навигации в `terminal.js`.
+
+### ЭТАП 9. ШЛЮЗ (в разработке)
+
+Статус не менялся со сценария 3. После щита сюжетно логично вести шлюз от `s9_shield_fixed` (щит периметра снова держит — можно открывать внешний стык).
+
+---
+
+## ЧАСТЬ 2. ЧЕК-ЛИСТ ТЕСТИРОВАНИЯ
+
+### Этап 7 (телеметрия)
+- [ ] `help telemetry` печатает 7 строк, скобки `<цвет>` `<параметр>` `<±число>` видны, ничего не «съедено»;
+- [ ] `telemetry --read target` показывает эталон;
+- [ ] калибровка всех трёх волн вручную → `[УСПЕХ]` в мониторе И в консоли → надпись `СИНХРОНИЗИРОВАНО.` на канвасе → перезагрузка через 1.5 сек → после перезагрузки волны синхронизированы;
+- [ ] `fix_telemetry -1`: GREEN и BLUE = эталон, RED FREQ на 10 ниже эталона; в консоли `[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.`; ошибок в DevTools нет;
+- [ ] доводка RED FREQ вручную → тот же успех + перезагрузка;
+- [ ] `reset_telemetry` → новые волны, флаг снят;
+- [ ] сканлайнов на мониторе нет, фон страницы не изменился;
+- [ ] `help cheats` не дублирует хелп телеметрии (блока из telemetry.js нет).
+
+### Этап 8 (щит)
+- [ ] узел щита появляется на карте как warning только после `s9_telemetry_calibrated`;
+- [ ] Route Guard: прямой заход на shield.html без флага телеметрии → редирект;
+- [ ] `shield --status` показывает целостность 100% и 4 известные строки;
+- [ ] `shield --scan` показывает вектор следующего объекта и исход;
+- [ ] `shield --probe 1 0 1 1` → ОТБИТ; `shield --probe 0 0 1 0` → зависит от записанной таблицы (стёртая строка = пропуск);
+- [ ] пробы НЕ снижают целостность;
+- [ ] запись `shield --set <N> <Y>` меняет таблицу; `shield --table` показывает смешанную таблицу (известные + записанные + стёртые);
+- [ ] объект каждые ~25 сек: пропущенный вектор снижает целостность на 5%;
+- [ ] целостность 0% → блокировка контроллера, всё кроме `shield --reboot` заблокировано;
+- [ ] `shield --reboot` → целостность 70%, таблица и флаги сохранены;
+- [ ] неверные записи: `shield --verify` перечисляет несовпадающие строки, целостность не трогает;
+- [ ] `shield --verify` при 16/16 → `[УСПЕХ]` в обе консоли → перезагрузка → узел на карте зелёный, таймер остановлен;
+- [ ] `fix_shield` решает квест целиком; `reset_shield` возвращает стартовое состояние;
+- [ ] `shield --*` вне shield.html → отказ с подсказкой сектора;
+- [ ] в EDR-режиме навигация на shield.html заблокирована.
+
+---
+
+## ЧАСТЬ 3. ТЕХНИЧЕСКИЙ ДАМП
+
+### Файлы этапа 7–8
+- `telemetry.html` / `telemetry.js` — актуальны (сканлайны сняты, успех в обе консоли, перезагрузка);
+- `terminal.js` — хелп телеметрии (экранированные скобки), паспорт ЩИТА, хелп ЩИТА, маршрутизация `shield --*`, строка `fix_telemetry -1` в `help cheats`;
+- `cheats.js` — `fix_telemetry`, `fix_telemetry -1` (только вызов `window.cheatFixTelemetryExcept`, тела нет), `reset_telemetry`, `fix_shield`, `reset_shield`;
+- `map.js` — узел `shield` (warning-node → unlocked), коннектор от телеметрии;
+- `auth.js` — Route Guard shield.html;
+- `shield.html` / `shield.js` — новые: визуал щита, логика таблицы истинности, риск-луп, `window.shieldCommand`, `window.cheatFixShield`, `window.cheatResetShield`.
+
+### Флаги localStorage (актуальные)
+| Флаг | Этап | Значение при успехе |
+|---|---|---|
+| `s9_access_granted` | Авторизация | `true` |
+| `s9_lang_human` | Хаб | `true` |
+| `s9_map_visited` | Карта | `true` |
+| `s9_archive_fixed` | Архив | `true` |
+| `s9_os_fixed` | ОС | `true` |
+| `s9_core_overheated` | Ядро | `true` (событие) |
+| `s9_core_fixed` | Ядро | `true` |
+| `s9_telemetry_calibrated` | Телеметрия | `true` |
+| `s9_telemetry_ref` | Телеметрия | JSON эталона |
+| `s9_shield_table` | Щит | JSON таблицы (4 известные + записанные) |
+| `s9_shield_integrity` | Щит | число 0–100 |
+| `s9_shield_log` | Щит | журнал объектов |
+| `s9_shield_fixed` | Щит | `true` |
+
+### Эталон этапа 7 (пример генерации)
+Эталон генерируется случайно при первом заходе (после сброса телеметрии) и хранится в `s9_telemetry_ref`. Чит `fix_telemetry -1` отсчитывает от эталона: `waves.red.freq = reference.freq - 10` (в диапазоне 0–100, clamp).
+
+### Эталон этапа 8
+```
+Y(A,B,C,D) = (A + B + C + D) % 2   // 1 = нечётная сумма = ПЕРЕХВАТ
+```
+Известные строки соответствуют эталону: `0000→0`, `0101→1`, `1010→1`, `1111→1`. Проверить согласованность перед внедрением.
+
+### Консольные команды этапа 8 (сводка)
+```
+shield --status                     - состояние щита
+shield --scan                       - скан подлёта
+shield --probe <A> <B> <C> <D>      - испытание вектора
+shield --set <строка> <0|1>         - запись ячейки
+shield --table                      - текущая таблица
+shield --verify                     - проверка всех 16 строк
+shield --reboot                     - аварийный перезапуск (целостность 70%)
+```
+
+### Строка в `help cheats`
+```
+> fix_shield - Восстановить протокол щита (авария)
+> reset_shield - Сбросить щит (повреждение заново)
+```
+
+### Ограничения
+- Перераспределение мощности между секторами НЕ реализовывать (отклонено заказчиком).
+- Логика щита — только внутри IIFE `shield.js`; наружу — только перечисленные window-функции.
+- Псевдогенератор векторов объектов — детерминированный (seed от флага), чтобы чит и перезагрузка вели себя предсказуемо.
+
+====================================== end scenario-4.md ====================================== 
+
 ====================================== start console.js ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\id\console.js 
 // id/console.js
@@ -5292,7 +5494,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\id\console.js
         '%c║   %cYOU MUST GET OUT OF THE MATRIX%c   ║\n' +
         '%c║                                    ║\n' +
         '%c║                                    ║\n' +
-        '%c║         %cS9#vK8mQ2$xL7pW4nR9%c        ║\n' +
+        '%c║    %cconsole chrono --bttf id 3373%c   ║\n' +
         '%c║                                    ║\n' +
         '%c╚════════════════════════════════════╝',
         borderStyle,
@@ -5308,6 +5510,151 @@ FILE: D:\OSPanel\home\signal-9.local\public\id\console.js
 })();
 
 ====================================== end console.js ====================================== 
+
+====================================== start easter.js ====================================== 
+FILE: D:\OSPanel\home\signal-9.local\public\id\easter.js 
+(function () {
+    // ═══ ЛОГ ЛОКАЛЬНОГО ДАМПА: только вне сервера станции ═══
+    const IS_LOCAL = location.protocol === 'file:';
+
+    const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
+    const CMD = 'chrono --bttf id 3373';          // копируется только это
+    const LINE_PREFIX = 'console ';               // видимая часть строки
+
+    // Класс выделенных строк журнала (как у "DATA STREAM RECEIVED").
+    // Если в стилях есть такой класс — впиши его имя, подсветка станет журнальной.
+    const LOG_HIGHLIGHT_CLASS = '';
+
+    function insertLikeLog(box, afterNode, text, clickable) {
+        const line = document.createElement('div');
+        const ref = box.lastElementChild;
+        if (ref && ref.className) line.className = ref.className;
+        const refText = (ref && ref.textContent) || '';
+        const usePrefix = /^>\s/.test(refText) ? '> ' : '';
+
+        if (clickable) {
+            // "console " обычным цветом потока + команда подсвечена как в журнале
+            const pre = document.createElement('span');
+            pre.textContent = usePrefix + LINE_PREFIX;
+            const cmd = document.createElement('span');
+            cmd.textContent = CMD;
+            if (LOG_HIGHLIGHT_CLASS) {
+                cmd.className = LOG_HIGHLIGHT_CLASS;
+            } else {
+                cmd.style.color = '#00f2ff';
+                cmd.style.textShadow = '0 0 8px rgba(0,242,255,0.6)';
+            }
+            line.appendChild(pre);
+            line.appendChild(cmd);
+
+            line.style.cursor = 'pointer';
+            line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
+            line.addEventListener('click', () => {
+                copyText(CMD);
+                line.textContent = usePrefix + 'console chrono --bttf id 3373';
+                openIngameConsole(CMD);
+            });
+        } else {
+            line.textContent = usePrefix + text;
+        }
+
+        if (afterNode && afterNode.parentNode === box) {
+            box.insertBefore(line, afterNode.nextSibling);
+        } else {
+            box.appendChild(line);
+        }
+    }
+
+    // Буфер обмена: file:// не всегда даёт navigator.clipboard — есть запасной путь
+    function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+    function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;left:-9999px;';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+    }
+
+    // Открываем консоль кликом по кнопке >_ и заливаем команду в строку ввода
+    function openIngameConsole(command) {
+        const btn = document.getElementById('console-toggle-btn');
+        if (btn) btn.click();
+        if (!command) return;
+
+        const INPUT_SELECTORS = ['#terminal-input'];
+
+        // Консоль могла только что открыться — ждём появления поля ввода
+        let attempts = 0;
+        const poll = setInterval(() => {
+            attempts++;
+            let input = null;
+            for (const sel of INPUT_SELECTORS) {
+                input = document.querySelector(sel);
+                if (input) break;
+            }
+            if (input) {
+                clearInterval(poll);
+                input.value = command;
+                input.focus();
+            } else if (attempts > 20) { // ~2 секунды — сдаёмся, команда уже в буфере
+                clearInterval(poll);
+            }
+        }, 100);
+    }
+
+    function startLogWatch() {
+        const box = document.getElementById('logBox');
+        if (!box) return false;
+
+        let counter = 0;
+        let threshold = 4 + Math.floor(Math.random() * 5); // 4–8 обычных строк
+        let stage = 0; // 0 — ждём YOU, 1 — ждём console после разрыва
+
+        const observer = new MutationObserver(muts => {
+            muts.forEach(m => {
+                m.addedNodes.forEach(node => {
+                    if (node.nodeType !== 1) return;
+
+                    if (stage === 0) {
+                        counter++;
+                        if (counter >= threshold) {
+                            insertLikeLog(box, node, LINE_YOU, false);
+                            stage = 1;
+                            counter = 0;
+                            threshold = 1 + (Math.random() < 0.5 ? 1 : 0); // 1–2 строки между
+                        }
+                    } else if (stage === 1) {
+                        counter++;
+                        if (counter >= threshold) {
+                            insertLikeLog(box, node, '', true);
+                            stage = 0;
+                            counter = 0;
+                            threshold = 4 + Math.floor(Math.random() * 5);
+                        }
+                    }
+                });
+            });
+        });
+        observer.observe(box, { childList: true });
+        return true;
+    }
+
+    if (IS_LOCAL) {
+        const logPoll = setInterval(() => {
+            if (startLogWatch()) clearInterval(logPoll);
+        }, 500);
+    }
+})();
+
+====================================== end easter.js ====================================== 
 
 ====================================== start loader.js ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\id\loader.js 
@@ -5331,6 +5678,109 @@ FILE: D:\OSPanel\home\signal-9.local\public\id\loader.js
 })();
 
 ====================================== end loader.js ====================================== 
+
+====================================== start audit.html ====================================== 
+FILE: D:\OSPanel\home\signal-9.local\public\id\audit.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА</title>
+    <link rel="icon" href="https://signal-9.ru/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style.css">
+    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-tools.css">
+    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/style-chat-terminal.css">
+    <link rel="stylesheet" type="text/css" href="https://signal-9.ru/id/style.css">
+</head>
+<body class="tools-page">
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01</div>
+    <div class="terminal-wrapper">
+        <div id="os-shield-overlay">
+            <div class="shield-shaker">
+                <div class="shield-container">
+                    <div class="shield-base">
+                        <div class="grid-bg"></div>
+                        <div class="rotator">
+                            <div class="bracket b2"></div>
+                            <div class="bracket b4"></div>
+                        </div>
+                        <div class="shield-text">
+                            <h2>ДОСТУП ЗАБЛОКИРОВАН</h2>
+                            <p>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-layout" id="os-desktop" style="display: none;">
+            <div class="left-panel">
+                <div class="grid-container">
+                    <div class="grid-wrapper" id="gridWrapper">
+                        <div class="qubit-grid" id="qubitGrid"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="monitor-panel">
+                <div class="tabs-container" id="layerTabs"></div>
+                <div class="sys-stats">
+    <!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 -->
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>ЗАГРУЗКА CPU</span>
+                            <span id="valCpu">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="barCpu"></div>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>ОПЕРАТИВНАЯ ПАМЯТЬ</span>
+                            <span id="valRam">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="barRam"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="log-box" id="logBox"></div>
+            </div>
+        </div>
+    </div>
+    <div class="audio-control-fixed" id="audio-toggle">
+        <span id="audio-status-icon">○</span>
+        <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>
+    </div>
+    <button id="console-toggle-btn">&gt;_</button>
+    <div class="kernel-telemetry" data-sector="01" data-node="SIGNAL-9">
+        <span class="sync-flag" data-status="READY"></span>
+        <span class="buffer-mode" data-stream="ACTIVE"></span>
+        <span class="cipher-layer" data-protocol="Q-NET"></span>
+        <span class="core-hash" data-verify="TRUE"></span>
+        <span class="link-state" data-channel="SECURE"></span>
+        <span class="mem-alloc" data-block="0x00F2FF"></span>
+        <span class="bus-clock" data-freq="149.6MHz"></span>
+        <span class="gate-lock" data-level="ALPHA"></span>
+        <span class="node-ping" data-latency="0ms"></span>
+        <span class="trace-id" data-session="INIT"></span>
+        <span class="sys-guard" data-shield="ON"></span>
+    </div>
+    <script src="https://signal-9.ru/id/loader.js"></script>
+    <script src="https://signal-9.ru/id/console.js"></script>
+    <script src="https://signal-9.ru/id/easter.js"></script>
+    <script src="https://signal-9.ru/js/os.js"></script>
+    <div id="source-modal"></div>
+</body>
+</html>
+====================================== end audit.html ====================================== 
 
 ====================================== start style.css ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\id\style.css 
@@ -6226,6 +6676,85 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\cheats.js
 })();
 ====================================== end cheats.js ====================================== 
 
+====================================== start chrono.js ====================================== 
+FILE: D:\OSPanel\home\signal-9.local\public\js\chrono.js 
+// js/chrono.js
+(function () {
+    if (window.s9ChronoReveal) return;
+
+    const MAP_AREA_SELECTOR = '#mainFrame, .main-frame'; // сверить с map.js
+
+    window.s9ChronoReveal = function () {
+        if (document.getElementById('s9-chrono-beacon')) {
+            if (window.printToConsole) window.printToConsole('[ХРОНОМЕТР] МАЯК УЖЕ НА ОРБИТЕ. КЛИКНИ ПО НЕМУ.');
+            return;
+        }
+
+        document.querySelectorAll(MAP_AREA_SELECTOR).forEach(el => el.classList.add('chrono-zoom'));
+
+        const node = document.createElement('div');
+        node.id = 's9-chrono-beacon';
+        node.title = 'ХРОНОМЕТР';
+        document.body.appendChild(node);
+
+        const hint = document.createElement('div');
+        hint.id = 's9-chrono-hint';
+        hint.textContent = 'ХРОНОМЕТР // PSR B1919+21';
+        document.body.appendChild(hint);
+
+        let clicked = false;
+        node.addEventListener('click', () => {
+            if (clicked) return;
+            clicked = true;
+            localStorage.setItem('s9_chrono_discovered', '1');
+            window.location.href = 'chronometer.html';
+        });
+
+        if (window.printToConsole) {
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+            window.printToConsole('[ХРОНОМЕТР] ПЕРЕХОД НА ВНЕШНЮЮ ОРБИТУ...');
+            window.printToConsole(unlocked
+                ? '[ХРОНОМЕТР] МАШИНА ВРЕМЕНИ ДОСТУПНА. СДВИГ АГЕНТА: 0 БЕЛЛ.'
+                : '[ХРОНОМЕТР] ОТСЧЁТ ВЕДЁТ PSR B1919+21.');
+        }
+    };
+
+    const css = document.createElement('style');
+    css.textContent = `
+        .main-frame, #mainFrame {
+            transition: transform 1.6s cubic-bezier(.2,.7,.2,1), opacity 1.6s ease, filter 1.6s ease;
+            transform-origin: 50% 50%;
+        }
+        .chrono-zoom { transform: scale(0.5); opacity: 0.3; filter: blur(2px) brightness(0.5); }
+        #s9-chrono-beacon {
+            position: fixed; left: 50%; top: 16%;
+            width: 74px; height: 74px; margin-left: -37px;
+            border-radius: 50%;
+            border: 1px solid rgba(0,242,255,0.6);
+            background: radial-gradient(circle, rgba(0,242,255,0.25), rgba(0,10,16,0.9) 70%);
+            cursor: pointer; z-index: 900; opacity: 0;
+            animation: s9chronoIn 1.2s ease forwards, s9chronoPulse 1.3373s ease-in-out infinite;
+        }
+        @keyframes s9chronoIn { to { opacity: 1; } }
+        @keyframes s9chronoPulse {
+            0%, 100% { box-shadow: 0 0 18px rgba(0,242,255,0.3), inset 0 0 12px rgba(0,242,255,0.2); }
+            50%      { box-shadow: 0 0 42px rgba(0,242,255,0.75), inset 0 0 26px rgba(0,242,255,0.45); }
+        }
+        #s9-chrono-hint {
+            position: fixed; left: 50%; top: calc(16% + 82px);
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px; letter-spacing: 3px; color: var(--neon, #00f2ff);
+            text-shadow: 0 0 10px rgba(0,242,255,0.7);
+            z-index: 900; opacity: 0;
+            animation: s9chronoIn 1.4s 0.6s ease forwards;
+        }
+    `;
+    document.head.appendChild(css);
+})();
+
+====================================== end chrono.js ====================================== 
+
 ====================================== start config.js ====================================== 
 FILE: D:\OSPanel\home\signal-9.local\public\js\config.js 
 // --- КОНФИГУРАЦИЯ И СОСТОЯНИЕ ---
@@ -6620,16 +7149,69 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\edr.js
         const grid = document.getElementById('shieldGrid');
         const logBox = document.getElementById('logBox');
         
-        let totalScanned = 0, activeThreats = 0, totalCleared = 0;
         const elScanned = document.getElementById('cnt-scanned');
         const elThreats = document.getElementById('cnt-threats');
         const elCleared = document.getElementById('cnt-cleared');
 
-        function formatNumber(num) {
-            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-            return num.toString();
+        // --- СЧЁТЧИКИ С СОХРАНЕНИЕМ: НЕ СБРАСЫВАЮТСЯ ПРИ ПОВТОРНОМ ВИЗИТЕ ---
+        let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
+        try {
+            const saved = JSON.parse(localStorage.getItem('s9_edr_stats') || 'null');
+            if (saved && typeof saved.scanned === 'number') {
+                stats = { scanned: saved.scanned, threats: saved.threats || 0, cleared: saved.cleared || 0, last_seen: saved.last_seen || 0 };
+            }
+        } catch (e) {}
+
+        // --- ФОНОВЫЙ ДОГОН: ПОКА ОПЕРАТОРА НЕ БЫЛО, СИСТЕМА СКАНИРОВАЛА В 10 РАЗ МЕДЛЕННЕЕ ---
+        if (stats.last_seen) {
+            const elapsedSec = Math.min((Date.now() - stats.last_seen) / 1000, 86400);
+            const bgScans = Math.floor(elapsedSec * 0.2);    // 2 скана/сек в активе → 0.2/сек в фоне
+            const bgThreats = Math.floor(elapsedSec * 0.008); // 4% на тик 500мс → 0.008/сек в фоне
+            stats.scanned += bgScans;
+            stats.threats += bgThreats;
+            stats.cleared += bgThreats; // в фоне угрозы гасятся автосистемой
+            if (bgScans > 0) {
+                addLog(`> ФОНОВЫЙ ЦИКЛ: +${formatNumber(bgScans)} ПРОВЕРОК, +${formatNumber(bgThreats)} УГРОЗ`, 'ok');
+            }
         }
+        stats.last_seen = Date.now();
+
+        if (!localStorage.getItem('s9_edr_stats')) {
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats)); // флаг первого посещения
+        }
+
+        let lastSave = 0;
+        function saveStats() {
+            const now = Date.now();
+            if (now - lastSave < 5000) return;
+            lastSave = now;
+            stats.last_seen = now;
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+        }
+        window.addEventListener('beforeunload', () => {
+            stats.last_seen = Date.now();
+            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+        });
+
+        // --- ФОРМАТ: МАКСИМУМ 4 СИМВОЛА ---
+        function formatNumber(num) {
+            if (num < 1000) return String(num);                                        // 0, 123, 999
+            if (num < 10000) return (num / 1000).toFixed(1).replace('.', ',') + 'k';   // 1,0k ... 9,9k
+            const k = Math.round(num / 1000);
+            if (k < 1000) return k + 'k';                                              // 10k ... 999k
+            if (num < 10000000) return (num / 1000000).toFixed(1).replace('.', ',') + 'm'; // 1,0m ... 9,9m
+            const m = Math.round(num / 1000000);
+            if (m < 1000) return m + 'm';                                              // 10m ... 999m
+            const b = num / 1000000000;
+            if (b < 10) return b.toFixed(1).replace('.', ',') + 'b';                   // 1,0b ... 9,9b
+            return Math.round(b) + 'b';                                                // 10b, 100b, 999b
+        }
+
+        // Восстанавливаем значения на экране
+        elScanned.innerText = formatNumber(stats.scanned);
+        elThreats.innerText = formatNumber(stats.threats);
+        elCleared.innerText = formatNumber(stats.cleared);
+
 
         const cells = [];
         const cols = 12, rows = 12;
@@ -6658,8 +7240,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\edr.js
             if (!cell.classList.contains('threat') && !cell.classList.contains('cleared')) {
                 cell.classList.add('scanning');
                 setTimeout(() => cell.classList.remove('scanning'), 100);
-                totalScanned++;
-                elScanned.innerText = formatNumber(totalScanned);
+                stats.scanned++;
+                elScanned.innerText = formatNumber(stats.scanned);
+                saveStats();
             }
 
             if (Math.random() > 0.96) {
@@ -6668,8 +7251,9 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\edr.js
 
                 if (!threatCell.classList.contains('threat') && !threatCell.classList.contains('cleared') && !threatCell.classList.contains('scanning')) {
                     threatCell.classList.add('threat');
-                    activeThreats++;
-                    elThreats.innerText = formatNumber(activeThreats);
+                    stats.threats++;
+                    elThreats.innerText = formatNumber(stats.threats);
+                    saveStats();
 
                     const r = Math.floor(threatIdx / cols) + 1;
                     const c = (threatIdx % cols) + 1;
@@ -6679,16 +7263,15 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\edr.js
                     setTimeout(() => {
                         threatCell.classList.remove('threat');
                         threatCell.classList.add('cleared');
-                        activeThreats--;
-                        totalCleared++;
-                        elThreats.innerText = formatNumber(activeThreats);
-                        elCleared.innerText = formatNumber(totalCleared);
+                        stats.cleared++;
+                        elCleared.innerText = formatNumber(stats.cleared);
+                        saveStats();
                         addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
                         setTimeout(() => threatCell.classList.remove('cleared'), 1000);
                     }, 1500);
                 }
             }
-        }, 50);
+        }, 250);
 
         window.edrLogInterval = setInterval(() => {
             if (Math.random() > 0.6) {
@@ -7964,6 +8547,201 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\os.js
         }
     });
 })();
+// ═══ СИСТЕМНЫЙ РЕДАКТОР: ГЕНЕРАЦИЯ КОДА + КНОПКА СКАЧАТЬ ═══
+(function () {
+
+    window.closeSourceViewer = function () {
+        document.getElementById('source-modal').classList.remove('active');
+    };
+
+    window.openSourceViewer = function () {
+        const modal = document.getElementById('source-modal');
+        const lineNumbers = document.getElementById('source-line-numbers');
+        const codeContent = document.getElementById('source-code-content');
+
+        modal.classList.add('active');
+        lineNumbers.innerHTML = '';
+        codeContent.innerHTML = '';
+
+        let codeLines = [
+            `<span class="token-tag">&lt;!DOCTYPE html&gt;</span>`,
+            `<span class="token-tag">&lt;html</span> <span class="token-attr">lang=</span><span class="token-string">"ru"</span><span class="token-tag">&gt;</span>`,
+            `<span class="token-tag">&lt;head&gt;</span>`,
+            `    <span class="token-tag">&lt;meta</span> <span class="token-attr">charset=</span><span class="token-string">"UTF-8"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;meta</span> <span class="token-attr">name=</span><span class="token-string">"viewport"</span> <span class="token-attr">content=</span><span class="token-string">"width=device-width, initial-scale=1.0"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;title&gt;</span>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА<span class="token-tag">&lt;/title&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"icon"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/favicon.ico"</span> <span class="token-attr">type=</span><span class="token-string">"image/x-icon"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-tools.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-chat-terminal.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/id/style.css"</span><span class="token-tag">&gt;</span>`,
+            `<span class="token-tag">&lt;/head&gt;</span>`,
+            `<span class="token-tag">&lt;body</span> <span class="token-attr">class=</span><span class="token-string">"tools-page"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"chat-system"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"quest-field"</span> <span class="token-attr">class=</span><span class="token-string">"question"</span> <span class="token-attr">onclick=</span><span class="token-string">"handleChatClick()"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"answer-field"</span> <span class="token-attr">class=</span><span class="token-string">"answer-field"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;canvas</span> <span class="token-attr">id=</span><span class="token-string">"starfield"</span><span class="token-tag">&gt;&lt;/canvas&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"scanner-line"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"overlay-noise"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"sector-title"</span><span class="token-tag">&gt;</span>ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01<span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"terminal-wrapper"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"os-shield-overlay"</span><span class="token-tag">&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-shaker"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-container"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-base"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-bg"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"rotator"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b2"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b4"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-text"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;h2&gt;</span>ДОСТУП ЗАБЛОКИРОВАН<span class="token-tag">&lt;/h2&gt;</span>`,
+            `                            <span class="token-tag">&lt;p&gt;</span>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА<span class="token-tag">&lt;/p&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"main-layout"</span> <span class="token-attr">id=</span><span class="token-string">"os-desktop"</span> <span class="token-attr">style=</span><span class="token-string">"display: none;"</span><span class="token-tag">&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"left-panel"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-container"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-wrapper"</span> <span class="token-attr">id=</span><span class="token-string">"gridWrapper"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"qubit-grid"</span> <span class="token-attr">id=</span><span class="token-string">"qubitGrid"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"monitor-panel"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"tabs-container"</span> <span class="token-attr">id=</span><span class="token-string">"layerTabs"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"sys-stats"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;span&gt;</span>ЗАГРУЗКА CPU<span class="token-tag">&lt;/span&gt;</span>`,
+            `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valCpu"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barCpu"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;span&gt;</span>ОПЕРАТИВНАЯ ПАМЯТЬ<span class="token-tag">&lt;/span&gt;</span>`,
+            `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valRam"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barRam"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"log-box"</span> <span class="token-attr">id=</span><span class="token-string">"logBox"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"audio-control-fixed"</span> <span class="token-attr">id=</span><span class="token-string">"audio-toggle"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status-icon"</span><span class="token-tag">&gt;</span>○<span class="token-tag">&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status"</span><span class="token-tag">&gt;</span>АУДИОДАТЧИКИ: ВЫКЛ<span class="token-tag">&lt;/span&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;button</span> <span class="token-attr">id=</span><span class="token-string">"console-toggle-btn"</span><span class="token-tag">&gt;</span>&amp;gt;_<span class="token-tag">&lt;/button&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"kernel-telemetry"</span> <span class="token-attr">data-sector=</span><span class="token-string">"01"</span> <span class="token-attr">data-node=</span><span class="token-string">"SIGNAL-9"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sync-flag"</span> <span class="token-attr">data-status=</span><span class="token-string">"READY"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"buffer-mode"</span> <span class="token-attr">data-stream=</span><span class="token-string">"ACTIVE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"cipher-layer"</span> <span class="token-attr">data-protocol=</span><span class="token-string">"Q-NET"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"core-hash"</span> <span class="token-attr">data-verify=</span><span class="token-string">"TRUE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"link-state"</span> <span class="token-attr">data-channel=</span><span class="token-string">"SECURE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"mem-alloc"</span> <span class="token-attr">data-block=</span><span class="token-string">"0x00F2FF"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"bus-clock"</span> <span class="token-attr">data-freq=</span><span class="token-string">"149.6MHz"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"gate-lock"</span> <span class="token-attr">data-level=</span><span class="token-string">"ALPHA"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"node-ping"</span> <span class="token-attr">data-latency=</span><span class="token-string">"0ms"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"trace-id"</span> <span class="token-attr">data-session=</span><span class="token-string">"INIT"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sys-guard"</span> <span class="token-attr">data-shield=</span><span class="token-string">"ON"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"source-modal"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `<span class="token-tag">&lt;/body&gt;</span>`,
+            `<span class="token-tag">&lt;/html&gt;</span>`
+        ];
+
+        // 1. Удаляем старый ID, если он каким-то чудом остался
+        codeLines = codeLines.filter(line => !line.includes('SYSTEM_AUTH'));
+
+        // 2. Теперь в массиве ровно 100 строк.
+        // Выбираем случайную строку от 40 до 89 и заменяем её на секрет.
+        const secretLine = `    <span class="token-comment">&lt;!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 --&gt;</span>`;
+        const randomIndex = Math.floor(Math.random() * 50) + 40;
+        codeLines.splice(randomIndex, 0, secretLine);
+
+        // 3. Выводим код
+        codeContent.innerHTML = codeLines.join('\n');
+
+        // 4. Генерируем ровно 100 номеров строк
+        for (let i = 1; i <= 105; i++) {
+            const span = document.createElement('span');
+            span.innerText = i;
+            lineNumbers.appendChild(span);
+        }
+
+        // 5. Обработчик кнопки копирования
+        document.getElementById('copy-code-btn').onclick = () => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = codeContent.innerHTML;
+            const rawText = tempDiv.innerText;
+
+            navigator.clipboard.writeText(rawText).then(() => {
+                const btn = document.getElementById('copy-code-btn');
+                btn.innerText = '✅ СКОПИРОВАНО';
+                btn.style.color = '#00ff44';
+                btn.style.borderColor = '#00ff44';
+                setTimeout(() => {
+                    btn.innerText = '📋 КОПИРОВАТЬ';
+                    btn.style.color = 'var(--neon)';
+                    btn.style.borderColor = 'rgba(0, 242, 255, 0.4)';
+                }, 2000);
+            });
+        };
+
+        // 6. Кнопка «💾 СКАЧАТЬ» рядом с «КОПИРОВАТЬ» → скачивание audit.html из id/
+        addDownloadButton();
+    };
+
+    function addDownloadButton() {
+        let copyBtn = null;
+        document.querySelectorAll('button').forEach(b => {
+            if (/КОПИРОВАТЬ/i.test((b.textContent || '').trim())) copyBtn = b;
+        });
+        if (!copyBtn || copyBtn.dataset.s9DumpNeighbor) return;
+
+        const parent = copyBtn.parentNode;
+        // Не дублируем: СКАЧАТЬ уже стоит рядом
+        for (const b of parent.querySelectorAll('button')) {
+            if (/СКАЧАТЬ/i.test((b.textContent || '').trim())) {
+                copyBtn.dataset.s9DumpNeighbor = '1';
+                return;
+            }
+        }
+
+        const dl = copyBtn.cloneNode(true);
+        dl.textContent = '💾 СКАЧАТЬ';
+        dl.removeAttribute('id');
+        dl.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = '/id/audit.html';
+            a.download = 'audit.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+
+        parent.insertBefore(dl, copyBtn);
+        copyBtn.dataset.s9DumpNeighbor = '1';
+    }
+})();
+
+
+
+
 ====================================== end os.js ====================================== 
 
 ====================================== start phrases.js ====================================== 
@@ -9368,8 +10146,28 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
 
         if (cmd.startsWith('help ')) {
             const topic = cmd.split(' ')[1];
-            
-            // Хелпер для вывода паспорта
+			
+        // ХРОНОМЕТР: скрытая команда (в help не включать)
+        const mChrono = raw.match(/^(?:console\s+)?chrono(\s+--bttf)?(\s+id\s+(\d+))?\s*$/i);
+        if (mChrono) {
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+            if (mChrono[1] && !mChrono[3] && !unlocked) {
+                printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД: ID ЧЕТЫРЕ ЗНАКА.');
+            } else if (mChrono[3] !== undefined && !unlocked) {
+                if (/^3373$/.test(mChrono[3])) {
+                    localStorage.setItem('s9_chrono_bttf', '1');
+                    printToConsole('СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.');
+                    printToConsole('МАШИНА ВРЕМЕНИ ДОСТУПНА. МАЯК — НАД СТАНЦИЕЙ.');
+                    if (window.s9ChronoReveal) window.s9ChronoReveal();
+                } else {
+                    printToConsole('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.');
+                }
+            } else {
+                if (window.s9ChronoReveal) window.s9ChronoReveal();
+            }
+        }
+
+         // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
                 print(`<span class="topic-header">[${title}]</span>`);
                 print(`Команда перехода: > ${printCmd(cmdName)}`); 
@@ -9495,7 +10293,7 @@ FILE: D:\OSPanel\home\signal-9.local\public\js\terminal.js
         switch(cmd) {
             case 'self --id':
                 print(`<span class="err">[ОШИБКА] ПРЯМОЙ ЗАПРОС ID ЗАБЛОКИРОВАН СИСТЕМОЙ БЕЗОПАСНОСТИ.</span>`);
-                print(`ПОПРОБУЙТЕ НАЙТИ ИДЕНТИФИКАТОР В ИСХОДНОМ КОДЕ СТРАНИЦЫ (КОМАНДА ${printCmd('view --source')}).`);
+                print(`ИДЕНТИФИКАТОР В ИСХОДНОМ КОДЕ СТРАНИЦЫ (КОМАНДА ${printCmd('view --source')}).`);
                 break;
             case 'help':
                 print(`<span class="topic-header">[ПРОТОКОЛЫ ПЕРЕМЕЩЕНИЯ]</span>`);

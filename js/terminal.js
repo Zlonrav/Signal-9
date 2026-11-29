@@ -453,24 +453,49 @@
             const topic = cmd.split(' ')[1];
 			
         // ХРОНОМЕТР: скрытая команда (в help не включать)
-        const mChrono = raw.match(/^(?:console\s+)?chrono(\s+--bttf)?(\s+id\s+(\d+))?\s*$/i);
+        const mChrono = raw.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
-            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
-            if (mChrono[1] && !mChrono[3] && !unlocked) {
-                printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД: ID ЧЕТЫРЕ ЗНАКА.');
-            } else if (mChrono[3] !== undefined && !unlocked) {
-                if (/^3373$/.test(mChrono[3])) {
-                    localStorage.setItem('s9_chrono_bttf', '1');
-                    printToConsole('СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.');
-                    printToConsole('МАШИНА ВРЕМЕНИ ДОСТУПНА. МАЯК — НАД СТАНЦИЕЙ.');
-                    if (window.s9ChronoReveal) window.s9ChronoReveal();
-                } else {
-                    printToConsole('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.');
-                }
-            } else {
-                if (window.s9ChronoReveal) window.s9ChronoReveal();
+            const rest = (mChrono[1] || '').trim();
+            const args = rest ? rest.split(/\s+/) : [];
+
+            // Хронометр сам ведёт свои команды (help, сдвиги) — не мешаем ему
+            if (window.processChronoCommand) {
+                window.processChronoCommand(args);
+                return;
             }
+
+            const unlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+
+            if (!unlocked) {
+                if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
+                    if (args[2] === '3373') {
+                        localStorage.setItem('s9_chrono_bttf', '1');
+                        printToConsole('СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.');
+                        printToConsole('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ chrono ДЛЯ ПЕРЕХОДА.');
+                        if (window.s9ChronoReveal) window.s9ChronoReveal();
+                    } else {
+                        printToConsole('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.');
+                    }
+                } else {
+                    printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: chrono --bttf id 3373');
+                }
+                return;
+            }
+
+            // Разблокировано: голый chrono → отъезд карты и переход в хронометр
+            if (args.length > 0) {
+                printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.</span>');
+                return;
+            }
+            printToConsole('CHRONO: ВЫХОД НА ВНЕШНЮЮ ОРБИТУ...');
+            if (window.s9ChronoDepart) {
+                window.s9ChronoDepart();
+            } else {
+                setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
+            }
+            return;
         }
+
 
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {

@@ -1,6 +1,13 @@
 // js/chrono.js
 (function () {
     if (window.s9ChronoReveal) return;
+	
+    // Отъезд карты и переход в хронометр (вызывается из терминала)
+    window.s9ChronoDepart = function () {
+        document.querySelectorAll(MAP_AREA_SELECTOR).forEach(el => el.classList.add('chrono-zoom'));
+        setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
+    };
+
 
     const MAP_AREA_SELECTOR = '#mainFrame, .main-frame'; // сверить с map.js
 

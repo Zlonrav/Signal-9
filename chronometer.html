@@ -439,6 +439,17 @@ body.tools-page {
 #console-toggle-btn:hover {
     background: rgba(0, 242, 255, 0.1);
 }
+/* ПАНЕЛЬ HELP ПРОТОКОЛА BTTF */
+.bttf-help {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 3000; padding: 22px 30px; cursor: pointer;
+    background: rgba(0, 10, 14, .93); border: 1px solid var(--neon);
+    box-shadow: 0 0 24px rgba(0, 242, 255, .25);
+    font-family: 'JetBrains Mono', monospace; color: #cfefff; font-size: 13px; line-height: 1.9;
+    text-transform: uppercase; white-space: nowrap;
+}
+.bttf-help-title { color: var(--neon); border-bottom: 1px solid rgba(0,242,255,.3); padding-bottom: 8px; margin-bottom: 8px; text-shadow: 0 0 8px rgba(0,242,255,.6); }
+.bttf-help-close { margin-top: 8px; opacity: .6; font-size: 11px; }
 </style>
 </head>
 <body class="tools-page">
@@ -957,127 +968,138 @@ body.tools-page {
             updateChronometer();
             setInterval(updateChronometer, 100);
 			
-			            // ═══ ПАНЕЛЬ МАШИНЫ ВРЕМЕНИ ═══
-            const shiftPanel = document.createElement('div');
-            shiftPanel.style.cssText = `
-                border:1px solid rgba(0,242,255,0.25); border-radius:8px;
-                padding:10px 14px; margin-top:12px; text-align:center;
-                font-family:'JetBrains Mono', monospace;
-            `;
-            shiftPanel.innerHTML = `
-                <div style="font-size:10px; letter-spacing:3px; color:#00f2ff; text-shadow:0 0 8px rgba(0,242,255,.6);">
-                    МАШИНА ВРЕМЕНИ // СДВИГ АГЕНТА
-                </div>
-                <div id="s9-shift-value" style="font-size:12px; letter-spacing:2px; color:#7eaab3; margin:6px 0;">СДВИГ: 0 БЕЛЛ</div>
-                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0;">
-                    <button class="s9-shift-btn" data-d="-100">−100</button>
-                    <button class="s9-shift-btn" data-d="-10">−10</button>
-                    <button class="s9-shift-btn" data-d="-1">−1</button>
-                    <button class="s9-shift-btn" data-d="0">НАСТОЯЩЕЕ</button>
-                    <button class="s9-shift-btn" data-d="1">+1</button>
-                    <button class="s9-shift-btn" data-d="10">+10</button>
-                    <button class="s9-shift-btn" data-d="100">+100</button>
-                </div>
-                <div style="display:flex; gap:6px; justify-content:center; margin-bottom:8px;">
-                    <input id="s9-shift-input" type="number" step="1" placeholder="БЕЛЛ"
-                        style="width:90px; background:transparent; border:1px solid rgba(0,242,255,.3);
-                               color:#cfefff; font-family:inherit; font-size:11px; padding:4px 8px; text-align:center;">
-                    <button class="s9-shift-btn" id="s9-shift-go">ПЕРЕХОД</button>
-                </div>
-                <div id="s9-shift-note" style="font-size:9px; letter-spacing:1px; color:#7eaab3;">
-                    1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.
-                </div>
-            `;
-            document.body.appendChild(shiftPanel);
+            // ═══ CHRONO // ПРОТОКОЛ BTTF: КОМАНДЫ СДВИГА ═══
+            const BELL_MS = 1337.3;               // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА
+            const MAX_DEVIATION_BELLS = 777600;   // окно сдвига: ±1 МЕНСИС (216 SXT / 36° дуги)
+            const DWELL_LIMIT_BELLS = 33;         // задержка вне настоящего
+            const OFFSET_KEY = 's9_chrono_offset';
+            const RETURN_KEY = 's9_chrono_return_at';
 
-            const s9css = document.createElement('style');
-            s9css.textContent = `
-                .s9-shift-btn {
-                    background: rgba(0,242,255,0.06); border: 1px solid rgba(0,242,255,0.35);
-                    color: #9fe8ff; font-family: inherit; font-size: 10px; letter-spacing: 1px;
-                    padding: 5px 10px; cursor: pointer; transition: all .2s ease;
-                }
-                .s9-shift-btn:hover { background: rgba(0,242,255,0.16); box-shadow: 0 0 10px rgba(0,242,255,.35); }
-                .s9-shift-btn:disabled { opacity: .3; cursor: default; }
-            `;
-            document.head.appendChild(s9css);
-
-            const shiftValue = document.getElementById('s9-shift-value');
-            const shiftNote = document.getElementById('s9-shift-note');
-            const shiftInput = document.getElementById('s9-shift-input');
-
-            function saveState(bells) {
-                const ms = Math.round(bells * BELL_MS);
-                localStorage.setItem(OFFSET_KEY, String(ms));
+            function getOffsetBells() {
+                const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
+                return isNaN(v) ? 0 : Math.round(v / BELL_MS);
+            }
+            function setOffsetBells(bells) {
+                localStorage.setItem(OFFSET_KEY, String(Math.round(bells * BELL_MS)));
                 if (bells === 0) {
                     localStorage.removeItem(RETURN_KEY);
                 } else {
-                    // Визит вне настоящего: ровно 33 белла, отсчёт уже идёт
-                    localStorage.setItem(RETURN_KEY, String(Date.now() + Math.round(DWELL_LIMIT_BELLS * BELL_MS)));
-                }
-                lastInstant = -1;
-                renderedMonthKey = '';
-            }
-
-            function renderShift() {
-                const bells = getBells();
-                let text = `СДВИГ: ${bells >= 0 ? '+' : ''}${bells} БЕЛЛ`;
-
-                // Тонкий счётчик визита — без отдельного таймера
-                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
-                if (bells !== 0 && retAt) {
-                    const left = Math.max(0, Math.ceil((retAt - Date.now()) / BELL_MS));
-                    text += ` · ЗАДЕРЖКА: ${left}/33`;
-                    if (left <= 5) shiftNote.style.color = '#ff6b6b';
-                    else shiftNote.style.color = '#7eaab3';
-                }
-                shiftValue.textContent = text;
-
-                if (bells === 0) {
-                    shiftNote.textContent = '1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА. ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО: НЕ БОЛЕЕ 33 БЕЛЛ.';
-                } else if (bells > 0) {
-                    shiftNote.textContent = `АГЕНТ СМЕЩЁН ВПЕРЁД НА ${bells} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ БУДУЩУЮ ТОЧКУ ОРБИТЫ.`;
-                } else {
-                    shiftNote.textContent = `АГЕНТ СМЕЩЁН НАЗАД НА ${Math.abs(bells)} БЕЛЛ. ЧАСЫ ПОКАЗЫВАЮТ ПРОШЕДШИЙ ОТРЕЗОК.`;
+                    localStorage.setItem(RETURN_KEY, String(Date.now() + DWELL_LIMIT_BELLS * BELL_MS));
                 }
             }
 
-            function setOffset(bells) {
-                saveState(bells);
-                renderShift();
-            }
-
-            shiftPanel.querySelectorAll('.s9-shift-btn[data-d]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const d = parseInt(btn.dataset.d, 10);
-                    setOffset(d === 0 ? 0 : getBells() + d);
-                });
-            });
-            document.getElementById('s9-shift-go').addEventListener('click', () => {
-                const v = parseInt(shiftInput.value, 10);
-                if (!isNaN(v)) setOffset(v);
-            });
-            shiftInput.addEventListener('keydown', e => {
-                if (e.key === 'Enter') document.getElementById('s9-shift-go').click();
-            });
-
-            // Автовозврат: время вне настоящего истекло — анкер тянет обратно
-            function checkReturn() {
-                const bells = getBells();
+            // Автовозврат: анкер тянет агента обратно в настоящее
+            setInterval(() => {
+                const bells = getOffsetBells();
                 const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
                 if (bells !== 0 && retAt && Date.now() >= retAt) {
-                    saveState(0);
-                    renderShift();
-                    const log = document.getElementById('chrono-log');
-                    if (log) {
-                        const line = document.createElement('div');
-                        line.textContent = '> ПОДХОД К АНКЕРУ НАСТОЯЩЕГО. СИНХРОНИЗАЦИЯ ЗАВЕРШЕНА.';
-                        log.appendChild(line);
+                    setOffsetBells(0);
+                    if (window.printToConsole) {
+                        window.printToConsole('<span class="ok">[АНКЕР] ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО ИСТЕКЛА. ВОЗВРАТ В НАСТОЯЩЕЕ.</span>');
                     }
                 }
+            }, 500);
+
+            function fmtShift(bells) {
+                if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
+                const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
+                const abs = Math.abs(bells);
+                const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
+                const parts = [];
+                if (sxt) parts.push(sxt + ' SXT');
+                if (qnt) parts.push(qnt + ' QNT');
+                if (ins) parts.push(ins + ' INS');
+                return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
             }
-            setInterval(checkReturn, 500);
-            renderShift();
+
+            function currentStamp(bells) {
+                if (!window.Signal9Time) return '';
+                const p = Signal9Time.getNow(Date.now() + bells * BELL_MS);
+                return `ORB // ${p.omegaCode}.${p.month.code}.${String(p.dayNum).padStart(2, '0')} :: ${p.tact.code} // SXT-${p.sxtNum}.QNT-${p.qnt}.INS-${p.ins}`;
+            }
+
+            function showBttfHelp() {
+                const old = document.getElementById('bttf-help');
+                if (old) old.remove();
+                const box = document.createElement('div');
+                box.id = 'bttf-help';
+                box.innerHTML = `
+                    <div class="bttf-help-title">CHRONO // ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</div>
+                    <div class="bttf-help-line">ЕДИНИЦЫ: 1 SXT = 60 QNT &nbsp;·&nbsp; 1 QNT = 60 INS &nbsp;·&nbsp; 1 INS = 1 БЕЛЛ (1,3373 С)</div>
+                    <div class="bttf-help-line">chrono --back ins100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— назад на 100 инстантов</div>
+                    <div class="bttf-help-line">chrono --forward ins100 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;— вперёд на 100 инстантов</div>
+                    <div class="bttf-help-line">chrono --back sxt100 qnt100 ins100 &nbsp;&nbsp;&nbsp;— комбинированный сдвиг назад</div>
+                    <div class="bttf-help-line">chrono --forward sxt100 qnt100 ins100 — комбинированный сдвиг вперёд</div>
+                    <div class="bttf-help-line">ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)</div>
+                    <div class="bttf-help-line">АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ</div>
+                    <div class="bttf-help-close">[ КЛИК ПО ПАНЕЛИ — ЗАКРЫТЬ ]</div>`;
+                box.addEventListener('click', () => box.remove());
+                document.body.appendChild(box);
+            }
+
+            window.processChronoCommand = function (args) {
+                // Голый chrono: статус или требование кода
+                if (args.length === 0) {
+                    if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                        window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
+                    } else {
+                        window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: chrono --bttf id 3373');
+                    }
+                    return;
+                }
+
+                // Разблокировка + help
+                if (args[0] === '--bttf') {
+                    if (args[1] !== 'id' || args[2] !== '3373' || args.length !== 3) {
+                        window.printToConsole('<span class="err">ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.</span>');
+                        return;
+                    }
+                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === '1';
+                    localStorage.setItem('s9_chrono_bttf', '1');
+                    if (!wasUnlocked) {
+                        window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
+                    }
+                    showBttfHelp();
+                    return;
+                }
+
+                // Сдвиги
+                if (args[0] === '--back' || args[0] === '--forward') {
+                    if (localStorage.getItem('s9_chrono_bttf') !== '1') {
+                        window.printToConsole('<span class="err">МАШИНА ВРЕМЕНИ НЕ СИНХРОНИЗИРОВАНА. ВВЕДИТЕ: chrono --bttf id 3373</span>');
+                        return;
+                    }
+                    if (args.length < 2) {
+                        window.printToConsole('<span class="err">ОШИБКА: НЕВЕРНЫЙ ФОРМАТ. ПРИМЕР: chrono --back ins100</span>');
+                        return;
+                    }
+                    let delta = 0, ok = true;
+                    for (let i = 1; i < args.length; i++) {
+                        const m = args[i].match(/^(sxt|qnt|ins)(\d+)$/i);
+                        if (!m) { ok = false; break; }
+                        const unit = m[1].toLowerCase() === 'sxt' ? 3600 : m[1].toLowerCase() === 'qnt' ? 60 : 1;
+                        delta += unit * parseInt(m[2], 10);
+                    }
+                    if (!ok) {
+                        window.printToConsole('<span class="err">ОШИБКА: НЕВЕРНЫЙ ФОРМАТ СДВИГА. ЕДИНИЦЫ: sxtNNN qntNNN insNNN</span>');
+                        return;
+                    }
+                    const before = getOffsetBells();
+                    const target = before + (args[0] === '--back' ? -1 : 1) * delta;
+                    if (Math.abs(target) > MAX_DEVIATION_BELLS) {
+                        window.printToConsole('<span class="err">ОШИБКА: ГРАНИЦА ОКНА СДВИГА. ОТКЛОНЕНИЕ ОТ АНКЕРА НЕ БОЛЕЕ ±216 SXT (1 МЕНСИС).</span>');
+                        return;
+                    }
+                    setOffsetBells(target);
+                    window.printToConsole(`<span class="ok">[CHRONO] СДВИГ ПРИНЯТ: ${fmtShift(target)}</span>`);
+                    const stamp = currentStamp(target);
+                    if (stamp) window.printToConsole(`[CHRONO] ОКНО НАБЛЮДЕНИЯ: ${stamp}`);
+                    return;
+                }
+
+                window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ВВЕДИТЕ: chrono --bttf id 3373</span>');
+            };
+
 
         })();
     </script>
