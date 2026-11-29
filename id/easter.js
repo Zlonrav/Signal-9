@@ -15,7 +15,6 @@
 
         if (clickable) {
             // "console " обычным цветом + команда подсвечена
-            line.innerHTML = '';
             const pre = document.createElement('span');
             pre.textContent = usePrefix + LINE_PREFIX;
             const cmd = document.createElement('span');
@@ -34,10 +33,7 @@
             line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
             line.addEventListener('click', () => {
                 copyText(CMD);
-                line.innerHTML = '';
-                const done = document.createElement('span');
-                done.textContent = usePrefix + 'СКОПИРОВАНО. ОТПРАВЬ КОМАНДУ В КОНСОЛЬ.';
-                line.appendChild(done);
+                line.textContent = usePrefix + 'СКОПИРОВАНО. ОТПРАВЬ КОМАНДУ В КОНСОЛЬ.';
                 openIngameConsole(CMD);
             });
         } else {
@@ -75,13 +71,7 @@
         if (btn) btn.click();
         if (!command) return;
 
-        // ПОДСТАВЬ СЮДА точный селектор поля ввода твоей консоли:
-        const INPUT_SELECTORS = [
-            '#console-input',
-            '.console-input input',
-            '#ingame-console input[type="text"]',
-            '.console-panel input'
-        ];
+        const INPUT_SELECTORS = ['#terminal-input'];
 
         // Консоль могла только что открыться — ждём появления поля ввода
         let attempts = 0;
@@ -126,7 +116,7 @@
                     } else if (stage === 1) {
                         counter++;
                         if (counter >= threshold) {
-                            insertLikeLog(box, node, LINE_CMD, true);
+                            insertLikeLog(box, node, '', true);
                             stage = 0;
                             counter = 0;
                             threshold = 4 + Math.floor(Math.random() * 5);
