@@ -6,6 +6,10 @@
     const CMD = 'chrono --bttf id 3373';          // копируется только это
     const LINE_PREFIX = 'console ';               // видимая часть строки
 
+    // Класс выделенных строк журнала (как у "DATA STREAM RECEIVED").
+    // Если в стилях есть такой класс — впиши его имя, подсветка станет журнальной.
+    const LOG_HIGHLIGHT_CLASS = '';
+
     function insertLikeLog(box, afterNode, text, clickable) {
         const line = document.createElement('div');
         const ref = box.lastElementChild;
@@ -14,18 +18,17 @@
         const usePrefix = /^>\s/.test(refText) ? '> ' : '';
 
         if (clickable) {
-            // "console " обычным цветом + команда подсвечена
+            // "console " обычным цветом потока + команда подсвечена как в журнале
             const pre = document.createElement('span');
             pre.textContent = usePrefix + LINE_PREFIX;
             const cmd = document.createElement('span');
             cmd.textContent = CMD;
-            cmd.style.cssText = [
-                'background: rgba(0,242,255,0.12)',
-                'border: 1px solid rgba(0,242,255,0.35)',
-                'border-radius: 3px',
-                'padding: 0 4px',
-                'color: #9fe8ff'
-            ].join(';');
+            if (LOG_HIGHLIGHT_CLASS) {
+                cmd.className = LOG_HIGHLIGHT_CLASS;
+            } else {
+                cmd.style.color = '#00f2ff';
+                cmd.style.textShadow = '0 0 8px rgba(0,242,255,0.6)';
+            }
             line.appendChild(pre);
             line.appendChild(cmd);
 
