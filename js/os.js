@@ -375,3 +375,33 @@
         }
     });
 })();
+// ═══ КНОПКА «КОПИРОВАТЬ» → СКАЧИВАНИЕ AUDIT.HTML ИЗ КОРНЯ ═══
+(function () {
+    function hijackCopyButton() {
+        let target = null;
+        document.querySelectorAll('button').forEach(b => {
+            if (/КОПИРОВАТЬ/i.test((b.textContent || '').trim())) target = b;
+        });
+        if (!target || target.dataset.s9DumpBound) return false;
+        // Клон снимает старый обработчик копирования кода
+        const clone = target.cloneNode(true);
+        target.parentNode.replaceChild(clone, target);
+        clone.dataset.s9DumpBound = '1';
+        clone.addEventListener('click', () => {
+            const a = document.createElement('a');
+            a.href = '/id/audit.html';
+            a.download = 'audit.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        });
+        return true;
+    }
+
+    // Кнопка рендерится редактором не мгновенно — опрашиваем, но не вечно
+    let attempts = 0;
+    const btnPoll = setInterval(() => {
+        if (hijackCopyButton() || ++attempts > 200) clearInterval(btnPoll);
+    }, 300);
+})();
+
