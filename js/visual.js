@@ -20,12 +20,25 @@
 
 const initStarfield = () => {
     const canvas = document.getElementById('starfield');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let width, height, stars = [], particles = [];
+    let width = 0, height = 0, stars = [], particles = [];
 
     const resize = () => {
+        const oldW = width;
+        const oldH = height;
         width = canvas.width = window.innerWidth;
         height = canvas.height = window.innerHeight;
+
+        // Если окно увеличилось (например, закрыли DevTools) — пропорционально растягиваем координаты звёзд
+        if (oldW > 0 && oldH > 0 && stars.length > 0) {
+            const scaleX = width / oldW;
+            const scaleY = height / oldH;
+            stars.forEach(s => {
+                s.x *= scaleX;
+                s.y *= scaleY;
+            });
+        }
     };
 
     window.addEventListener('resize', resize);
@@ -59,7 +72,6 @@ const initStarfield = () => {
 
         // 1. Свечение звезды за краем (слева снизу)
         const starGlow = ctx.createRadialGradient(0, height, 0, 0, height, width * 0.8);
-        // Пульсация яркости звезды
         const pulse = Math.sin(now * 0.0005) * 0.02;
         starGlow.addColorStop(0, `rgba(0, 242, 255, ${0.08 + pulse})`);
         starGlow.addColorStop(0.5, `rgba(0, 50, 60, ${0.03 + pulse})`);
@@ -67,7 +79,7 @@ const initStarfield = () => {
         ctx.fillStyle = starGlow;
         ctx.fillRect(0, 0, width, height);
 
-        // 2. Отрисовка звезд с орбитальным дрейфом (вращение вокруг центра звезды слева-снизу)
+        // 2. Отрисовка звезд с орбитальным дрейфом (вокруг нижнего левого угла)
         ctx.fillStyle = '#fff';
         stars.forEach(s => {
             ctx.globalAlpha = Math.abs(Math.sin(now * 0.001 + s.opacity * 10)) * 0.8;
@@ -75,7 +87,6 @@ const initStarfield = () => {
             ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
             ctx.fill();
 
-            // Движение по орбите (вокруг точки 0, height)
             const dx = s.x;
             const dy = s.y - height;
             const angle = Math.atan2(dy, dx) + s.orbitSpeed;
@@ -83,9 +94,15 @@ const initStarfield = () => {
             s.x = Math.cos(angle) * dist;
             s.y = Math.sin(angle) * dist + height;
 
-            if (s.x > width || s.y < 0) {
-                s.x = Math.random() * width;
-                s.y = Math.random() * height;
+            // При выходе за верхний или левый край — возвращаем на правый или нижний край
+            if (s.y < 0 || s.x < 0) {
+                if (Math.random() > 0.5) {
+                    s.x = width;
+                    s.y = Math.random() * height;
+                } else {
+                    s.x = Math.random() * width;
+                    s.y = height;
+                }
             }
         });
 
