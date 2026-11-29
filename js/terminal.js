@@ -449,16 +449,12 @@
             return;
         }
 
-        if (cmd.startsWith('help ')) {
-            const topic = cmd.split(' ')[1];
-			
         // ХРОНОМЕТР: скрытая команда (в help не включать)
-        const mChrono = raw.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
+        const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
-            const rest = (mChrono[1] || '').trim();
-            const args = rest ? rest.split(/\s+/) : [];
+            const args = (mChrono[1] || '').trim().split(/\s+/).filter(Boolean);
 
-            // Хронометр сам ведёт свои команды (help, сдвиги) — не мешаем ему
+            // На хронометре его собственный движок ведёт команды (help, сдвиги)
             if (window.processChronoCommand) {
                 window.processChronoCommand(args);
                 return;
@@ -470,33 +466,44 @@
                 if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
                     if (args[2] === '3373') {
                         localStorage.setItem('s9_chrono_bttf', '1');
-                        printToConsole('СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.');
-                        printToConsole('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ chrono ДЛЯ ПЕРЕХОДА.');
+                        print('<span class="ok">СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
+                        print('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ ' + printCmd('chrono') + ' ДЛЯ ПЕРЕХОДА.');
                         if (window.s9ChronoReveal) window.s9ChronoReveal();
                     } else {
-                        printToConsole('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.');
+                        print('ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.', 'err');
                     }
                 } else {
-                    printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: chrono --bttf id 3373');
+                    print('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: ' + printCmd('chrono --bttf id 3373'));
                 }
                 return;
             }
 
-            // Разблокировано: голый chrono → отъезд карты и переход в хронометр
+            // Разблокировано: голый chrono → переход в хронометр (отъезд там)
             if (args.length > 0) {
-                printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.</span>');
+                print('ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO.', 'err');
                 return;
             }
-            printToConsole('CHRONO: ВЫХОД НА ВНЕШНЮЮ ОРБИТУ...');
-            if (window.s9ChronoDepart) {
-                window.s9ChronoDepart();
-            } else {
-                setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
-            }
+            print('[CHRONO] ВЫХОД НА ВНЕШНЮЮ ОРБИТУ...');
+            setTimeout(() => { window.location.href = 'chronometer.html'; }, 1500);
             return;
+
         }
 
 
+        if (cmd.startsWith('help ')) {
+            const topic = cmd.split(' ')[1];
+			
+            // ХРОНОМЕТР: справка по скрытой команде (только после разблокировки)
+            if (topic === 'chrono') {
+                if (localStorage.getItem('s9_chrono_bttf') === '1' && typeof window.showChronoHelp === 'function') {
+                    window.showChronoHelp();
+                } else {
+                    print(`НЕТ ИНФОРМАЦИИ ПО ТЕМЕ '${topic}'.`, 'err');
+                }
+                return;
+            }
+
+		
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
                 print(`<span class="topic-header">[${title}]</span>`);

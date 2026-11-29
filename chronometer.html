@@ -450,6 +450,20 @@ body.tools-page {
 }
 .bttf-help-title { color: var(--neon); border-bottom: 1px solid rgba(0,242,255,.3); padding-bottom: 8px; margin-bottom: 8px; text-shadow: 0 0 8px rgba(0,242,255,.6); }
 .bttf-help-close { margin-top: 8px; opacity: .6; font-size: 11px; }
+        #chrono-map-overlay {
+            position: fixed; inset: 0; z-index: 5000; overflow: hidden;
+            background: #010306;
+            transition: transform 2s cubic-bezier(.45,0,.55,1), opacity 2s ease, filter 2s ease;
+            transform-origin: 50% 50%;
+        }
+        #chrono-map-overlay iframe {
+            width: 100%; height: 100%; border: 0; pointer-events: none;
+        }
+        #chrono-map-overlay.away {
+            transform: scale(0.35);
+            opacity: 0;
+            filter: blur(3px) brightness(0.4);
+        }
 </style>
 </head>
 <body class="tools-page">
@@ -538,8 +552,13 @@ body.tools-page {
     </div>
 
     <button id="console-toggle-btn">&gt;_</button>
+	    
+	<!-- ═══ ПЕРЕХОД: КОПИЯ КАРТЫ ОТЪЕЗЖАЕТ, ОТКРЫВАЕТСЯ ХРОНОМЕТР ═══ -->
+    <div id="chrono-map-overlay">
+        <iframe id="chrono-map-frame" src="map.html" scrolling="no" tabindex="-1"></iframe>
+    </div>
 
-	<script src="https://signal-9.ru/id/loader.js"></script>
+	<script src="js/loader.js"></script>
     <script>
         (function () {
             // Константы навигационно-пульсарной системы (1 День = 1° орбиты)
@@ -734,22 +753,10 @@ body.tools-page {
             }
 
             function updateChronometer() {
-                // --- МАШИНА ВРЕМЕНИ: СДВИГ АГЕНТА В БЕЛЛАХ ---
-                // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА = 1,3373 с
-                const BELL_MS = 1337.3;
-                const DWELL_LIMIT_BELLS = 33;
-                const OFFSET_KEY = 's9_chrono_offset';
-                const RETURN_KEY = 's9_chrono_return_at';
+                // --- МАШИНА ВРЕМЕНИ: СДВИГ АГЕНТА ---
+                const offsetBells = getOffsetBells();
+                const p = getPulsarDateTime(Date.now() + offsetBells * BELL_MS);
 
-                function getOffsetMs() {
-                    const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
-                    return isNaN(v) ? 0 : v;
-                }
-                function getBells() {
-                    return Math.round(getOffsetMs() / BELL_MS);
-                }
-
-                const p = getPulsarDateTime(Date.now() + getOffsetMs());
 
 
                 if (p.totalInstants !== lastInstant) {
@@ -965,9 +972,6 @@ body.tools-page {
 
             window.Signal9Time = { getNow: getPulsarDateTime };
 
-            updateChronometer();
-            setInterval(updateChronometer, 100);
-			
             // ═══ CHRONO // ПРОТОКОЛ BTTF: КОМАНДЫ СДВИГА ═══
             const BELL_MS = 1337.3;               // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА
             const MAX_DEVIATION_BELLS = 777600;   // окно сдвига: ±1 МЕНСИС (216 SXT / 36° дуги)
@@ -999,6 +1003,9 @@ body.tools-page {
                     }
                 }
             }, 500);
+
+            updateChronometer();
+            setInterval(updateChronometer, 100);
 
             function fmtShift(bells) {
                 if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
@@ -1036,17 +1043,22 @@ body.tools-page {
                 box.addEventListener('click', () => box.remove());
                 document.body.appendChild(box);
             }
+			
+			window.showChronoHelp = showBttfHelp;
 
             window.processChronoCommand = function (args) {
-                // Голый chrono: статус или требование кода
+                // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
                     if (localStorage.getItem('s9_chrono_bttf') === '1') {
+                        showBttfHelp();
                         window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
                     } else {
-                        window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД. ПРИМЕР: chrono --bttf id 3373');
+                        window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
+                        window.printToConsole('ОПОРНЫЙ КОД ПЕРЕДАЁТСЯ В АУДИТ-ДАМПЕ ЯДРА.');
                     }
                     return;
                 }
+
 
                 // Разблокировка + help
                 if (args[0] === '--bttf') {
@@ -1104,5 +1116,14 @@ body.tools-page {
         })();
     </script>
 
+    <script>
+        (function () {
+            const overlay = document.getElementById('chrono-map-overlay');
+            // Копия карты висит ~0.8 с, затем отъезжает в глубину
+            setTimeout(() => overlay.classList.add('away'), 800);
+            // После отъезда убираем оверлей совсем — хронометр уже под ним
+            setTimeout(() => overlay.remove(), 3000);
+        })();
+    </script>
 </body>
 </html>
