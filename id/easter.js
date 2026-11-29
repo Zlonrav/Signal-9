@@ -1,6 +1,6 @@
 (function () {
     // ═══ ЛОГ ЛОКАЛЬНОГО ДАМПА: только вне сервера станции ═══
-    const IS_LOCAL = location.protocol === 'file:';
+    const IS_LOCAL = location.hostname !== 'signal-9.ru';
 
     const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
     const CMD = 'chrono --bttf id 3373';          // копируется только это
