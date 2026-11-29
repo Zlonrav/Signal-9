@@ -375,19 +375,25 @@
         }
     });
 })();
-// ═══ КНОПКА «КОПИРОВАТЬ» → СКАЧИВАНИЕ AUDIT.HTML ИЗ КОРНЯ ═══
+// ═══ КНОПКА «СКАЧАТЬ» РЯДОМ С «КОПИРОВАТЬ» → СКАЧИВАНИЕ AUDIT.HTML ИЗ ID/ ═══
 (function () {
-    function hijackCopyButton() {
-        let target = null;
+    function addDownloadButton() {
+        let copyBtn = null;
         document.querySelectorAll('button').forEach(b => {
-            if (/КОПИРОВАТЬ/i.test((b.textContent || '').trim())) target = b;
+            if (/КОПИРОВАТЬ/i.test((b.textContent || '').trim())) copyBtn = b;
         });
-        if (!target || target.dataset.s9DumpBound) return false;
-        // Клон снимает старый обработчик копирования кода
-        const clone = target.cloneNode(true);
-        target.parentNode.replaceChild(clone, target);
-        clone.dataset.s9DumpBound = '1';
-        clone.addEventListener('click', () => {
+        if (!copyBtn || copyBtn.dataset.s9DumpNeighbor) return false;
+
+        const parent = copyBtn.parentNode;
+        // Не дублируем: СКАЧАТЬ уже стоит рядом
+        for (const b of parent.querySelectorAll('button')) {
+            if (/СКАЧАТЬ/i.test((b.textContent || '').trim())) { copyBtn.dataset.s9DumpNeighbor = '1'; return true; }
+        }
+
+        const dl = copyBtn.cloneNode(true);
+        dl.textContent = '\u{1F4E5} СКАЧАТЬ'; // иконка 💾 + текст
+        dl.removeAttribute('id');
+        dl.addEventListener('click', () => {
             const a = document.createElement('a');
             a.href = '/id/audit.html';
             a.download = 'audit.html';
@@ -395,13 +401,17 @@
             a.click();
             a.remove();
         });
+
+        parent.insertBefore(dl, copyBtn);
+        copyBtn.dataset.s9DumpNeighbor = '1';
         return true;
     }
 
     // Кнопка рендерится редактором не мгновенно — опрашиваем, но не вечно
     let attempts = 0;
     const btnPoll = setInterval(() => {
-        if (hijackCopyButton() || ++attempts > 200) clearInterval(btnPoll);
+        if (addDownloadButton() || ++attempts > 200) clearInterval(btnPoll);
     }, 300);
 })();
+
 
