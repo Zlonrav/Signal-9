@@ -3,23 +3,45 @@
     const IS_LOCAL = location.protocol === 'file:';
 
     const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
-    const LINE_CMD = 'console chrono --bttf id 3373';
+    const CMD = 'chrono --bttf id 3373';          // копируется только это
+    const LINE_PREFIX = 'console ';               // видимая часть строки
 
     function insertLikeLog(box, afterNode, text, clickable) {
         const line = document.createElement('div');
         const ref = box.lastElementChild;
         if (ref && ref.className) line.className = ref.className;
         const refText = (ref && ref.textContent) || '';
-        line.textContent = /^>\s/.test(refText) ? '> ' + text : text;
+        const usePrefix = /^>\s/.test(refText) ? '> ' : '';
 
         if (clickable) {
+            // "console " обычным цветом + команда подсвечена
+            line.innerHTML = '';
+            const pre = document.createElement('span');
+            pre.textContent = usePrefix + LINE_PREFIX;
+            const cmd = document.createElement('span');
+            cmd.textContent = CMD;
+            cmd.style.cssText = [
+                'background: rgba(0,242,255,0.12)',
+                'border: 1px solid rgba(0,242,255,0.35)',
+                'border-radius: 3px',
+                'padding: 0 4px',
+                'color: #9fe8ff'
+            ].join(';');
+            line.appendChild(pre);
+            line.appendChild(cmd);
+
             line.style.cursor = 'pointer';
-            line.title = 'СКОПИРОВАТЬ КОМАНДУ';
+            line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
             line.addEventListener('click', () => {
-                copyText(LINE_CMD);
-                line.textContent = '> СКОПИРОВАНО. ОТКРОЙ КОНСОЛЬ СТАНЦИИ.';
-                openIngameConsole();
+                copyText(CMD);
+                line.innerHTML = '';
+                const done = document.createElement('span');
+                done.textContent = usePrefix + 'СКОПИРОВАНО. ОТПРАВЬ КОМАНДУ В КОНСОЛЬ.';
+                line.appendChild(done);
+                openIngameConsole(CMD);
             });
+        } else {
+            line.textContent = usePrefix + text;
         }
 
         if (afterNode && afterNode.parentNode === box) {
@@ -47,10 +69,37 @@
         document.body.removeChild(ta);
     }
 
-    // Открываем консоль на странице, как по кнопке >_
-    function openIngameConsole() {
+    // Открываем консоль кликом по кнопке >_ и заливаем команду в строку ввода
+    function openIngameConsole(command) {
         const btn = document.getElementById('console-toggle-btn');
         if (btn) btn.click();
+        if (!command) return;
+
+        // ПОДСТАВЬ СЮДА точный селектор поля ввода твоей консоли:
+        const INPUT_SELECTORS = [
+            '#console-input',
+            '.console-input input',
+            '#ingame-console input[type="text"]',
+            '.console-panel input'
+        ];
+
+        // Консоль могла только что открыться — ждём появления поля ввода
+        let attempts = 0;
+        const poll = setInterval(() => {
+            attempts++;
+            let input = null;
+            for (const sel of INPUT_SELECTORS) {
+                input = document.querySelector(sel);
+                if (input) break;
+            }
+            if (input) {
+                clearInterval(poll);
+                input.value = command;
+                input.focus();
+            } else if (attempts > 20) { // ~2 секунды — сдаёмся, команда уже в буфере
+                clearInterval(poll);
+            }
+        }, 100);
     }
 
     function startLogWatch() {
