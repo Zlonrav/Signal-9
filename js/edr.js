@@ -351,6 +351,31 @@
             cells.push(cell);
         }
 
+        // НЕЗАКРЫТЫЕ УГРОЗЫ ПРОШЛЫХ СЕССИЙ — рисуем их активными, автосистема добьёт
+        let carryover = Math.max(0, stats.threats - stats.cleared);
+        let attempts = 0;
+        while (carryover > 0 && attempts < 500) {
+            attempts++;
+            const cell = cells[Math.floor(Math.random() * cells.length)];
+            if (cell.classList.contains('threat') || cell.classList.contains('cleared')) continue;
+            carryover--;
+            cell.classList.add('threat');
+            const idx = cells.indexOf(cell);
+            const r = Math.floor(idx / cols) + 1;
+            const c = (idx % cols) + 1;
+            addLog(`> PID ${Math.floor(Math.random()*9000)+1000}: WARNING! THREAT AT [${r},${c}]`, 'warn');
+            setTimeout(() => {
+                cell.classList.remove('threat');
+                cell.classList.add('cleared');
+                stats.cleared++;
+                elCleared.innerText = formatNumber(stats.cleared);
+                saveStats();
+                addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
+                setTimeout(() => cell.classList.remove('cleared'), 1000);
+            }, 1500 + Math.floor(Math.random() * 2000));
+        }
+
+
         function addLog(text, type = '') {
             const line = document.createElement('div');
             line.className = `log-line ${type}`;
