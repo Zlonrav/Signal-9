@@ -36,7 +36,7 @@
             line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
             line.addEventListener('click', () => {
                 copyText(CMD);
-                line.textContent = usePrefix + 'СКОПИРОВАНО. ОТПРАВЬ КОМАНДУ В КОНСОЛЬ.';
+                line.textContent = usePrefix + 'console chrono --bttf id 3373';
                 openIngameConsole(CMD);
             });
         } else {
