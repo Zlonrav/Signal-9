@@ -375,23 +375,183 @@
         }
     });
 })();
-// ═══ КНОПКА «СКАЧАТЬ» РЯДОМ С «КОПИРОВАТЬ» → СКАЧИВАНИЕ AUDIT.HTML ИЗ ID/ ═══
+// ═══ СИСТЕМНЫЙ РЕДАКТОР: ГЕНЕРАЦИЯ КОДА + КНОПКА СКАЧАТЬ ═══
 (function () {
+
+    window.closeSourceViewer = function () {
+        document.getElementById('source-modal').classList.remove('active');
+    };
+
+    window.openSourceViewer = function () {
+        const modal = document.getElementById('source-modal');
+        const lineNumbers = document.getElementById('source-line-numbers');
+        const codeContent = document.getElementById('source-code-content');
+
+        modal.classList.add('active');
+        lineNumbers.innerHTML = '';
+        codeContent.innerHTML = '';
+
+        let codeLines = [
+            `<span class="token-tag">&lt;!DOCTYPE html&gt;</span>`,
+            `<span class="token-tag">&lt;html</span> <span class="token-attr">lang=</span><span class="token-string">"ru"</span><span class="token-tag">&gt;</span>`,
+            `<span class="token-tag">&lt;head&gt;</span>`,
+            `    <span class="token-tag">&lt;meta</span> <span class="token-attr">charset=</span><span class="token-string">"UTF-8"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;meta</span> <span class="token-attr">name=</span><span class="token-string">"viewport"</span> <span class="token-attr">content=</span><span class="token-string">"width=device-width, initial-scale=1.0"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;title&gt;</span>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА<span class="token-tag">&lt;/title&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"icon"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/favicon.ico"</span> <span class="token-attr">type=</span><span class="token-string">"image/x-icon"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-tools.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/style-chat-terminal.css"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;link</span> <span class="token-attr">rel=</span><span class="token-string">"stylesheet"</span> <span class="token-attr">type=</span><span class="token-string">"text/css"</span> <span class="token-attr">href=</span><span class="token-string">"https://signal-9.ru/id/style.css"</span><span class="token-tag">&gt;</span>`,
+            `<span class="token-tag">&lt;/head&gt;</span>`,
+            `<span class="token-tag">&lt;body</span> <span class="token-attr">class=</span><span class="token-string">"tools-page"</span><span class="token-tag">&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"chat-system"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"quest-field"</span> <span class="token-attr">class=</span><span class="token-string">"question"</span> <span class="token-attr">onclick=</span><span class="token-string">"handleChatClick()"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"answer-field"</span> <span class="token-attr">class=</span><span class="token-string">"answer-field"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;canvas</span> <span class="token-attr">id=</span><span class="token-string">"starfield"</span><span class="token-tag">&gt;&lt;/canvas&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"scanner-line"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"overlay-noise"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"sector-title"</span><span class="token-tag">&gt;</span>ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01<span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"terminal-wrapper"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"os-shield-overlay"</span><span class="token-tag">&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-shaker"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-container"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-base"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-bg"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"rotator"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b2"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"bracket b4"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"shield-text"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;h2&gt;</span>ДОСТУП ЗАБЛОКИРОВАН<span class="token-tag">&lt;/h2&gt;</span>`,
+            `                            <span class="token-tag">&lt;p&gt;</span>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА<span class="token-tag">&lt;/p&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"main-layout"</span> <span class="token-attr">id=</span><span class="token-string">"os-desktop"</span> <span class="token-attr">style=</span><span class="token-string">"display: none;"</span><span class="token-tag">&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"left-panel"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-container"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"grid-wrapper"</span> <span class="token-attr">id=</span><span class="token-string">"gridWrapper"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"qubit-grid"</span> <span class="token-attr">id=</span><span class="token-string">"qubitGrid"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"monitor-panel"</span><span class="token-tag">&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"tabs-container"</span> <span class="token-attr">id=</span><span class="token-string">"layerTabs"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"sys-stats"</span><span class="token-tag">&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;span&gt;</span>ЗАГРУЗКА CPU<span class="token-tag">&lt;/span&gt;</span>`,
+            `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valCpu"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barCpu"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-row"</span><span class="token-tag">&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"stat-label"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;span&gt;</span>ОПЕРАТИВНАЯ ПАМЯТЬ<span class="token-tag">&lt;/span&gt;</span>`,
+            `                            <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"valRam"</span><span class="token-tag">&gt;</span>0%<span class="token-tag">&lt;/span&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-bar"</span><span class="token-tag">&gt;</span>`,
+            `                            <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"progress-fill"</span> <span class="token-attr">id=</span><span class="token-string">"barRam"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `                        <span class="token-tag">&lt;/div&gt;</span>`,
+            `                    <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;/div&gt;</span>`,
+            `                <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"log-box"</span> <span class="token-attr">id=</span><span class="token-string">"logBox"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `            <span class="token-tag">&lt;/div&gt;</span>`,
+            `        <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"audio-control-fixed"</span> <span class="token-attr">id=</span><span class="token-string">"audio-toggle"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status-icon"</span><span class="token-tag">&gt;</span>○<span class="token-tag">&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">id=</span><span class="token-string">"audio-status"</span><span class="token-tag">&gt;</span>АУДИОДАТЧИКИ: ВЫКЛ<span class="token-tag">&lt;/span&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;button</span> <span class="token-attr">id=</span><span class="token-string">"console-toggle-btn"</span><span class="token-tag">&gt;</span>&amp;gt;_<span class="token-tag">&lt;/button&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">class=</span><span class="token-string">"kernel-telemetry"</span> <span class="token-attr">data-sector=</span><span class="token-string">"01"</span> <span class="token-attr">data-node=</span><span class="token-string">"SIGNAL-9"</span><span class="token-tag">&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sync-flag"</span> <span class="token-attr">data-status=</span><span class="token-string">"READY"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"buffer-mode"</span> <span class="token-attr">data-stream=</span><span class="token-string">"ACTIVE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"cipher-layer"</span> <span class="token-attr">data-protocol=</span><span class="token-string">"Q-NET"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"core-hash"</span> <span class="token-attr">data-verify=</span><span class="token-string">"TRUE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"link-state"</span> <span class="token-attr">data-channel=</span><span class="token-string">"SECURE"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"mem-alloc"</span> <span class="token-attr">data-block=</span><span class="token-string">"0x00F2FF"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"bus-clock"</span> <span class="token-attr">data-freq=</span><span class="token-string">"149.6MHz"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"gate-lock"</span> <span class="token-attr">data-level=</span><span class="token-string">"ALPHA"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"node-ping"</span> <span class="token-attr">data-latency=</span><span class="token-string">"0ms"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"trace-id"</span> <span class="token-attr">data-session=</span><span class="token-string">"INIT"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sys-guard"</span> <span class="token-attr">data-shield=</span><span class="token-string">"ON"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
+            `    <span class="token-tag">&lt;/div&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;div</span> <span class="token-attr">id=</span><span class="token-string">"source-modal"</span><span class="token-tag">&gt;&lt;/div&gt;</span>`,
+            `<span class="token-tag">&lt;/body&gt;</span>`,
+            `<span class="token-tag">&lt;/html&gt;</span>`
+        ];
+
+        // 1. Удаляем старый ID, если он каким-то чудом остался
+        codeLines = codeLines.filter(line => !line.includes('SYSTEM_AUTH'));
+
+        // 2. Теперь в массиве ровно 100 строк.
+        // Выбираем случайную строку от 40 до 89 и заменяем её на секрет.
+        const secretLine = `    <span class="token-comment">&lt;!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 --&gt;</span>`;
+        const randomIndex = Math.floor(Math.random() * 50) + 40;
+        codeLines.splice(randomIndex, 0, secretLine);
+
+        // 3. Выводим код
+        codeContent.innerHTML = codeLines.join('\n');
+
+        // 4. Генерируем ровно 100 номеров строк
+        for (let i = 1; i <= 105; i++) {
+            const span = document.createElement('span');
+            span.innerText = i;
+            lineNumbers.appendChild(span);
+        }
+
+        // 5. Обработчик кнопки копирования
+        document.getElementById('copy-code-btn').onclick = () => {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = codeContent.innerHTML;
+            const rawText = tempDiv.innerText;
+
+            navigator.clipboard.writeText(rawText).then(() => {
+                const btn = document.getElementById('copy-code-btn');
+                btn.innerText = '✅ СКОПИРОВАНО';
+                btn.style.color = '#00ff44';
+                btn.style.borderColor = '#00ff44';
+                setTimeout(() => {
+                    btn.innerText = '📋 КОПИРОВАТЬ';
+                    btn.style.color = 'var(--neon)';
+                    btn.style.borderColor = 'rgba(0, 242, 255, 0.4)';
+                }, 2000);
+            });
+        };
+
+        // 6. Кнопка «💾 СКАЧАТЬ» рядом с «КОПИРОВАТЬ» → скачивание audit.html из id/
+        addDownloadButton();
+    };
+
     function addDownloadButton() {
         let copyBtn = null;
         document.querySelectorAll('button').forEach(b => {
             if (/КОПИРОВАТЬ/i.test((b.textContent || '').trim())) copyBtn = b;
         });
-        if (!copyBtn || copyBtn.dataset.s9DumpNeighbor) return false;
+        if (!copyBtn || copyBtn.dataset.s9DumpNeighbor) return;
 
         const parent = copyBtn.parentNode;
         // Не дублируем: СКАЧАТЬ уже стоит рядом
         for (const b of parent.querySelectorAll('button')) {
-            if (/СКАЧАТЬ/i.test((b.textContent || '').trim())) { copyBtn.dataset.s9DumpNeighbor = '1'; return true; }
+            if (/СКАЧАТЬ/i.test((b.textContent || '').trim())) {
+                copyBtn.dataset.s9DumpNeighbor = '1';
+                return;
+            }
         }
 
         const dl = copyBtn.cloneNode(true);
-        dl.textContent = '\u{1F4E5} СКАЧАТЬ'; // иконка 💾 + текст
+        dl.textContent = '💾 СКАЧАТЬ';
         dl.removeAttribute('id');
         dl.addEventListener('click', () => {
             const a = document.createElement('a');
@@ -404,14 +564,8 @@
 
         parent.insertBefore(dl, copyBtn);
         copyBtn.dataset.s9DumpNeighbor = '1';
-        return true;
     }
-
-    // Кнопка рендерится редактором не мгновенно — опрашиваем, но не вечно
-    let attempts = 0;
-    const btnPoll = setInterval(() => {
-        if (addDownloadButton() || ++attempts > 200) clearInterval(btnPoll);
-    }, 300);
 })();
+
 
 
