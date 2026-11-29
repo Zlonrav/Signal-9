@@ -159,7 +159,6 @@
 
     document.addEventListener('DOMContentLoaded', initArchive);
     // Обновление таймера телеметрии
-    // Обновление таймера телеметрии
     setInterval(() => {
         const timerEl = document.getElementById('timer');
         if (!timerEl) return;

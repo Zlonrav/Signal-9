@@ -236,23 +236,6 @@
 			updateAudio();
 		};
 
-
-		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
-		window.cheatFixTelemetryExcept = function() {
-			const STEP = 10; // размер одного шага расхождения
-			for (const key in waves) {
-				waves[key].freq = reference.freq;
-				waves[key].phase = reference.phase;
-				waves[key].amp = reference.amp;
-				waves[key].offset = reference.offset;
-			}
-			// RED FREQ остаётся на один шаг от эталона
-			waves.red.freq = clamp(reference.freq - STEP, 0, 100);
-			isSolved = false;
-			updateUI();
-			updateAudio();
-		};
-
         window.telemetryCommand = function(cmd) {
             const parts = cmd.split(' ');
             

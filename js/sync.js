@@ -46,8 +46,6 @@
                             phrases = phrases.slice(phrases.length - 10);
                         }
                     }
-
-                    localStorage.setItem('s9_phrases_data', JSON.stringify(phrases));
                 }
             }
         }

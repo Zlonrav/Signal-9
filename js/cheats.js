@@ -268,8 +268,6 @@
                     window.cheatResetTelemetry();
 					// сбрасываем эталон и флаги частичной синхронизации
 					localStorage.removeItem('s9_telemetry_ref');
-					localStorage.removeItem('s9_telemetry_except');
-					localStorage.removeItem('s9_telemetry_except_freq');
                     localStorage.removeItem('s9_read_success_telemetry');
                     print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ СБРОШЕНА. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
                     setTimeout(() => { location.reload(); }, 1500);

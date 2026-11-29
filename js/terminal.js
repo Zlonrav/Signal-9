@@ -516,20 +516,6 @@
                 }
                 return;
             }
-
-		function fmtShiftText() {
-			const v = parseInt(localStorage.getItem('s9_chrono_offset') || '0', 10);
-			const bells = isNaN(v) ? 0 : Math.round(v / 1337.3);
-			if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
-			const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
-			const abs = Math.abs(bells);
-			const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
-			const parts = [];
-			if (sxt) parts.push(sxt + ' SXT');
-			if (qnt) parts.push(qnt + ' QNT');
-			if (ins) parts.push(ins + ' INS');
-			return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
-		}
 			
          // Хелпер для вывода паспорта
             const printPassport = (title, cmdName, desc, hw, sw) => {
