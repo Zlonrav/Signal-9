@@ -669,9 +669,12 @@
                 if (isModuleOnline('archive')) print(`> ${printCmd('archive')} - Архив`);
                 if (isModuleOnline('os')) print(`> ${printCmd('os')} - ОС`);
                 if (isModuleOnline('edr')) print(`> ${printCmd('edr')} - EDR`);
+                if (isModuleOnline('core')) print(`> ${printCmd('core')} - Энергоядро`);
+                if (isModuleOnline('telemetry')) print(`> ${printCmd('telemetry')} - Телеметрия`);
                 print(`> ${printCmd('help [тема]')} - Справка`);
                 print(`> ${printCmd('clear')} - Очистка`);
                 break;
+
             case 'clear': output.innerHTML = ''; break;
             case 'hub': 
                 if (isModuleOnline('hub')) window.location.href = 'index.html'; 
