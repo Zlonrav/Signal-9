@@ -486,7 +486,7 @@
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/js/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
+            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `<span class="token-tag">&lt;/body&gt;</span>`,
             `<span class="token-tag">&lt;/html&gt;</span>`
         ];
