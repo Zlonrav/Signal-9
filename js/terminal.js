@@ -211,9 +211,14 @@
         if (!isCmdClickable()) return;
         const el = e.target.closest('[data-cmd]');
         if (!el) return;
-        input.value = el.dataset.cmd;
+        const text = el.dataset.cmd;
+        // Команды с флагами (--...) — только подстановка в строку ввода, без запуска
+        const isTemplate = /(^|\s)--/.test(text);
+        input.value = text;
         input.focus();
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        if (!isTemplate) {
+            input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        }
     });
 
     // 3. БАЗОВЫЕ ФУНКЦИИ
