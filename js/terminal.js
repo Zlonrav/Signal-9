@@ -9,6 +9,7 @@
     // 1. ВНЕДРЯЕМ СТИЛИ
     const style = document.createElement('style');
     style.innerHTML = `
+	    body.s9-dev .cmd-text { cursor: pointer; }
         #tilde-overlay-bg { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 999998; backdrop-filter: blur(3px); }
         #tilde-overlay-bg.active { display: block; }
         #tilde-console { 
@@ -37,7 +38,7 @@
         #tilde-console .console-output::-webkit-scrollbar { width: 4px; }
         #tilde-console .console-output::-webkit-scrollbar-track { background: #000; }
         #tilde-console .console-output::-webkit-scrollbar-thumb { background: var(--neon); box-shadow: 0 0 10px var(--neon); border-radius: 2px; }
-		        /* Скролл для окна сохранений */
+		/* Скролл для окна сохранений */
         #tilde-console .console-save-scroll::-webkit-scrollbar { width: 4px; }
         #tilde-console .console-save-scroll::-webkit-scrollbar-track { background: #000; }
         #tilde-console .console-save-scroll::-webkit-scrollbar-thumb { background: var(--neon); box-shadow: 0 0 10px var(--neon); border-radius: 2px; }
@@ -199,6 +200,22 @@
     const input = document.getElementById('terminal-input');
     const output = document.getElementById('terminal-output');
 
+    // === КЛИКАБЕЛЬНЫЕ КОМАНДЫ (режим разработчика) ===
+    function isCmdClickable() {
+        if (localStorage.getItem('S9_DEV') === '1') return true;
+        if (localStorage.getItem('S9_DEV') === '0') return false;
+        return location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    }
+
+    output.addEventListener('click', (e) => {
+        if (!isCmdClickable()) return;
+        const el = e.target.closest('[data-cmd]');
+        if (!el) return;
+        input.value = el.dataset.cmd;
+        input.focus();
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+
     // 3. БАЗОВЫЕ ФУНКЦИИ
     let isConsoleLocked = false;
 
@@ -242,8 +259,12 @@
 	
     window.toggleConsole = toggleConsole;
 	
+    function escAttr(s) {
+        return String(s).replace(/"/g, '&quot;');
+    }
+
     function printCmd(cmdName) {
-        return `<span class="cmd-text">${cmdName}</span>`;
+        return `<span class="cmd-text" data-cmd="${escAttr(cmdName)}">${cmdName}</span>`;
     }
 
     // 4. ПРОВЕРКА ДОСТУПА К МОДУЛЯМ
@@ -280,8 +301,17 @@
             }
         }
 
+        // Тумблер кликабельных команд (только для разработчика)
+        if (rawCmd.toLowerCase() === 'dev') {
+            const on = !isCmdClickable();
+            localStorage.setItem('S9_DEV', on ? '1' : '0');
+            document.body.classList.toggle('s9-dev', on);
+            print(on ? '[DEV] КЛИКАБЕЛЬНЫЕ КОМАНДЫ ВКЛЮЧЕНЫ.' : '[DEV] КЛИКАБЕЛЬНЫЕ КОМАНДЫ ВЫКЛЮЧЕНЫ.');
+            return;
+        }
+
         // Для остальных системных команд всегда нижний регистр
-        const cmd = rawCmd.toLowerCase(); 
+        const cmd = rawCmd.toLowerCase();
 
         const currentPage = window.location.pathname.split('/').pop() || 'index.html';
         const isLoginPage = currentPage === 'login.html';
@@ -740,4 +770,5 @@
     if (enterBtn) {
         enterBtn.addEventListener('click', submitCommand);
     }
+	document.body.classList.toggle('s9-dev', isCmdClickable());
 })();
