@@ -133,6 +133,9 @@
     }
 
     if (IS_LOCAL) {
+        // [DUMP] Локальная копия: языковые модули загружены с дампом
+        localStorage.setItem('s9_lang_human', 'true');
+
         const logPoll = setInterval(() => {
             if (startLogWatch()) clearInterval(logPoll);
         }, 500);
