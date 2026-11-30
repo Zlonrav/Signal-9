@@ -183,7 +183,7 @@
         <div class="console-output" id="terminal-output">
             <div style="color: var(--neon); font-weight: bold; margin-bottom: 5px;">[SIGNAL-9 CORE TERMINAL v9.4.2]</div>
             <div style="color: #00ff44; margin-bottom: 15px;">[ИНИЦИАЛИЗАЦИЯ ЯДРА ЗАВЕРШЕНА. СТАТУС: ОЖИДАНИЕ]</div>
-            <div>Введите <span class="cmd-text">help</span> для получения списка доступных команд.</div>
+            <div>Введите <span class="cmd-text" data-cmd="help">help</span> для получения списка доступных команд.</div>
         </div>
         <div class="console-input-wrapper">
             <span>></span>
