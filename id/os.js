@@ -142,6 +142,11 @@
                 { text: "> DATA STREAM RECEIVED", type: "ok" },
                 { text: "> KERNEL INTEGRITY OK", type: "ok" }
             ];
+            // Перемешиваем журнал: при каждом открытии дампа лента другая
+            for (let i = bootLog.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [bootLog[i], bootLog[j]] = [bootLog[j], bootLog[i]];
+            }
             bootLog.forEach(msg => addLog(msg.text, msg.type));
 
             if (!window.osMonitorInterval) {
