@@ -7,13 +7,16 @@
     const CMD = 'chrono --bttf id 3373';          // копируется только это
     const LINE_PREFIX = 'console ';               // видимая часть строки
 
+    // Минимальная пауза между YOU и console (мс), чтобы пара не вылетала слитно
+    const MIN_GAP_MS = 4000;
+
     // Класс выделенных строк журнала (как у "DATA STREAM RECEIVED").
     // Если в стилях есть такой класс — впиши его имя, подсветка станет журнальной.
     const LOG_HIGHLIGHT_CLASS = '';
 
     function insertLikeLog(box, afterNode, text, clickable) {
         const line = document.createElement('div');
-        line.dataset.s9Easter = '1'; 
+        line.dataset.s9Easter = '1'; // метка: обсервер не считает свои строки
         const ref = box.lastElementChild;
         if (ref && ref.className) line.className = ref.className;
         const refText = (ref && ref.textContent) || '';
@@ -107,38 +110,45 @@
         if (!box) return false;
 
         let counter = 0;
-        let threshold = 4 + Math.floor(Math.random() * 5); // 4–8 обычных строк
         let stage = 0; // 0 — ждём YOU, 1 — ждём console после разрыва
+        let threshold = 4 + Math.floor(Math.random() * 5); // 4–8 обычных строк
+        let lastYouAt = 0;
 
         const observer = new MutationObserver(muts => {
-            muts.forEach(m => {
-                m.addedNodes.forEach(node => {
-                    if (node.nodeType !== 1) return;
-                    if (node.dataset && node.dataset.s9Easter === '1') return;
+            // Свои вставки игнорируем. Вся чужая пачка строк за один тик = 1 строка журнала
+            const foreign = muts.some(m =>
+                [...m.addedNodes].some(n =>
+                    n.nodeType === 1 && !(n.dataset && n.dataset.s9Easter === '1')
+                )
+            );
+            if (!foreign) return;
 
-                    if (stage === 0) {
-                        counter++;
-                        if (counter >= threshold) {
-                            insertLikeLog(box, node, LINE_YOU, false);
-                            stage = 1;
-                            counter = 0;
-                            threshold = 1 + (Math.random() < 0.5 ? 1 : 0); // 1–2 строки между
-                        }
-                    } else if (stage === 1) {
-                        counter++;
-                        if (counter >= threshold) {
-                            insertLikeLog(box, node, '', true);
-                            stage = 0;
-                            counter = 0;
-                            threshold = 4 + Math.floor(Math.random() * 5);
-                        }
-                    }
-                });
-            });
+            counter++;
+
+            if (stage === 0) {
+                if (counter >= threshold) {
+                    stage = 1;
+                    counter = 0;
+                    threshold = 1 + (Math.random() < 0.5 ? 1 : 0); // 1–2 строки между
+                    lastYouAt = Date.now();
+                    insertLikeLog(box, box.lastElementChild, LINE_YOU, false);
+                }
+            } else if (stage === 1) {
+                // console появится не раньше чем через MIN_GAP_MS после YOU,
+                // даже если нужные 1–2 строки пришли мгновенно
+                if (counter >= threshold && Date.now() - lastYouAt >= MIN_GAP_MS) {
+                    stage = 0;
+                    counter = 0;
+                    threshold = 4 + Math.floor(Math.random() * 5);
+                    insertLikeLog(box, box.lastElementChild, '', true);
+                }
+            }
         });
+
         observer.observe(box, { childList: true });
         return true;
     }
+
     if (IS_LOCAL) {
         // [DUMP] Локальная копия: языковые модули загружены с дампом
         localStorage.setItem('s9_lang_human', 'true');
