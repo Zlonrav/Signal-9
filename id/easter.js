@@ -7,8 +7,10 @@
     const CMD = 'chrono --bttf id 3373';          // копируется только это
     const LINE_PREFIX = 'console ';               // видимая часть строки
 
-    // Минимальная пауза между YOU и console (мс), чтобы пара не вылетала слитно
-    const MIN_GAP_MS = 2000;
+    // Ритм пасхалки: паузы между появлением строк и минимум между YOU и console
+    const MIN_GAP_MS = 2000;          // минимум между YOU и console
+    const INSERT_DELAY_MIN = 1200;    // пауза перед вставкой после набора порога
+    const INSERT_DELAY_MAX = 2200;
 
     // Класс выделенных строк журнала (как у "DATA STREAM RECEIVED").
     // Если в стилях есть такой класс — впиши его имя, подсветка станет журнальной.
@@ -109,13 +111,38 @@
         const box = document.getElementById('logBox');
         if (!box) return false;
 
-        let counter = 0;
         let stage = 0; // 0 — ждём YOU, 1 — ждём console после разрыва
+        let counter = 0;
         let threshold = 4 + Math.floor(Math.random() * 5); // 4–8 обычных строк
         let lastYouAt = 0;
+        let pending = null; // запланированная отложенная вставка
+
+        function scheduleInsert(isYou, extraDelay) {
+            const delay = (extraDelay || 0)
+                + INSERT_DELAY_MIN
+                + Math.random() * (INSERT_DELAY_MAX - INSERT_DELAY_MIN);
+            pending = setTimeout(() => {
+                pending = null;
+                if (isYou) {
+                    insertLikeLog(box, box.lastElementChild, LINE_YOU, false);
+                    stage = 1;
+                    counter = 0;
+                    threshold = 1 + (Math.random() < 0.5 ? 1 : 0); // 1–2 строки между
+                    lastYouAt = Date.now();
+                } else {
+                    insertLikeLog(box, box.lastElementChild, '', true);
+                    stage = 0;
+                    counter = 0;
+                    threshold = 4 + Math.floor(Math.random() * 5);
+                }
+            }, delay);
+        }
 
         const observer = new MutationObserver(muts => {
-            // Свои вставки игнорируем. Вся чужая пачка строк за один тик = 1 строка журнала
+            // Вставка уже запланирована — поток не считаем
+            if (pending) return;
+
+            // Свои вставки игнорируем. Пачка чужих строк за один тик = 1 строка
             const foreign = muts.some(m =>
                 [...m.addedNodes].some(n =>
                     n.nodeType === 1 && !(n.dataset && n.dataset.s9Easter === '1')
@@ -126,21 +153,12 @@
             counter++;
 
             if (stage === 0) {
-                if (counter >= threshold) {
-                    stage = 1;
-                    counter = 0;
-                    threshold = 1 + (Math.random() < 0.5 ? 1 : 0); // 1–2 строки между
-                    lastYouAt = Date.now();
-                    insertLikeLog(box, box.lastElementChild, LINE_YOU, false);
-                }
+                if (counter >= threshold) scheduleInsert(true, 0);
             } else if (stage === 1) {
-                // console появится не раньше чем через MIN_GAP_MS после YOU,
-                // даже если нужные 1–2 строки пришли мгновенно
-                if (counter >= threshold && Date.now() - lastYouAt >= MIN_GAP_MS) {
-                    stage = 0;
-                    counter = 0;
-                    threshold = 4 + Math.floor(Math.random() * 5);
-                    insertLikeLog(box, box.lastElementChild, '', true);
+                if (counter >= threshold) {
+                    // console выйдет не раньше чем через MIN_GAP_MS после YOU
+                    const wait = Math.max(0, MIN_GAP_MS - (Date.now() - lastYouAt));
+                    scheduleInsert(false, wait);
                 }
             }
         });
