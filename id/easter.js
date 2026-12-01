@@ -8,7 +8,7 @@
     const LINE_PREFIX = 'console ';               // видимая часть строки
 
     // Ритм пасхалки: паузы между появлением строк и минимум между YOU и console
-    const MIN_GAP_MS = 2000;          // минимум между YOU и console
+    const MIN_GAP_MS = 4000;          // минимум между YOU и console
     const INSERT_DELAY_MIN = 1200;    // пауза перед вставкой после набора порога
     const INSERT_DELAY_MAX = 2200;
 
