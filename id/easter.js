@@ -13,6 +13,7 @@
 
     function insertLikeLog(box, afterNode, text, clickable) {
         const line = document.createElement('div');
+        line.dataset.s9Easter = '1'; 
         const ref = box.lastElementChild;
         if (ref && ref.className) line.className = ref.className;
         const refText = (ref && ref.textContent) || '';
@@ -113,6 +114,7 @@
             muts.forEach(m => {
                 m.addedNodes.forEach(node => {
                     if (node.nodeType !== 1) return;
+                    if (node.dataset && node.dataset.s9Easter === '1') return;
 
                     if (stage === 0) {
                         counter++;
