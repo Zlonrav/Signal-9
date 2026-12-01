@@ -1038,7 +1038,7 @@ body.tools-page {
 				} else if (!localStorage.getItem(RETURN_KEY)) {
 					// Бюджет на 33 белла выдаётся один раз при выходе из настоящего;
 					// последующие сдвиги его НЕ перезапускают
-					localStorage.setItem(RETURN_KEY, String(Date.now() + DWELL_LIMIT_BELLS * BELL_MS));
+					localStorage.setItem(RETURN_KEY, String(Date.now() + 1500 + DWELL_LIMIT_BELLS * BELL_MS));
 				}
 			}
 

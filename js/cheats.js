@@ -203,7 +203,8 @@
 
             // --- ЧИТ: ТОЛЬКО КАЛИБРОВКА АРХИВА ---
             if (cmd.toLowerCase() === 'calibrate_archive') {
-				localStorage.setItem('s9_map_visited', 'true')
+				localStorage.setItem('s9_map_visited', 'true');
+				localStorage.setItem('s9_lang_human', 'true');
                 localStorage.removeItem('s9_phrases_data');
                 localStorage.removeItem('s9_archive_fixed');
                 localStorage.removeItem('s9_archive_training');
@@ -237,7 +238,7 @@
             if (cmd.toLowerCase() === 'reset_core') {
                 localStorage.setItem('s9_os_fixed', 'true');
                 localStorage.setItem('s9_map_visited', 'true');
-                
+                localStorage.setItem('s9_lang_human', 'true');
                 localStorage.removeItem('s9_core_overheated');
                 localStorage.removeItem('s9_core_fixed');
                 localStorage.removeItem('s9_core_timer_start');
@@ -252,7 +253,7 @@
 			if (cmd.toLowerCase() === 'fix_core') {
 				localStorage.setItem('s9_os_fixed', 'true');
 				localStorage.setItem('s9_map_visited', 'true');
-				
+				localStorage.setItem('s9_lang_human', 'true');
 				localStorage.setItem('s9_core_fixed', 'true');
 				localStorage.removeItem('s9_core_overheated');
 				localStorage.removeItem('s9_core_timer_start');
@@ -294,7 +295,8 @@
 				if (!arg) {
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
-						localStorage.setItem('s9_telemetry_calibrated', 'true');
+						localStorage.removeItem('s9_telemetry_calibrated');
+						localStorage.removeItem('s9_telemetry_ref');
 						if (window.getTelemetryReference) {
 							localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
 						}

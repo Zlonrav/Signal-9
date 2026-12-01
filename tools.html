@@ -132,6 +132,7 @@
 
         // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
         let trainingIndex = 0;
+		let trainingToken = 0;
         const TRAINING_WORDS = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
         window.isTrainingSuccessAnimating = false; // Блокировка кликов во время паузы
         window.addEventListener('start_archive_training', () => {

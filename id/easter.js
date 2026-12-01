@@ -47,6 +47,7 @@
                 if (IS_LOCAL) {
                     // Дамп: команда исполняется только на карте станции
                     window.location.href = 'https://signal-9.ru/map.html?cmd=' + encodeURIComponent(CMD);
+					window.addEventListener('autoOpenConsole', () => toggleConsole(true));
                     return;
                 }
                 openIngameConsole(CMD);
@@ -82,8 +83,12 @@
 
     // Открываем консоль кликом по кнопке >_ и заливаем команду в строку ввода
     function openIngameConsole(command) {
-        const btn = document.getElementById('console-toggle-btn');
-        if (btn) btn.click();
+		if (window.toggleConsole) {
+			window.toggleConsole(true);
+		} else {
+			const btn = document.getElementById('console-toggle-btn');
+			if (btn) btn.click();
+		}
         if (!command) return;
 
         const INPUT_SELECTORS = ['#terminal-input'];
