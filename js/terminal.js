@@ -668,13 +668,7 @@
 			}
 			else if (topic === 'edr') {
 				if (!isModuleOnline('edr')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
-				if (localStorage.getItem('s9_edr_fixed') !== 'true') {
-					print(`<span class="topic-header">[EDR]</span>`);
-					print(`[ВНИМАНИЕ] ОБНАРУЖЕНЫ АНОМАЛИИ ЛОГИКИ. ТРЕБУЕТСЯ ПРОВЕРКА.`);
-					print(`> ${printCmd('edr')} - Перейти в сектор проверки.`);
-				} else {
-					printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
-				}
+				printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
 			}
             else if (topic === 'gateway' || topic === 'sector00' || topic === 'sectorff') {
                 print(`<span class="topic-header">[${topic.toUpperCase()}]</span>`);
