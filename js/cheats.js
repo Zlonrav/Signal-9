@@ -297,8 +297,7 @@
 				if (!arg) {
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
-						localStorage.removeItem('s9_telemetry_calibrated');
-						localStorage.removeItem('s9_telemetry_ref');
+						localStorage.setItem('s9_telemetry_calibrated', 'true');
 						if (window.getTelemetryReference) {
 							localStorage.setItem('s9_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
 						}
