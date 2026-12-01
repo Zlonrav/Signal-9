@@ -53,19 +53,29 @@
         }
     }, 1000); 
 
-    // ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА (Только проверка окончания)
-    setInterval(() => {
-        const timerStart = localStorage.getItem('s9_core_timer_start');
-        const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-        const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА (проверка окончания + авто-старт)
+	setInterval(() => {
+		const timerStart = localStorage.getItem('s9_core_timer_start');
+		const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
+		const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
 
-        if (timerStart && !coreOverheated && !coreFixed) {
-            const elapsed = Date.now() - parseInt(timerStart, 10);
-            if (elapsed >= 64000) { 
-                localStorage.setItem('s9_core_overheated', 'true');
-                localStorage.removeItem('s9_core_timer_start');
-                console.log("SYSTEM: CORE OVERHEATED!");
-            }
-        }
-    }, 1000);
+		// АВТО-СТАРТ: ОС починена, журнал карты прочитан, а таймер ещё не запускался.
+		// Закрывает софт-лок: игрок починил ОС до чтения журнала — таймер стартует сам.
+		if (!timerStart && !coreOverheated && !coreFixed &&
+			localStorage.getItem('s9_os_fixed') === 'true' &&
+			localStorage.getItem('s9_map_visited') === 'true') {
+			localStorage.setItem('s9_core_timer_start', Date.now().toString());
+			console.log("SYSTEM: CORE COOLING CYCLE STARTED (AUTO)");
+			return;
+		}
+
+		if (timerStart && !coreOverheated && !coreFixed) {
+			const elapsed = Date.now() - parseInt(timerStart, 10);
+			if (elapsed >= 64000) {
+				localStorage.setItem('s9_core_overheated', 'true');
+				localStorage.removeItem('s9_core_timer_start');
+				console.log("SYSTEM: CORE OVERHEATED!");
+			}
+		}
+	}, 1000);
 })();
