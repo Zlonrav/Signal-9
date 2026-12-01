@@ -167,7 +167,8 @@
 
             // --- ЧИТ ДЛЯ АРХИВА (ЧАСТИЧНАЯ ПОЧИНКА) ---
             if (cmd.toLowerCase() === 'fix_archive') {
-				localStorage.setItem('s9_map_visited', 'true')
+				localStorage.setItem('s9_map_visited', 'true');
+				localStorage.setItem('s9_lang_human', 'true');
                 localStorage.removeItem('s9_archive_calibrated');
                 localStorage.removeItem('s9_archive_fixed');
                 localStorage.removeItem('s9_read_success_archive');
