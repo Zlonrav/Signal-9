@@ -272,7 +272,9 @@
                             
                             // Пауза 3 секунды, чтобы прочитать
                             window.isTrainingSuccessAnimating = true;
+                            const token = trainingToken; // запоминаем номер раунда
                             setTimeout(() => {
+                                if (token !== trainingToken) return; // раунд сменился — отменяем
                                 readIndices = [];
                                 renderPath('readPath', [], false);
                                 statusLabel.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
@@ -297,11 +299,14 @@
                                 statusLabel.style.color = "#00ff44";
                                 
                                 // Даем паузу 1.5 секунды, чтобы игрок увидел результат
+                                const token = trainingToken;
                                 setTimeout(() => {
                                     localStorage.setItem('s9_archive_calibrated', 'true');
+                                    localStorage.setItem('s9_read_success_tools', 'true'); 
                                     localStorage.removeItem('s9_archive_training');
                                     document.body.classList.remove('training-mode');
-                                    document.getElementById('textInput').value = "ОБУЧЕНИЕ ЗАВЕРШЕНО";
+                                    document.getElementById('textInput').value = '';
+
                                     
                                     const phrase1 = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                                     const now = Date.now();
@@ -325,7 +330,9 @@
                                 statusLabel.style.color = "#00ff44";
                                 
                                 // Пауза 3 секунды для любования глифом
+                                const token = trainingToken;
                                 setTimeout(() => {
+                                    if (token !== trainingToken) return; // сброс (×) — отменяем
                                     if (localStorage.getItem('s9_archive_training') === 'true') {
                                         readIndices = [];
                                         renderPath('readPath', [], false);
@@ -414,15 +421,22 @@
         };
 
         document.getElementById('resetBtn').onclick = () => {
+            trainingToken++; // новый раунд: все висящие таймеры обучения теперь «протухшие»
+            window.isTrainingSuccessAnimating = false; // снимаем блокировку кликов
             const isRead = document.getElementById('mode-switch').checked;
             if (isRead) {
                 readIndices = [];
                 renderPath('readPath', [], false);
                 const label = document.getElementById('statusLabel');
                 if (label) {
-                    label.innerText = "СОЕДИНИТЕ ТОЧКИ";
-                    label.classList.remove('error-state');
-                    label.style.color = "";
+                    if (localStorage.getItem('s9_archive_training') === 'true') {
+                        label.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                        label.style.color = "#ffaa00";
+                    } else {
+                        label.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                        label.classList.remove('error-state');
+                        label.style.color = "";
+                    }
                 }
             } else {
                 genIndices = [];
@@ -431,6 +445,7 @@
             }
             updatePointsUI();
         };
+
 
         document.getElementById('playBtn').onclick = () => {
             const isRead = document.getElementById('mode-switch').checked;

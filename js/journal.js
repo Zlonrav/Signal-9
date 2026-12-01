@@ -346,6 +346,18 @@ const CHAT_DATABASE = {
             }
         }
 
+        if (page === 'tools.html') {
+            const toolsState = [
+                localStorage.getItem('s9_archive_training') === 'true' ? 'T' : '-',
+                localStorage.getItem('s9_archive_calibrated') === 'true' ? 'C' : '-',
+                localStorage.getItem('s9_read_success_tools') === 'true' ? 'R' : '-'
+            ].join('');
+            if (window.lastToolsChatState !== toolsState) {
+                window.currentChatStep = 0;
+                window.lastToolsChatState = toolsState;
+            }
+        }
+
         if (page === 'map.html') {
             const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
             const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';

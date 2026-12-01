@@ -210,6 +210,7 @@
                 localStorage.removeItem('s9_archive_training');
                 localStorage.removeItem('s9_read_success_archive');
                 localStorage.removeItem('s9_read_success_tools');
+                localStorage.setItem('s9_read_success_tools', 'true'); // терминал сразу в нейтрал
                 const words = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                 const now = Date.now();
                 const phrasesData = [{ text: words.join(' '), words: words, timestamp: now }];
