@@ -167,10 +167,10 @@
 
             // Статичный заголовок сектора — единственный хардкод разметки
             const sectorTitle = document.getElementById('sector-title');
-            if (sectorTitle) sectorTitle.textContent = 'MAIN HUB // SECTOR 03';
+            if (sectorTitle) sectorTitle.textContent = 'hub.main // sector.03';
 
             // Титул вкладки браузера
-            document.title = 'STATION "SIGNAL-9"';
+            document.title = 'signal_9.station';
         }
         // -----------------------------------------
 
