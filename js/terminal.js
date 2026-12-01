@@ -581,7 +581,11 @@
             else if (topic === 'hub') {
                 if (!isModuleOnline('hub')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
                 printPassport('ХАБ', 'hub', 'Приём, первичная обработка и трансляция глифов из эфира.', 'hhw469v1', 'hsw332v4');
-            } 
+            }
+            else if (topic === 'map') {
+                if (!isModuleOnline('map')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
+                printPassport('КАРТА СТАНЦИИ', 'map', 'Навигационная схема модулей станции. Опорный узел перемещения.', 'mhw508v2', 'msw617v3');
+            }
             else if (topic === 'terminal') {
                 if (!isModuleOnline('terminal')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
                 printPassport('ИНЖЕНЕРНЫЙ ТЕРМИНАЛ', 'terminal', 'Ручной ввод, визуализация и калибровка эталонных трасситов.', 'thw102v2', 'tsw881v1');
@@ -660,6 +664,16 @@
 					print(`ЦВЕТА: red, green, blue | ПАРАМЕТРЫ: freq, phase, amp, offset`);
 				} else {
 					printPassport('ТЕЛЕМЕТРИЯ', 'telemetry', 'Синхронизация фазовых волн, частотный анализ.', 'thw303v5', 'tsw202v2');
+				}
+			}
+			else if (topic === 'edr') {
+				if (!isModuleOnline('edr')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
+				if (localStorage.getItem('s9_edr_fixed') !== 'true') {
+					print(`<span class="topic-header">[EDR]</span>`);
+					print(`[ВНИМАНИЕ] ОБНАРУЖЕНЫ АНОМАЛИИ ЛОГИКИ. ТРЕБУЕТСЯ ПРОВЕРКА.`);
+					print(`> ${printCmd('edr')} - Перейти в сектор проверки.`);
+				} else {
+					printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
 				}
 			}
             else if (topic === 'gateway' || topic === 'sector00' || topic === 'sectorff') {
