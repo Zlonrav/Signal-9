@@ -776,4 +776,25 @@
         enterBtn.addEventListener('click', submitCommand);
     }
 	document.body.classList.toggle('s9-dev', isCmdClickable());
+	    // ═══ [DUMP] Перенос команды из локального дампа (audit.html) ═══
+    (function () {
+        const cmd = new URLSearchParams(location.search).get('cmd');
+        if (!cmd) return;
+        // Чистим URL: при перезагрузке команда не должна подставляться заново
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+        // Сначала открываем консоль и печатаем подсказку,
+        // затем подставляем команду — toggleConsole(true) очищает input
+        if (window.printToConsole) {
+            window.printToConsole('<span class="ok">[ХРОНОМЕТР] КОД ПРИНЯТ ИЗ ЛОКАЛЬНОГО ДАМПА. КОМАНДА В СТРОКЕ ВВОДА — НАЖМИТЕ ENTER.</span>');
+        } else if (window.toggleConsole) {
+            window.toggleConsole(true);
+        }
+        const input = document.getElementById('terminal-input');
+        if (input) {
+            input.value = cmd;
+            input.focus();
+        }
+    })();
+
 })();
