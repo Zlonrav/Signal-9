@@ -104,18 +104,21 @@
 			const color = coreState === 'fixed' ? 'var(--ok)' : (coreState === 'cooling' ? 'var(--warn)' : 'var(--err)');
 
 			if (valTemp && barTemp) {
-				valTemp.innerText = rnd(...range.temp) + '%';
-				barTemp.style.width = valTemp.innerText;
+				const tempVal = rnd(...range.temp);
+				valTemp.innerText = tempVal + '%';
+				barTemp.style.width = tempVal + '%';       // ← числовое значение
 				barTemp.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
 			if (valOut && barOut) {
-				valOut.innerText = rnd(...range.out) + '%';
-				barOut.style.width = valOut.innerText;
+				const outVal = rnd(...range.out);
+				valOut.innerText = outVal + '%';
+				barOut.style.width = outVal + '%';         // ← числовое значение
 				barOut.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 			}
 			if (valStab && barStab) {
-				valStab.innerText = rnd(...range.stab) + '%';
-				barStab.style.width = valStab.innerText;
+				const stabVal = rnd(...range.stab);
+				valStab.innerText = stabVal + '%';
+				barStab.style.width = stabVal + '%';       // ← числовое значение
 				barStab.className = cls ? `progress-fill ${cls}` : 'progress-fill';
 				valStab.style.color = color;
 			}
