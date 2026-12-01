@@ -1,3 +1,4 @@
+// js/ui.js
 /**
  * UI ENGINE - СИСТЕМА УПРАВЛЕНИЯ ИНТЕРФЕЙСОМ СТАНЦИИ (V6.2 - RAW MODE FIX)
  */
@@ -163,6 +164,13 @@
             const style = document.createElement('style');
             style.innerHTML = `.chat-system::before { content: "sys_terminal"; }`;
             document.head.appendChild(style);
+
+            // Статичный заголовок сектора — единственный хардкод разметки
+            const sectorTitle = document.getElementById('sector-title');
+            if (sectorTitle) sectorTitle.textContent = 'MAIN HUB // SECTOR 03';
+
+            // Титул вкладки браузера
+            document.title = 'STATION "SIGNAL-9"';
         }
         // -----------------------------------------
 
