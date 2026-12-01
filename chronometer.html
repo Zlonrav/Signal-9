@@ -640,38 +640,21 @@ body.tools-page {
                 return String(num).padStart(size, '0');
             }
 
-            // Синтезатор короткого радиоимпульса пульсара при включении аудиодатчиков
-            let audioCtx = null;
-            let audioEnabled = false;
-            const audioToggleBtn = document.getElementById('audio-toggle');
-            if (audioToggleBtn) {
-                audioToggleBtn.addEventListener('click', () => {
-                    audioEnabled = !audioEnabled;
-                    if (audioEnabled && !audioCtx) {
-                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    }
-                    const iconEl = document.getElementById('audio-status-icon');
-                    const statusEl = document.getElementById('audio-status');
-                    if (iconEl) iconEl.textContent = audioEnabled ? '●' : '○';
-                    if (statusEl) statusEl.textContent = audioEnabled ? 'АУДИОДАТЧИКИ: ВКЛ' : 'АУДИОДАТЧИКИ: ВЫКЛ';
-                });
-            }
-
-            function playPulsarBeep() {
-                if (!audioEnabled || !audioCtx) return;
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.045);
-                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.045);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.05);
-            }
+			function playPulsarBeep() {
+				if (!window.audioCtx || window.isMuted) return;
+				if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+				const osc = window.audioCtx.createOscillator();
+				const gain = window.audioCtx.createGain();
+				osc.type = 'sine';
+				osc.frequency.setValueAtTime(880, window.audioCtx.currentTime);
+				osc.frequency.exponentialRampToValueAtTime(220, window.audioCtx.currentTime + 0.045);
+				gain.gain.setValueAtTime(0.06, window.audioCtx.currentTime);
+				gain.gain exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.045);
+				osc.connect(gain);
+				gain.connect(window.audioCtx.destination);
+				osc.start();
+				osc.stop(window.audioCtx.currentTime + 0.05);
+			}
 
             function getPulsarDateTime(nowMs = Date.now()) {
                 const elapsedMs = Math.max(0, nowMs - EPOCH_ZERO_MS);
