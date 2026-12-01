@@ -142,7 +142,7 @@
                 { text: "> DATA STREAM RECEIVED", type: "ok" },
                 { text: "> KERNEL INTEGRITY OK", type: "ok" }
             ];
-            bootLog.forEach((msg, i) => setTimeout(() => addLog(msg.text, msg.type), i * 120));
+            bootLog.forEach(msg => addLog(msg.text, msg.type));
 
             if (!window.osMonitorInterval) {
                 window.osMonitorInterval = setInterval(updateStats, 1500);
