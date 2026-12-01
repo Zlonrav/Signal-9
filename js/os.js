@@ -351,12 +351,41 @@
 
         // --- 7. МОНИТОРИНГ ---
         function startMonitorLoop() {
-            for(let i=0; i<20; i++) addLog("> SYS_MONITOR: BACKGROUND PROCESS OK");
-            
+            // Стартовый журнал: правдоподобная загрузка вместо монотонной ленты
+            const bootLog = [
+                { text: "> BOOTING KERNEL v9.4.2...", type: "" },
+                { text: "> MOUNTING STORAGE ARRAY... OK", type: "" },
+                { text: "> LOADING DRIVER: QUANTUM BUS 0x7F", type: "" },
+                { text: "> CALIBRATING SECTOR 07... OK", type: "" },
+                { text: "> CHECKING MEMORY BLOCKS... OK", type: "ok" },
+                { text: "> KERNEL INTEGRITY OK", type: "ok" },
+                { text: "> SCANNING FOR ANOMALIES...", type: "" },
+                { text: "> DATA STREAM RECEIVED", type: "ok" },
+                { text: "> SYNCING CHRONOMETER... OK", type: "" },
+                { text: "> AUTH SERVICE: STANDBY", type: "" },
+                { text: "> TELEMETRY LINK: NOMINAL", type: "" },
+                { text: "> ARCHIVE BUFFER: 62% USED", type: "" },
+                { text: "> KERNEL INTEGRITY OK", type: "ok" },
+                { text: "> CALIBRATING SECTOR 07... OK", type: "" },
+                { text: "> CHECKING MEMORY BLOCKS... OK", type: "ok" },
+                { text: "> OS READY. AWAITING OPERATOR INPUT.", type: "ok" },
+                { text: "> SYS_MONITOR: BACKGROUND PROCESS OK", type: "" },
+                { text: "> SYS_MONITOR: BACKGROUND PROCESS OK", type: "" },
+                { text: "> DATA STREAM RECEIVED", type: "ok" },
+                { text: "> KERNEL INTEGRITY OK", type: "ok" }
+            ];
+
+            // Перемешиваем журнал: при каждом открытии лента другая
+            for (let i = bootLog.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [bootLog[i], bootLog[j]] = [bootLog[j], bootLog[i]];
+            }
+            bootLog.forEach(msg => addLog(msg.text, msg.type));
+
             if (!window.osMonitorInterval) {
                 window.osMonitorInterval = setInterval(updateStats, 1500);
-                updateStats(); 
-                
+                updateStats();
+
                 const logMessages = [
                     { text: "> CALIBRATING SECTOR 07...", type: "" },
                     { text: "> CHECKING MEMORY BLOCKS...", type: "" },
