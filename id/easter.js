@@ -1,6 +1,7 @@
 (function () {
     // ═══ ЛОГ ЛОКАЛЬНОГО ДАМПА: только вне сервера станции ═══
-    const IS_LOCAL = location.hostname !== 'signal-9.ru';
+    const IS_LOCAL = location.protocol === 'file:'
+        && (location.pathname.split('/').pop() || '').toLowerCase() === 'os_core.html';
 
     const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
     const CMD = 'chrono --bttf id 3373';          // копируется только это
@@ -136,7 +137,6 @@
         observer.observe(box, { childList: true });
         return true;
     }
-
     if (IS_LOCAL) {
         // [DUMP] Локальная копия: языковые модули загружены с дампом
         localStorage.setItem('s9_lang_human', 'true');
