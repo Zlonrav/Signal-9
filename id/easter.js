@@ -33,7 +33,7 @@
             line.appendChild(cmd);
 
             line.style.cursor = 'pointer';
-            line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
+            //line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
             line.addEventListener('click', () => {
                 copyText(CMD);
                 line.textContent = usePrefix + 'console chrono --bttf id 3373';
