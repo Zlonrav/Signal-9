@@ -185,7 +185,7 @@
                 ctx.fillStyle = '#00ff44';
                 ctx.font = '16px Michroma';
                 ctx.textAlign = 'center';
-                ctx.fillText('СИНХРОНИЗИРОВАНО', W/2, 30);
+                ctx.fillText('', W/2, 30);
                 ctx.textAlign = 'left';
             }
 
