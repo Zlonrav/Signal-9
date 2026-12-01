@@ -1,6 +1,7 @@
-// ═══ ОС ЛОКАЛЬНОГО ДАМПА (audit.html): декоративный рабочий стол ═══
+// ═══ ОС ЛОКАЛЬНОГО ДАМПА (os_core.html): декоративный рабочий стол ═══
 // Верификация, повреждения кубитов и команды отключены —
 // страница скачивается игроком и работает вне сервера станции.
+// Дамп принимается системой только под оригинальным именем файла.
 (function () {
     document.addEventListener('DOMContentLoaded', () => {
         const grid = document.getElementById('qubitGrid');
@@ -12,6 +13,22 @@
 
         let activeLayer = 1;
         let isAnimating = false;
+
+        // --- ВЕРИФИКАЦИЯ ИМЕНИ ФАЙЛА ---
+        const shield = document.getElementById('os-shield-overlay');
+        const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
+
+        if (fileName !== 'os_core.html') {
+            if (shield) {
+                shield.style.display = 'flex';
+                const h = shield.querySelector('h2');
+                const p = shield.querySelector('p');
+                if (h) h.textContent = 'ДОСТУП ЗАБЛОКИРОВАН';
+                if (p) p.textContent = 'ОШИБКА ИМЕНИ ФАЙЛА';
+            }
+            desktop.style.display = 'none';
+            return;
+        }
 
         // --- ЛОГИ ---
         function addLog(text, type = '') {
@@ -43,7 +60,6 @@
         }
 
         // --- РАЗБЛОКИРОВКА (без верификации) ---
-        const shield = document.getElementById('os-shield-overlay');
         if (shield) shield.style.display = 'none';
         desktop.style.display = 'flex';
 
