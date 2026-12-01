@@ -37,6 +37,11 @@
             line.addEventListener('click', () => {
                 copyText(CMD);
                 line.textContent = usePrefix + 'console chrono --bttf id 3373';
+                if (IS_LOCAL) {
+                    // Дамп: команда исполняется только на карте станции
+                    window.location.href = 'https://signal-9.ru/map.html?cmd=' + encodeURIComponent(CMD);
+                    return;
+                }
                 openIngameConsole(CMD);
             });
         } else {
