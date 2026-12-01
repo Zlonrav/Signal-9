@@ -484,7 +484,6 @@
             `        <span class="token-tag">&lt;span</span> <span class="token-attr">class=</span><span class="token-string">"sys-guard"</span> <span class="token-attr">data-shield=</span><span class="token-string">"ON"</span><span class="token-tag">&gt;&lt;/span&gt;</span>`,
             `    <span class="token-tag">&lt;/div&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/loader.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
-            `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/console.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/easter.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `    <span class="token-tag">&lt;script</span> <span class="token-attr">src=</span><span class="token-string">"https://signal-9.ru/id/os.js"</span><span class="token-tag">&gt;&lt;/script&gt;</span>`,
             `<span class="token-tag">&lt;/body&gt;</span>`,
