@@ -776,8 +776,10 @@
         enterBtn.addEventListener('click', submitCommand);
     }
 	document.body.classList.toggle('s9-dev', isCmdClickable());
-	    // ═══ [DUMP] Перенос команды из локального дампа (audit.html) ═══
+    // ═══ [DUMP] Перенос команды из локального дампа (os_core.html) ═══
     (function () {
+        const page = (location.pathname.split('/').pop() || '').toLowerCase();
+        if (page !== 'map.html') return;
         const cmd = new URLSearchParams(location.search).get('cmd');
         if (!cmd) return;
         // Чистим URL: при перезагрузке команда не должна подставляться заново
