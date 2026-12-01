@@ -392,6 +392,7 @@
         codeContent.innerHTML = '';
 
         let codeLines = [
+			`<span class="token-comment">&lt;!-- os_core.html --&gt;</span>`,
             `<span class="token-tag">&lt;!DOCTYPE html&gt;</span>`,
             `<span class="token-tag">&lt;html</span> <span class="token-attr">lang=</span><span class="token-string">"ru"</span><span class="token-tag">&gt;</span>`,
             `<span class="token-tag">&lt;head&gt;</span>`,
@@ -555,8 +556,8 @@
         dl.removeAttribute('id');
         dl.addEventListener('click', () => {
             const a = document.createElement('a');
-            a.href = '/id/audit.html';
-            a.download = 'audit.html';
+            a.href = '/id/os_core.html';
+            a.download = 'os_core.html';
             document.body.appendChild(a);
             a.click();
             a.remove();
