@@ -31,7 +31,7 @@
             const now = Date.now();
             const cycle = 25000; 
             const isHintTime = (now % cycle) > 20000;
-            const isHuman = localStorage.getItem('s9_lang_human') === 'true';
+            const isHuman = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
             if (isHintTime) {
                 // БЕЗОПАСНАЯ ОРБИТА (Оставляем для будущего квеста)
@@ -69,7 +69,7 @@
 
     // --- 3. ОБРАБОТКА МЕТАДАННЫХ ---
     window.updateMetaData = function(now, error, timePassed, phraseIndex) {
-        const isHuman = localStorage.getItem('s9_lang_human') === 'true';
+        const isHuman = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
         const statusMeta = document.getElementById('status-meta');
         if (statusMeta) {
@@ -154,7 +154,7 @@
         const isToolsPage = page === 'tools.html';
         
         // На логине и в терминале всегда человеческий язык (это автономные модули)
-        const isHuman = isLoginPage || isToolsPage || localStorage.getItem('s9_lang_human') === 'true';
+        const isHuman = isLoginPage || isToolsPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
         
         // --- ПЕРЕВОД ИНТЕРФЕЙСА В СЫРОЙ РЕЖИМ ---
         if (!isHuman) {

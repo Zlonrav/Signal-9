@@ -58,8 +58,8 @@
         }
 		
 		// --- ВОССТАНОВЛЕНИЕ СИНХРОНИЗАЦИИ ПОСЛЕ ПЕРЕЗАГРУЗКИ ---
-		if (localStorage.getItem('s9_telemetry_calibrated') === 'true') {
-			const savedRef = JSON.parse(localStorage.getItem('s9_telemetry_ref') || 'null');
+		if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') {
+			const savedRef = JSON.parse(localStorage.getItem('s9_data_telemetry_ref') || 'null');
 			if (savedRef) {
 				Object.assign(reference, savedRef);
 				for (const key in waves) {
@@ -206,8 +206,8 @@
 					const successMsg = `<span class="ok">[УСПЕХ] ВСЕ ВОЛНЫ СИНХРОНИЗИРОВАНЫ.</span>`;
 					addLog(successMsg, "ok");
 					if (window.printToConsole) window.printToConsole(successMsg, 'ok');
-					localStorage.setItem('s9_telemetry_calibrated', 'true');
-					localStorage.setItem('s9_telemetry_ref', JSON.stringify(reference));
+					localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
+					localStorage.setItem('s9_data_telemetry_ref', JSON.stringify(reference));
 					setTimeout(() => { location.reload(); }, 1500);
 				}
             }
@@ -361,7 +361,7 @@
         window.cheatResetTelemetry = function() {
             // Сбрасываем флаг победы
             isSolved = false;
-            localStorage.removeItem('s9_telemetry_calibrated');
+            localStorage.removeItem('s9_flag_quest_telemetry_calibrated');
             
             // Перегенерируем эталон (белую волну)
             reference.freq = Math.floor(Math.random() * 30) + 20;

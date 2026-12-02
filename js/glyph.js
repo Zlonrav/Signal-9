@@ -88,7 +88,7 @@ window.renderSmoothPath = function(pathId, indices, isContinuing = false) {
 // Функция для генерации недешифрованного текста (Подменная соль)
 function getWrongLabel(word) {
     // 1. Если правильная соль уже найдена (глобальный фикс), возвращаем всё как есть
-    if (localStorage.getItem('s9_salt_found') === 'true') return word;
+    if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') return word;
 
     // 2. Если слово есть в VOCABULARY (эталонная выборка), оно не шифруется, 
     // так как физически записано в памяти терминала.

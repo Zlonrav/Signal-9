@@ -42,7 +42,7 @@
         }
 
         // --- 1. ВЕРИФИКАЦИЯ ---
-        const isCaptchaPassed = localStorage.getItem('s9_os_captcha') === 'true';
+        const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
         const shield = document.getElementById('os-shield-overlay');
 
         if (isCaptchaPassed) {
@@ -58,7 +58,7 @@
         function initGame() {
             if (!grid) return;
             
-            let savedData = localStorage.getItem('s9_os_qubits_data');
+            let savedData = localStorage.getItem('s9_data_os_qubits_data');
             if (savedData) {
                 qubits = JSON.parse(savedData);
             } else {
@@ -120,7 +120,7 @@
         }
 
         function saveState() {
-            localStorage.setItem('s9_os_qubits_data', JSON.stringify(qubits));
+            localStorage.setItem('s9_data_os_qubits_data', JSON.stringify(qubits));
         }
 
         // --- 3. ОТРИСОВКА ---
@@ -223,7 +223,7 @@
                 
                 // Пауза 2 секунды перед EDR
                 setTimeout(() => { 
-                    localStorage.setItem('s9_edr_os_trigger', 'true');
+                    localStorage.setItem('s9_flag_temp_edr_os_trigger', 'true');
                     window.location.href = 'edr.html'; 
                 }, 2000);
             }

@@ -37,11 +37,11 @@
         }
 
         // Проверяем, починено ли ядро
-        const isCoreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+        const isCoreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
 
 		// --- ДИНАМИЧЕСКИЕ ПОКАЗАТЕЛИ ЯДРА ---
-		const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-		const coreTimerStart = localStorage.getItem('s9_core_timer_start');
+		const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+		const coreTimerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
 		const coreState = isCoreFixed ? 'fixed' : (coreOverheated ? 'critical' : (coreTimerStart ? 'cooling' : 'critical'));
 
 		const RANGES = {
@@ -83,8 +83,8 @@
 			coolingLine.className = 'log-line';
 			logBox.appendChild(coolingLine);
 			const updateCooling = () => {
-				const start = localStorage.getItem('s9_core_timer_start');
-				if (!start || localStorage.getItem('s9_core_fixed') === 'true') return;
+				const start = localStorage.getItem('s9_flag_temp_core_timer_start');
+				if (!start || localStorage.getItem('s9_flag_quest_core_fixed') === 'true') return;
 				const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(start, 10)));
 				coolingLine.innerText = `> COOLING: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
 			};
@@ -198,7 +198,7 @@
 
         // 3. ФУНКЦИЯ ПРОВЕРКИ ВВЕДЕННОЙ СТРОКИ
         window.checkCorePosition = function(cmdStr) {
-            if (localStorage.getItem('s9_core_fixed') === 'true') {
+            if (localStorage.getItem('s9_flag_quest_core_fixed') === 'true') {
                 if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОМАНДА НЕ ТРЕБУЕТСЯ.</span>`);
                 return;
             }
@@ -247,7 +247,7 @@
 
         // 4. ФУНКЦИЯ СИНХРОНИЗАЦИИ
         window.syncCore = function() {
-            if (localStorage.getItem('s9_core_fixed') === 'true') {
+            if (localStorage.getItem('s9_flag_quest_core_fixed') === 'true') {
                 if (window.printToConsole) window.printToConsole(`<span class="ok">[OK] ЯДРО СТАБИЛЬНО. КОРРЕКТИРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
                 return;
             }
@@ -266,8 +266,8 @@
                 if (valTemp) { valTemp.innerText = "45%"; barTemp.style.width = "45%"; barTemp.className = "progress-fill"; }
                 if (valStab) { valStab.innerText = "100%"; barStab.style.width = "100%"; barStab.className = "progress-fill"; valStab.style.color = "var(--ok)"; }
 
-                localStorage.setItem('s9_core_fixed', 'true');
-                localStorage.removeItem('s9_core_overheated');
+                localStorage.setItem('s9_flag_quest_core_fixed', 'true');
+                localStorage.removeItem('s9_flag_temp_core_overheated');
                 
                 if (window.printToConsole) {
                     window.printToConsole(`<span class="ok">[УСПЕХ] ЭНЕРГОЯДРО СТАБИЛИЗИРОВАНО. ТЕЛЕМЕТРИЯ РАЗБЛОКИРОВАНА.</span>`);

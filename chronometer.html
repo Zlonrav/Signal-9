@@ -1022,8 +1022,8 @@ body.tools-page {
             const BELL_MS = 1337.3;               // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА
             const MAX_DEVIATION_BELLS = 777600;   // окно сдвига: ±1 МЕНСИС (216 SXT / 36° дуги)
             const DWELL_LIMIT_BELLS = 33;         // задержка вне настоящего
-            const OFFSET_KEY = 's9_chrono_offset';
-            const RETURN_KEY = 's9_chrono_return_at';
+            const OFFSET_KEY = 's9_data_chrono_offset';
+            const RETURN_KEY = 's9_data_chrono_return_at';
 
             function getOffsetBells() {
                 const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
@@ -1094,7 +1094,7 @@ body.tools-page {
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
-                    if (localStorage.getItem('s9_chrono_bttf') === 'true') {
+                    if (localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true') {
                         window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
                     } else {
                         window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
@@ -1108,8 +1108,8 @@ body.tools-page {
                         window.printToConsole('<span class="err">ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.</span>');
                         return;
                     }
-                    const wasUnlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
-                    localStorage.setItem('s9_chrono_bttf', 'true');
+                    const wasUnlocked = localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true';
+                    localStorage.setItem('s9_flag_quest_chrono_bttf', 'true');
                     if (!wasUnlocked) {
                         window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                     }
@@ -1119,7 +1119,7 @@ body.tools-page {
 
                 // Сдвиги
                 if (args[0] === '--back' || args[0] === '--forward') {
-                    if (localStorage.getItem('s9_chrono_bttf') !== 'true') {
+                    if (localStorage.getItem('s9_flag_quest_chrono_bttf') !== 'true') {
                         window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ФОРМАТ: chrono --bttf id XXXX</span>');
                         return;
                     }

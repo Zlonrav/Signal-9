@@ -15,7 +15,7 @@
     };
 
     function getPhraseData() {
-        const data = localStorage.getItem('s9_phrases_data');
+        const data = localStorage.getItem('s9_data_phrases_data');
         return data ? JSON.parse(data) : [];
     }
 
@@ -24,8 +24,8 @@
         const tabs = document.getElementById('archiveTabs');
         const errorScreen = document.getElementById('archiveErrorScreen');
         
-        const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
-        const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
+        const isFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
+        const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
 
         // Подпись состояния: перерисовываем ТОЛЬКО если что-то изменилось
         const phrases = getPhraseData();
@@ -33,7 +33,7 @@
             currentPage,
             isFixed,
             isCalibrated,
-            localStorage.getItem('s9_salt_found'),
+            localStorage.getItem('s9_flag_quest_salt_found'),
             phrases.map(p => p.timestamp).join(',')
         ].join('|');
         if (sig === lastRenderSig) return;
@@ -55,9 +55,9 @@
 
         // --- ЛОГИКА ЗАВЕРШЕНИЯ ТЕСТА ---
         if (isCalibrated && !isFixed) {
-            const baseline = parseInt(localStorage.getItem('s9_archive_baseline_count') || '1', 10);
+            const baseline = parseInt(localStorage.getItem('s9_data_archive_baseline_count') || '1', 10);
             if (phrases.length >= baseline + 2) {
-                localStorage.setItem('s9_archive_fixed', 'true');
+                localStorage.setItem('s9_flag_quest_archive_fixed', 'true');
                 setTimeout(() => { location.reload(); }, 1000);
             }
         }
@@ -69,7 +69,7 @@
         let currentList = (currentPage === 1) ? buffer1 : buffer2;
 
         // --- ПРОВЕРКА СЕКТОРА ВЕРИФИКАЦИИ ---
-        const isSaltFound = localStorage.getItem('s9_salt_found') === 'true';
+        const isSaltFound = localStorage.getItem('s9_flag_quest_salt_found') === 'true';
         
         if (currentPage === 2 && !isSaltFound) {
             // Если замок уже отрисован, просто выходим, чтобы не пересоздавать DOM
@@ -159,7 +159,7 @@
         const timerEl = document.getElementById('timer');
         if (!timerEl) return;
 
-        const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
+        const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
         
         if (!isCalibrated) {
             timerEl.innerText = "ОЖИДАНИЕ КАЛИБРОВКИ ПАМЯТИ...";

@@ -44,7 +44,7 @@ const CHAT_DATABASE = {
     function getActiveData() {
         const page = window.location.pathname.split('/').pop() || 'index.html';
         const isLoginPage = page === 'login.html';
-        const isHuman = isLoginPage || localStorage.getItem('s9_lang_human') === 'true';
+        const isHuman = isLoginPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
         if (page === 'index.html' && !isHuman) return CHAT_DATABASE['index.html'];
         
@@ -58,10 +58,10 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'map.html') {
-            const osFixed = localStorage.getItem('s9_os_fixed') === 'true';
-            const archiveFixed = localStorage.getItem('s9_archive_fixed') === 'true';
-            const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
+            const archiveFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
+            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
 
             if (archiveFixed && !osFixed) {
                 return [
@@ -100,7 +100,7 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'tools.html') {
-            const isAccessGranted = localStorage.getItem('s9_access_granted') === 'true';
+            const isAccessGranted = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
             
             if (!isAccessGranted) {
                 return [
@@ -110,9 +110,9 @@ const CHAT_DATABASE = {
                 ];
             }
 
-            const isTraining = localStorage.getItem('s9_archive_training') === 'true';
-            const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
-            const isSuccessRead = localStorage.getItem('s9_read_success_tools') === 'true';
+            const isTraining = localStorage.getItem('s9_flag_temp_archive_training') === 'true';
+            const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
+            const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_tools') === 'true';
 
             if (isTraining) {
                 return [
@@ -137,9 +137,9 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'archive.html') {
-            const isCalibrated = localStorage.getItem('s9_archive_calibrated') === 'true';
-            const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
-            const isSuccessRead = localStorage.getItem('s9_read_success_archive') === 'true';
+            const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
+            const isFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
+            const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_archive') === 'true';
 
             // 1. Архив сломан (требуется обучение)
             if (!isCalibrated && !isFixed) {
@@ -173,7 +173,7 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'os.html') {
-            const isCaptchaPassed = localStorage.getItem('s9_os_captcha') === 'true';
+            const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
 
             if (!isCaptchaPassed) {
                 return [
@@ -182,7 +182,7 @@ const CHAT_DATABASE = {
                 ];
             }
 
-            const qubitsData = JSON.parse(localStorage.getItem('s9_os_qubits_data') || '{}');
+            const qubitsData = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || '{}');
             let broken = 0, warning = 0, ent = 0;
 
             if (qubitsData && qubitsData[1]) {
@@ -221,8 +221,8 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'telemetry.html') {
-            const isFixed = localStorage.getItem('s9_telemetry_calibrated') === 'true';
-            const isSuccessRead = localStorage.getItem('s9_read_success_telemetry') === 'true';
+            const isFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
+            const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_telemetry') === 'true';
 
             if (isFixed) {
                 if (!isSuccessRead) {
@@ -243,8 +243,8 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'core.html') {
-            const isFixed = localStorage.getItem('s9_core_fixed') === 'true';
-            const isSuccessRead = localStorage.getItem('s9_read_success_core') === 'true';
+            const isFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
+            const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_core') === 'true';
 
             if (isFixed) {
                 if (!isSuccessRead) {
@@ -339,7 +339,7 @@ const CHAT_DATABASE = {
         let page = window.location.pathname.split('/').pop() || 'index.html';
         
         if (page === 'archive.html') {
-            const isFixed = localStorage.getItem('s9_archive_fixed') === 'true';
+            const isFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             if (window.lastArchiveFixedState !== isFixed) {
                 window.currentChatStep = 0;
                 window.lastArchiveFixedState = isFixed;
@@ -348,9 +348,9 @@ const CHAT_DATABASE = {
 
         if (page === 'tools.html') {
             const toolsState = [
-                localStorage.getItem('s9_archive_training') === 'true' ? 'T' : '-',
-                localStorage.getItem('s9_archive_calibrated') === 'true' ? 'C' : '-',
-                localStorage.getItem('s9_read_success_tools') === 'true' ? 'R' : '-'
+                localStorage.getItem('s9_flag_temp_archive_training') === 'true' ? 'T' : '-',
+                localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true' ? 'C' : '-',
+                localStorage.getItem('s9_flag_tech_read_success_tools') === 'true' ? 'R' : '-'
             ].join('');
             if (window.lastToolsChatState !== toolsState) {
                 window.currentChatStep = 0;
@@ -359,8 +359,8 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'map.html') {
-            const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
             let status = 'WAIT';
             if (coreOverheated && !coreFixed) status = 'ERROR';
             if (coreFixed) status = 'FIXED';
@@ -382,10 +382,10 @@ const CHAT_DATABASE = {
             isTyping = false;
         } else {
             if (page === 'map.html') {
-                const osFixed = localStorage.getItem('s9_os_fixed') === 'true';
-                const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-                const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
-                const timerStart = localStorage.getItem('s9_core_timer_start');
+                const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
+                const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+                const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
+                const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
 
                 if (osFixed && !coreOverheated && !coreFixed && timerStart) {
 					const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
@@ -447,30 +447,30 @@ const CHAT_DATABASE = {
                 
                 // --- УСТАНОВКА ФЛАГОВ ПРОЧТЕНИЯ ---
                 if (window.currentChatStep === data.length) {
-                    if (page === 'tools.html' && localStorage.getItem('s9_archive_calibrated') === 'true') localStorage.setItem('s9_read_success_tools', 'true');
-                    if (page === 'archive.html' && localStorage.getItem('s9_archive_fixed') === 'true') localStorage.setItem('s9_read_success_archive', 'true');
-                    if (page === 'os.html' && localStorage.getItem('s9_os_fixed') === 'true') localStorage.setItem('s9_read_success_os', 'true');
-                    if (page === 'telemetry.html' && localStorage.getItem('s9_telemetry_calibrated') === 'true') localStorage.setItem('s9_read_success_telemetry', 'true');
-                    if (page === 'core.html' && localStorage.getItem('s9_core_fixed') === 'true') localStorage.setItem('s9_read_success_core', 'true');
+                    if (page === 'tools.html' && localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true') localStorage.setItem('s9_flag_tech_read_success_tools', 'true');
+                    if (page === 'archive.html' && localStorage.getItem('s9_flag_quest_archive_fixed') === 'true') localStorage.setItem('s9_flag_tech_read_success_archive', 'true');
+                    if (page === 'os.html' && localStorage.getItem('s9_flag_quest_os_fixed') === 'true') localStorage.setItem('s9_flag_tech_read_success_os', 'true');
+                    if (page === 'telemetry.html' && localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') localStorage.setItem('s9_flag_tech_read_success_telemetry', 'true');
+                    if (page === 'core.html' && localStorage.getItem('s9_flag_quest_core_fixed') === 'true') localStorage.setItem('s9_flag_tech_read_success_core', 'true');
                 }
                 // ----------------------------------
 
                 if (page === 'index.html' && window.currentChatStep === data.length) {
-                    if (localStorage.getItem('s9_lang_human') !== 'true') {
+                    if (localStorage.getItem('s9_flag_quest_lang_human') !== 'true') {
                         window.dispatchEvent(new CustomEvent('autoOpenConsole'));
                     }
                 }
 
                 // Запускаем таймер ДО обновления вопроса
                 if (page === 'map.html' && window.currentChatStep === data.length) {
-                    localStorage.setItem('s9_map_visited', 'true');
+                    localStorage.setItem('s9_flag_quest_map_visited', 'true');
                     
-                    const osFixed = localStorage.getItem('s9_os_fixed') === 'true';
-                    const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-                    const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+                    const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
+                    const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+                    const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
                     
-                    if (osFixed && !coreOverheated && !coreFixed && !localStorage.getItem('s9_core_timer_start')) {
-                        localStorage.setItem('s9_core_timer_start', Date.now().toString());
+                    if (osFixed && !coreOverheated && !coreFixed && !localStorage.getItem('s9_flag_temp_core_timer_start')) {
+                        localStorage.setItem('s9_flag_temp_core_timer_start', Date.now().toString());
                     }
                 }
 
@@ -489,10 +489,10 @@ const CHAT_DATABASE = {
     setInterval(() => {
         const page = window.location.pathname.split('/').pop() || 'index.html';
         if (page === 'map.html') {
-            const osFixed = localStorage.getItem('s9_os_fixed') === 'true';
-            const coreOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
-            const timerStart = localStorage.getItem('s9_core_timer_start');
+            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
+            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
+            const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
             
             if (osFixed && !coreOverheated && !coreFixed && timerStart) {
                 const timerEl = document.getElementById('cooling-timer');
@@ -503,8 +503,8 @@ const CHAT_DATABASE = {
 						timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
 						
 						if (remaining <= 0) {
-                        localStorage.setItem('s9_core_overheated', 'true');
-                        localStorage.removeItem('s9_core_timer_start');
+                        localStorage.setItem('s9_flag_temp_core_overheated', 'true');
+                        localStorage.removeItem('s9_flag_temp_core_timer_start');
                         location.reload();
                     }
                 }
@@ -515,9 +515,9 @@ const CHAT_DATABASE = {
 setInterval(() => {
     const timerEl = document.getElementById('cooling-timer');
     if (!timerEl) return;
-    const timerStart = localStorage.getItem('s9_core_timer_start');
+    const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
     if (!timerStart) return;
-    if (localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true') return;
+    if (localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true') return;
     const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
     timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
 }, 50);

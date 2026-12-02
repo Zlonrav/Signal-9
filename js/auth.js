@@ -1,5 +1,5 @@
 (function() {
-    const hasAccess = localStorage.getItem('s9_access_granted') === 'true';
+    const hasAccess = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
     const path = window.location.pathname;
 
     const isLoginPage = path.includes('login.html');
@@ -16,7 +16,7 @@
     }
 
     // Проверка «тюрьмы» EDR
-    const isEdrLocked = localStorage.getItem('s9_edr_os_trigger') === 'true' || localStorage.getItem('s9_edr_gateway_trigger') === 'true';
+    const isEdrLocked = localStorage.getItem('s9_flag_temp_edr_os_trigger') === 'true' || localStorage.getItem('s9_flag_temp_edr_gateway_trigger') === 'true';
     
     // Если EDR заблокирован, а игрок пытается открыть любую страницу, кроме EDR и логина — возвращаем его
     if (isEdrLocked && !isEdrPage && !isLoginPage) {
@@ -28,13 +28,13 @@
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'map.html':         () => localStorage.getItem('s9_lang_human') === 'true',
-        'archive.html':     () => localStorage.getItem('s9_map_visited') === 'true',
-        'os.html':          () => localStorage.getItem('s9_archive_fixed') === 'true',
-        'core.html':        () => localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true',
-        'telemetry.html':   () => localStorage.getItem('s9_core_fixed') === 'true',
-        'chronometer.html': () => localStorage.getItem('s9_chrono_bttf') === 'true',
-        'gateway.html':     () => localStorage.getItem('s9_edr_gateway_passed') === 'true'
+        'map.html':         () => localStorage.getItem('s9_flag_quest_lang_human') === 'true',
+        'archive.html':     () => localStorage.getItem('s9_flag_quest_map_visited') === 'true',
+        'os.html':          () => localStorage.getItem('s9_flag_quest_archive_fixed') === 'true',
+        'core.html':        () => localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
+        'telemetry.html':   () => localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
+        'chronometer.html': () => localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true',
+        'gateway.html':     () => localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true'
     };
 
     if (routeRequirements[page] && !routeRequirements[page]()) {

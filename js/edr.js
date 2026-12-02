@@ -3,10 +3,10 @@
     const content = document.getElementById('edrContent');
     const terminalWrapper = document.querySelector('.terminal-wrapper'); // Наш контейнер-рамка
     
-    const osPassed = localStorage.getItem('s9_edr_os_passed') === 'true';
-    const gatewayPassed = localStorage.getItem('s9_edr_gateway_passed') === 'true';
-    const osTrigger = localStorage.getItem('s9_edr_os_trigger') === 'true';
-    const gatewayTrigger = localStorage.getItem('s9_edr_gateway_trigger') === 'true';
+    const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
+    const gatewayPassed = localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true';
+    const osTrigger = localStorage.getItem('s9_flag_temp_edr_os_trigger') === 'true';
+    const gatewayTrigger = localStorage.getItem('s9_flag_temp_edr_gateway_trigger') === 'true';
 
     if (window.edrScanInterval) clearInterval(window.edrScanInterval);
     if (window.edrLogInterval) clearInterval(window.edrLogInterval);
@@ -146,12 +146,12 @@
                     currentLevel++;
                     setTimeout(() => generateLevel(currentLevel), 1000);
                 } else {
-                    localStorage.setItem('s9_edr_os_passed', 'true');
-                    localStorage.removeItem('s9_edr_os_trigger');
-                    localStorage.setItem('s9_os_fixed', 'true');
+                    localStorage.setItem('s9_flag_quest_edr_os_passed', 'true');
+                    localStorage.removeItem('s9_flag_temp_edr_os_trigger');
+                    localStorage.setItem('s9_flag_quest_os_fixed', 'true');
                     
                     // Лечим текущую структуру кубитов, сохраняя позиции серых
-                    let currentQubits = JSON.parse(localStorage.getItem('s9_os_qubits_data') || 'null');
+                    let currentQubits = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || 'null');
                     if (currentQubits) {
                         for (let l = 1; l <= 5; l++) {
                             for (let r = 1; r <= 5; r++) {
@@ -162,7 +162,7 @@
                                 }
                             }
                         }
-                        localStorage.setItem('s9_os_qubits_data', JSON.stringify(currentQubits));
+                        localStorage.setItem('s9_data_os_qubits_data', JSON.stringify(currentQubits));
                     }
 
                     if (window.printToConsole) window.printToConsole(`<span class="ok">> ВСЕ ТЕСТЫ ПРОЙДЕНЫ. ВОЗВРАТ В ОС...</span>`);
@@ -217,8 +217,8 @@
             log.scrollTop = log.scrollHeight;
 
             if (exact === 5) {
-                localStorage.setItem('s9_edr_gateway_passed', 'true');
-                localStorage.removeItem('s9_edr_gateway_trigger');
+                localStorage.setItem('s9_flag_quest_edr_gateway_passed', 'true');
+                localStorage.removeItem('s9_flag_temp_edr_gateway_trigger');
                 content.innerHTML = `<h2 style="color: #00ff44;">ШЛЮЗ РАЗБЛОКИРОВАН</h2><p>Возврат на Карту...</p>`;
                 setTimeout(() => { window.location.href = 'map.html'; }, 2000);
             } else {
@@ -284,7 +284,7 @@
         // --- СЧЁТЧИКИ С СОХРАНЕНИЕМ: НЕ СБРАСЫВАЮТСЯ ПРИ ПОВТОРНОМ ВИЗИТЕ ---
         let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
         try {
-            const saved = JSON.parse(localStorage.getItem('s9_edr_stats') || 'null');
+            const saved = JSON.parse(localStorage.getItem('s9_data_edr_stats') || 'null');
             if (saved && typeof saved.scanned === 'number') {
                 stats = { scanned: saved.scanned, threats: saved.threats || 0, cleared: saved.cleared || 0, last_seen: saved.last_seen || 0 };
             }
@@ -304,8 +304,8 @@
         }
         stats.last_seen = Date.now();
 
-        if (!localStorage.getItem('s9_edr_stats')) {
-            localStorage.setItem('s9_edr_stats', JSON.stringify(stats)); // флаг первого посещения
+        if (!localStorage.getItem('s9_data_edr_stats')) {
+            localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats)); // флаг первого посещения
         }
 
         let lastSave = 0;
@@ -314,11 +314,11 @@
             if (now - lastSave < 5000) return;
             lastSave = now;
             stats.last_seen = now;
-            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+            localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
         }
         window.addEventListener('beforeunload', () => {
             stats.last_seen = Date.now();
-            localStorage.setItem('s9_edr_stats', JSON.stringify(stats));
+            localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
         });
 
         // --- ФОРМАТ: МАКСИМУМ 4 СИМВОЛА ---

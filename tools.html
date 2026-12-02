@@ -247,7 +247,7 @@
                 if (!dot) return;
                 dot.classList.add('active');
                 // Показываем номера в режиме "Текст" ИЛИ в режиме обучения
-                if (!isReadMode || localStorage.getItem('s9_archive_training') === 'true') {
+                if (!isReadMode || localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
                     dot.classList.add('show-order');
                     const lbl = dot.querySelector('.dot-order');
                     if (lbl) lbl.innerText = order + 1;
@@ -260,13 +260,13 @@
                 const foundWord = dictionary[key];
 
                 // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА (Проверка нарисованного глифа) ---
-                if (localStorage.getItem('s9_archive_training') === 'true') {
+                if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
                     // Блокируем клики, если идет пауза после успеха
                     if (window.isTrainingSuccessAnimating) return;
 
                     if (foundWord && TRAINING_WORDS.includes(foundWord)) {
                         // Нарисовали слово из обучающего списка
-                        if (localStorage.getItem('s9_glyph_' + foundWord) === 'true') {
+                        if (localStorage.getItem('s9_flag_quest_glyph_' + foundWord) === 'true') {
                             statusLabel.innerText = `"${foundWord}" - ИЗУЧЕНО`;
                             statusLabel.style.color = "#ffaa00";
                             
@@ -284,13 +284,13 @@
                             }, 3000);
                         } else {
                             // Слово верное и еще не изучено — Засчитываем!
-                            localStorage.setItem('s9_glyph_' + foundWord, 'true');
+                            localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
                             window.isTrainingSuccessAnimating = true;
                             
                             // Считаем, сколько всего изучено
                             let learnedCount = 0;
                             TRAINING_WORDS.forEach(w => {
-                                if (localStorage.getItem('s9_glyph_' + w) === 'true') learnedCount++;
+                                if (localStorage.getItem('s9_flag_quest_glyph_' + w) === 'true') learnedCount++;
                             });
 
                             if (learnedCount >= 5) {
@@ -301,9 +301,9 @@
                                 // Даем паузу 1.5 секунды, чтобы игрок увидел результат
                                 const token = trainingToken;
                                 setTimeout(() => {
-                                    localStorage.setItem('s9_archive_calibrated', 'true');
-                                    localStorage.setItem('s9_read_success_tools', 'true'); 
-                                    localStorage.removeItem('s9_archive_training');
+                                    localStorage.setItem('s9_flag_quest_archive_calibrated', 'true');
+                                    localStorage.setItem('s9_flag_tech_read_success_tools', 'true'); 
+                                    localStorage.removeItem('s9_flag_temp_archive_training');
                                     document.body.classList.remove('training-mode');
                                     document.getElementById('textInput').value = '';
 
@@ -311,8 +311,8 @@
                                     const phrase1 = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                                     const now = Date.now();
                                     const phrasesData = [{ text: phrase1.join(' '), words: phrase1, timestamp: now }];
-                                    localStorage.setItem('s9_phrases_data', JSON.stringify(phrasesData));
-                                    localStorage.setItem('s9_archive_baseline_count', '1');
+                                    localStorage.setItem('s9_data_phrases_data', JSON.stringify(phrasesData));
+                                    localStorage.setItem('s9_data_archive_baseline_count', '1');
 
                                     document.getElementById('mode-switch').checked = false;
                                     document.getElementById('gen-view').classList.remove('hidden');
@@ -333,7 +333,7 @@
                                 const token = trainingToken;
                                 setTimeout(() => {
                                     if (token !== trainingToken) return; // сброс (×) — отменяем
-                                    if (localStorage.getItem('s9_archive_training') === 'true') {
+                                    if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
                                         readIndices = [];
                                         renderPath('readPath', [], false);
                                         statusLabel.innerText = "РИСУЙТЕ СЛЕДУЮЩИЙ ЭТАЛОННЫЙ ГЛИФ...";
@@ -360,7 +360,7 @@
                     statusLabel.classList.remove('error-state');
                     
                     // --- ПЕРЕДАЧА В АРХИВ ---
-                    localStorage.setItem('s9_glyph_' + foundWord, 'true'); 
+                    localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true'); 
                     
                     // --- ЛОГИКА КАЛИБРОВКИ АРХИВА (10 СЛОВ) ---
                     // Выводим зашифрованную версию слова, так как старой калибровки больше нет
@@ -429,7 +429,7 @@
                 renderPath('readPath', [], false);
                 const label = document.getElementById('statusLabel');
                 if (label) {
-                    if (localStorage.getItem('s9_archive_training') === 'true') {
+                    if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
                         label.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
                         label.style.color = "#ffaa00";
                     } else {
@@ -460,16 +460,16 @@
         updatePointsUI();
 
         // Восстановление режима обучения при перезагрузке
-        if (localStorage.getItem('s9_archive_training') === 'true') {
+        if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
             document.body.classList.add('training-mode');
             let learnedCount = 0;
             TRAINING_WORDS.forEach(w => {
-                if (localStorage.getItem('s9_glyph_' + w) === 'true') learnedCount++;
+                if (localStorage.getItem('s9_flag_quest_glyph_' + w) === 'true') learnedCount++;
             });
             
             if (learnedCount >= 5) {
-                localStorage.setItem('s9_archive_calibrated', 'true');
-                localStorage.removeItem('s9_archive_training');
+                localStorage.setItem('s9_flag_quest_archive_calibrated', 'true');
+                localStorage.removeItem('s9_flag_temp_archive_training');
                 document.body.classList.remove('training-mode');
             } else {
                 const label = document.getElementById('statusLabel');

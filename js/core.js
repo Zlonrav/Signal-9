@@ -2,7 +2,7 @@
 function update() {
     if (typeof PHRASES === 'undefined') return;
     const now = Date.now();
-    const isHuman = localStorage.getItem('s9_lang_human') === 'true'; // ПРОВЕРКА ЯЗЫКА
+    const isHuman = localStorage.getItem('s9_flag_quest_lang_human') === 'true'; // ПРОВЕРКА ЯЗЫКА
 
     const timeSec = Math.floor(now / 1000);
     const timeLeft = CYCLE_TIME - (timeSec % CYCLE_TIME);

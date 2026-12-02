@@ -39,15 +39,15 @@
         if (node.type === 'always') return 'ONLINE';
 
         if (node.type === 'archive') {
-            return localStorage.getItem('s9_archive_fixed') === 'true' ? 'ONLINE' : 'ERROR';
+            return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true' ? 'ONLINE' : 'ERROR';
         }
 
         if (node.id === 'core') {
-            const osFixed = localStorage.getItem('s9_os_fixed') === 'true';
+            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
             if (!osFixed) return 'OFFLINE'; // Ядро не может быть онлайн, пока ОС не починена
 
-            const isOverheated = localStorage.getItem('s9_core_overheated') === 'true';
-            const isFixed = localStorage.getItem('s9_core_fixed') === 'true';
+            const isOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            const isFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
 
             if (isFixed) return 'ONLINE';
             if (isOverheated) return 'ERROR';
@@ -55,21 +55,21 @@
         }
 
         if (node.type === 'os') {
-            const isArchiveFixed = localStorage.getItem('s9_archive_fixed') === 'true';
+            const isArchiveFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             if (!isArchiveFixed) return 'OFFLINE';
-            return localStorage.getItem('s9_os_fixed') === 'true' ? 'ONLINE' : 'ERROR';
+            return localStorage.getItem('s9_flag_quest_os_fixed') === 'true' ? 'ONLINE' : 'ERROR';
         }
 
         // Проверка флагов для остальных
         if (node.id === 'telemetry') {
-            const coreFixed = localStorage.getItem('s9_core_fixed') === 'true';
+            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
             if (!coreFixed) return 'OFFLINE'; // Нельзя войти, пока Ядро не починено
             
-            const isTelemetryFixed = localStorage.getItem('s9_telemetry_calibrated') === 'true';
+            const isTelemetryFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
             return isTelemetryFixed ? 'ONLINE' : 'ERROR'; // Красный, пока не синхронизировали
         }
-        if (node.id === 'edr' && localStorage.getItem('s9_os_fixed') === 'true') return 'ONLINE';
-        //if (node.id === 'gateway' && localStorage.getItem('s9_core_unlocked') === 'true') return 'ONLINE';
+        if (node.id === 'edr' && localStorage.getItem('s9_flag_quest_os_fixed') === 'true') return 'ONLINE';
+        //if (node.id === 'gateway' && localStorage.getItem('s9_flag_quest_core_unlocked') === 'true') return 'ONLINE';
         
         return 'OFFLINE';
     }
@@ -135,7 +135,7 @@
             const status = getNodeStatus(node);
             
             let isClickable = (status !== 'OFFLINE' && status !== 'WARNING');
-            if (node.id === 'archive' && localStorage.getItem('s9_map_visited') !== 'true') {
+            if (node.id === 'archive' && localStorage.getItem('s9_flag_quest_map_visited') !== 'true') {
                 isClickable = false;
             }
             
@@ -143,13 +143,13 @@
             if (isClickable) {
                 if (node.id === 'gateway') {
                     // Если шлюз разблокирован, проверяем пройден ли EDR
-                    if (localStorage.getItem('s9_edr_gateway_passed') === 'true') {
+                    if (localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true') {
                         el.href = 'gateway.html';
                     } else {
                         // Если не пройден - ставим триггер и ведем на взлом
                         el.onclick = (e) => {
                             e.preventDefault();
-                            localStorage.setItem('s9_edr_gateway_trigger', 'true');
+                            localStorage.setItem('s9_flag_temp_edr_gateway_trigger', 'true');
                             window.location.href = 'edr.html';
                         };
                     }

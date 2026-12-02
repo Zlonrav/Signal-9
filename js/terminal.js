@@ -274,19 +274,19 @@
 
     // 4. ПРОВЕРКА ДОСТУПА К МОДУЛЯМ
     function isModuleOnline(moduleId) {
-        const isAuthorized = localStorage.getItem('s9_access_granted') === 'true';
+        const isAuthorized = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
         const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 
         switch(moduleId) {
             case 'terminal': return true; 
             case 'hub':
             case 'map': return isAuthorized; 
-            case 'archive': return localStorage.getItem('s9_map_visited') === 'true' || currentPage === 'map.html';
-            case 'os': return localStorage.getItem('s9_archive_fixed') === 'true';
-            case 'edr': return localStorage.getItem('s9_os_fixed') === 'true'; 
-            case 'telemetry': return localStorage.getItem('s9_core_fixed') === 'true';
-            case 'core': return localStorage.getItem('s9_core_overheated') === 'true' || localStorage.getItem('s9_core_fixed') === 'true';
-            //case 'gateway': return localStorage.getItem('s9_core_unlocked') === 'true';
+            case 'archive': return localStorage.getItem('s9_flag_quest_map_visited') === 'true' || currentPage === 'map.html';
+            case 'os': return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
+            case 'edr': return localStorage.getItem('s9_flag_quest_os_fixed') === 'true'; 
+            case 'telemetry': return localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
+            case 'core': return localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
+            //case 'gateway': return localStorage.getItem('s9_flag_quest_core_unlocked') === 'true';
             default: return false;
         }
     }
@@ -322,10 +322,10 @@
         const isLoginPage = currentPage === 'login.html';
         const isToolsPage = currentPage === 'tools.html';
         // Разрешаем работу консоли в терминале до авторизации
-        const isHuman = isLoginPage || isToolsPage || localStorage.getItem('s9_lang_human') === 'true';
+        const isHuman = isLoginPage || isToolsPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
         
         // --- БЛОКИРОВКА НАВИГАЦИИ В EDR ---
-        const isEdrLocked = localStorage.getItem('s9_edr_os_trigger') === 'true' || localStorage.getItem('s9_edr_gateway_trigger') === 'true';
+        const isEdrLocked = localStorage.getItem('s9_flag_temp_edr_os_trigger') === 'true' || localStorage.getItem('s9_flag_temp_edr_gateway_trigger') === 'true';
         // Нормализация: 'console' — не команда, а указатель на консоль, срезаем его перед проверкой
         const navCmd = cmd.replace(/^console\s+/, '').split(' ')[0];
         if (isEdrLocked && ['hub', 'map', 'os', 'archive', 'terminal', 'core', 'gateway', 'telemetry', 'shield', 'chrono'].includes(navCmd)) {
@@ -351,7 +351,7 @@
                     break;
                 case 'system --lang human':
                     print(`<span class="ok">[СИСТЕМА] ПЕРЕВОДЧИК ЗАГРУЖЕН. ПЕРЕЗАГРУЗКА ИНТЕРФЕЙСА...</span>`);
-                    localStorage.setItem('s9_lang_human', 'true');
+                    localStorage.setItem('s9_flag_quest_lang_human', 'true');
                     setTimeout(() => { location.reload(); }, 1500);
                     break;
                 case 'login': window.location.href = 'login.html'; break;
@@ -374,7 +374,7 @@
             }
             const id = cmd.replace('login --id ', '').trim().replace('0x', '').toLowerCase();
             if (id === '7f930cb4ddb0') {
-                localStorage.setItem('s9_os_captcha', 'true');
+                localStorage.setItem('s9_flag_quest_os_captcha', 'true');
                 print(`<span class="ok">[УСПЕХ] ИДЕНТИФИКАТОР ПРИНЯТ. ДОСТУП К ЯДРУ РАЗРЕШЕН.</span>`);
                 window.dispatchEvent(new Event('unlockConsole'));
                 setTimeout(() => { location.reload(); }, 2000);
@@ -438,17 +438,17 @@
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
             }
-            if (localStorage.getItem('s9_archive_calibrated') === 'true') {
+            if (localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true') {
                 print(`<span class="err">АРХИВ УЖЕ ОБУЧЕН. КАЛИБРОВКА НЕ ТРЕБУЕТСЯ.</span>`);
                 return;
             }
-            if (localStorage.getItem('s9_archive_training') === 'true') {
+            if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
                 print(`<span class="warn">РЕЖИМ ОБУЧЕНИЯ УЖЕ АКТИВЕН.</span>`);
                 print(`ДЛЯ ПОЛУЧЕНИЯ СПИСКА ЭТАЛОННЫХ ГЛИФОВ ВВЕДИТЕ ${printCmd('archive --training word')}.`);
                 return;
             }
             
-            localStorage.setItem('s9_archive_training', 'true');
+            localStorage.setItem('s9_flag_temp_archive_training', 'true');
             window.dispatchEvent(new CustomEvent('start_archive_training'));
             
             print(`<span class="warn">[ОБУЧЕНИЕ] ИНЖЕНЕРНЫЙ ТЕРМИНАЛ ПЕРЕВЕДЁН В РЕЖИМ ОБУЧЕНИЯ.</span>`);
@@ -463,7 +463,7 @@
                 print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В ИНЖЕНЕРНОМ ТЕРМИНАЛЕ.</span>`);
                 return;
             }
-            if (localStorage.getItem('s9_archive_training') !== 'true') {
+            if (localStorage.getItem('s9_flag_temp_archive_training') !== 'true') {
                 print(`<span class="err">ОШИБКА: РЕЖИМ ОБУЧЕНИЯ НЕ АКТИВЕН.</span>`);
                 return;
             }
@@ -505,13 +505,13 @@
                 return;
             }
 
-            const unlocked = localStorage.getItem('s9_chrono_bttf') === 'true';
+            const unlocked = localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true';
 
 
             if (!unlocked) {
                 if (args[0] === '--bttf' && args[1] === 'id' && args.length === 3) {
                     if (args[2] === '3373') {
-                        localStorage.setItem('s9_chrono_bttf', 'true');
+                        localStorage.setItem('s9_flag_quest_chrono_bttf', 'true');
                         print('<span class="ok">СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                         print('МАШИНА ВРЕМЕНИ ДОСТУПНА. ВВЕДИТЕ ' + printCmd('chrono') + ' ДЛЯ ПЕРЕХОДА.');
                         if (window.s9ChronoReveal) window.s9ChronoReveal();
@@ -550,7 +550,7 @@
             const topic = cmd.split(' ')[1];
 			
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_chrono_bttf') === 'true') {
+                if (localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true') {
                     print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
                     print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
 					print(printCmd('chrono --back ins100') + '            — назад на 100 инстантов');
@@ -592,7 +592,7 @@
             }
             else if (topic === 'archive') {
                 if (!isModuleOnline('archive')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
-                if (localStorage.getItem('s9_archive_fixed') !== 'true') {
+                if (localStorage.getItem('s9_flag_quest_archive_fixed') !== 'true') {
                     print(`<span class="topic-header">[АРХИВ]</span>`);
                     print(`[ВНИМАНИЕ] БУФЕР ПЕРЕПОЛНЕН. ТРЕБУЕТСЯ ОБУЧЕНИЕ.`);
                     print(`> ${printCmd('archive --training')}`);
@@ -601,8 +601,8 @@
                 }
             } 
             else if (topic === 'os') {
-                const isCaptchaPassed = localStorage.getItem('s9_os_captcha') === 'true';
-                const isOsFixed = localStorage.getItem('s9_os_fixed') === 'true';
+                const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
+                const isOsFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
 
                 if (!isCaptchaPassed) {
                     print(`<span class="topic-header">[ОПЕРАЦИОННАЯ СИСТЕМА]</span>`);
@@ -626,8 +626,8 @@
                     print(`  Пример: os --entangle L1R1C1 L4R4C4`);
                     print(``);
                     
-                    // ВАЖНО: Флаг s9_os_move_unlocked пока неактивен (задел на будущий квест). НЕ УДАЛЯТЬ.
-                    if (localStorage.getItem('s9_os_move_unlocked') === 'true') {
+                    // ВАЖНО: Флаг s9_flag_quest_os_move_unlocked пока неактивен (задел на будущий квест). НЕ УДАЛЯТЬ.
+                    if (localStorage.getItem('s9_flag_quest_os_move_unlocked') === 'true') {
                         print(`> ${printCmd('os --move LxRxCx LxRxCx')}`);
                         print(`  Перемещение кубитов (доступно только для серых и голубых).`);
                         print(`  Пример: os --move L1R1C1 L5R5C5`);
@@ -637,7 +637,7 @@
                 }
 			} else if (topic === 'core') {
                 if (!isModuleOnline('core')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
-                if (localStorage.getItem('s9_core_fixed') !== 'true') {
+                if (localStorage.getItem('s9_flag_quest_core_fixed') !== 'true') {
                     print(`<span class="topic-header">[ЭНЕРГОЯДРО]</span>`);
                     if (!window.coreEquations) {
                         print(`[ОШИБКА] ДАННЫЕ ДАТЧИКОВ НЕДОСТУПНЫ. ВВЕДИТЕ ${printCmd('core --position sync')} ДЛЯ ПОПЫТКИ СИНХРОНИЗАЦИИ.`);
@@ -654,7 +654,7 @@
             } 
 			else if (topic === 'telemetry') {
 				if (!isModuleOnline('telemetry')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
-				if (localStorage.getItem('s9_telemetry_calibrated') !== 'true') {
+				if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') !== 'true') {
 					print(`<span class="topic-header">[ТЕЛЕМЕТРИЯ]</span>`);
 					print(`[ВНИМАНИЕ] РАССИНХРОНИЗАЦИЯ ВОЛН.`);
 					print(`> ${printCmd('telemetry --read target')} - Узнать эталон.`);
