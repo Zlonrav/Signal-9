@@ -431,7 +431,7 @@ const CHAT_DATABASE = {
         window.updateQuestion();
     };
 
-    window.handleChatClick = function() {
+        window.handleChatClick = function() {
         const data = getActiveData();
         if (isTyping || window.currentChatStep >= data.length) return;
         
@@ -461,17 +461,12 @@ const CHAT_DATABASE = {
                     }
                 }
 
-                // Запускаем таймер ДО обновления вопроса
+                // Журнал карты дочитан — фиксируем визит на карту.
+                // Старт таймера охлаждения ЗДЕСЬ НЕ ВЫПОЛНЯЕТСЯ:
+                // он происходит в updateQuestion в момент показа строки
+                // "ОСТАЛОСЬ ВРЕМЕНИ", чтобы отсчёт не шёл раньше.
                 if (page === 'map.html' && window.currentChatStep === data.length) {
                     localStorage.setItem('s9_flag_quest_map_visited', 'true');
-                    
-                    const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-                    const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-                    const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-                    
-                    if (osFixed && !coreOverheated && !coreFixed && !localStorage.getItem('s9_flag_temp_core_timer_start')) {
-                        localStorage.setItem('s9_flag_temp_core_timer_start', Date.now().toString());
-                    }
                 }
 
                 isTyping = false; // ВАЖНО: Сбрасываем флаг печати
@@ -486,40 +481,33 @@ const CHAT_DATABASE = {
         window.updateQuestion();
     }
 
+    // ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА: единый интервал — плавный отсчёт + фиксация истечения.
+    // Старт таймера выполняет updateQuestion в момент показа надписи "ОСТАЛОСЬ ВРЕМЕНИ".
+    // Истечение работает на любой странице: вне карты перегрев страхует sync.js.
     setInterval(() => {
+        const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
+        if (!timerStart) return;
+
+        if (localStorage.getItem('s9_flag_temp_core_overheated') === 'true' ||
+            localStorage.getItem('s9_flag_quest_core_fixed') === 'true') return;
+
         const page = window.location.pathname.split('/').pop() || 'index.html';
-        if (page === 'map.html') {
-            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-            const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
-            
-            if (osFixed && !coreOverheated && !coreFixed && timerStart) {
-                const timerEl = document.getElementById('cooling-timer');
-					if (timerEl) {
-						const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
-						const remaining = Math.max(0, 64 - elapsed);
-						const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
-						timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
-						
-						if (remaining <= 0) {
-                        localStorage.setItem('s9_flag_temp_core_overheated', 'true');
-                        localStorage.removeItem('s9_flag_temp_core_timer_start');
-                        location.reload();
-                    }
-                }
+        const elapsedMs = Date.now() - parseInt(timerStart, 10);
+
+        if (elapsedMs >= 64000) {
+            if (page === 'map.html') {
+                localStorage.setItem('s9_flag_temp_core_overheated', 'true');
+                localStorage.removeItem('s9_flag_temp_core_timer_start');
+                location.reload();
             }
+            return;
         }
-    }, 1000);
-// ПЛАВНЫЙ ОТСЧЁТ ОХЛАЖДЕНИЯ В БЕЛЛАХ (ОБНОВЛЕНИЕ КАЖДЫЕ 100 МС)
-setInterval(() => {
-    const timerEl = document.getElementById('cooling-timer');
-    if (!timerEl) return;
-    const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
-    if (!timerStart) return;
-    if (localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true') return;
-    const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
-    timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
-}, 50);
+
+        const timerEl = document.getElementById('cooling-timer');
+        if (timerEl) {
+            const remainingMs = Math.max(0, 64000 - elapsedMs);
+            timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
+        }
+    }, 50);
 
 })();
