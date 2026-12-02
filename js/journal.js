@@ -500,9 +500,15 @@ const CHAT_DATABASE = {
 
         if (elapsedMs >= 64000) {
             if (page === 'map.html') {
+                // Сначала честно показываем ноль, потом перезагружаемся
+                const timerEl = document.getElementById('cooling-timer');
+                if (timerEl) {
+                    timerEl.innerText = 'ОСТАЛОСЬ ВРЕМЕНИ: 0.0000 БЕЛЛ';
+                }
                 localStorage.setItem('s9_flag_temp_core_overheated', 'true');
                 localStorage.removeItem('s9_flag_temp_core_timer_start');
-                location.reload();
+                // Небольшая пауза, чтобы игрок увидел 0.0000 до перезагрузки
+                setTimeout(() => location.reload(), 600);
             }
             return;
         }
