@@ -53,21 +53,14 @@
         }
     }, 1000); 
 
-	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА (проверка окончания + авто-старт)
+	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА (только проверка окончания)
+	// Старт таймера выполняет journal.js в момент показа строки
+	// "ОСТАЛОСЬ ВРЕМЕНИ" (после дочитывания журнала на карте).
+	// Здесь мы лишь фиксируем истечение, где бы игрок ни находился.
 	setInterval(() => {
 		const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
 		const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
 		const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-
-		// АВТО-СТАРТ: ОС починена, журнал карты прочитан, а таймер ещё не запускался.
-		// Закрывает софт-лок: игрок починил ОС до чтения журнала — таймер стартует сам.
-		if (!timerStart && !coreOverheated && !coreFixed &&
-			localStorage.getItem('s9_flag_quest_os_fixed') === 'true' &&
-			localStorage.getItem('s9_flag_quest_map_visited') === 'true') {
-			localStorage.setItem('s9_flag_temp_core_timer_start', Date.now().toString());
-			console.log("SYSTEM: CORE COOLING CYCLE STARTED (AUTO)");
-			return;
-		}
 
 		if (timerStart && !coreOverheated && !coreFixed) {
 			const elapsed = Date.now() - parseInt(timerStart, 10);
