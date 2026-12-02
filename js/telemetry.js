@@ -59,7 +59,7 @@
 		
 		// --- ВОССТАНОВЛЕНИЕ СИНХРОНИЗАЦИИ ПОСЛЕ ПЕРЕЗАГРУЗКИ ---
 		if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') {
-			const savedRef = JSON.parse(localStorage.getItem('s9_data_telemetry_ref') || 'null');
+			const savedRef = s9GetTelemetryRef() || null;
 			if (savedRef) {
 				Object.assign(reference, savedRef);
 				for (const key in waves) {
@@ -207,7 +207,7 @@
 					addLog(successMsg, "ok");
 					if (window.printToConsole) window.printToConsole(successMsg, 'ok');
 					localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
-					localStorage.setItem('s9_data_telemetry_ref', JSON.stringify(reference));
+										localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(reference)));
 					setTimeout(() => { location.reload(); }, 1500);
 				}
             }

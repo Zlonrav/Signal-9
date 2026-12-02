@@ -22,7 +22,13 @@
                 
                 let phrases = [];
                 const data = localStorage.getItem('s9_data_phrases_data');
-                if (data) phrases = JSON.parse(data);
+                if (data) {
+                    phrases = JSON.parse(data).map(p => ({
+                        timestamp: p.timestamp,
+                        text: s9IsPlain(p.text) ? p.text : s9Dec(p.text),
+                        words: p.words.map(w => s9IsPlain(w) ? w : s9Dec(w))
+                    }));
+                }
                 
                 const currentPhraseText = PHRASES[phraseIndex];
                 const exists = phrases.some(p => p.text === currentPhraseText);
@@ -47,7 +53,12 @@
                         }
                     }
 
-                    localStorage.setItem('s9_data_phrases_data', JSON.stringify(phrases));
+                    const encrypted = phrases.map(p => ({
+                        timestamp: p.timestamp,
+                        text: s9Enc(p.text),
+                        words: p.words.map(w => s9Enc(w))
+                    }));
+                    localStorage.setItem('s9_data_phrases_data', JSON.stringify(encrypted));
                 }
             }
         }

@@ -214,7 +214,11 @@
                 localStorage.setItem('s9_flag_tech_read_success_tools', 'true'); // терминал сразу в нейтрал
                 const words = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                 const now = Date.now();
-                const phrasesData = [{ text: words.join(' '), words: words, timestamp: now }];
+                const phrasesData = [{
+                    text: s9Enc(words.join(' ')),
+                    words: words.map(w => s9Enc(w)),
+                    timestamp: now
+                }];
                 localStorage.setItem('s9_data_phrases_data', JSON.stringify(phrasesData));
                 localStorage.setItem('s9_flag_quest_archive_calibrated', 'true');
                 localStorage.setItem('s9_data_archive_baseline_count', '1');
@@ -299,7 +303,7 @@
 						window.cheatFixTelemetry();
 						localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
 						if (window.getTelemetryReference) {
-							localStorage.setItem('s9_data_telemetry_ref', JSON.stringify(window.getTelemetryReference()));
+							localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(window.getTelemetryReference())));
 						}
 						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
 						setTimeout(() => { location.reload(); }, 1500);

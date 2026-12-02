@@ -310,7 +310,11 @@
                                     
                                     const phrase1 = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                                     const now = Date.now();
-                                    const phrasesData = [{ text: phrase1.join(' '), words: phrase1, timestamp: now }];
+                                    const phrasesData = [{
+                                        text: s9Enc(phrase1.join(' ')),
+                                        words: phrase1.map(w => s9Enc(w)),
+                                        timestamp: now
+                                    }];
                                     localStorage.setItem('s9_data_phrases_data', JSON.stringify(phrasesData));
                                     localStorage.setItem('s9_data_archive_baseline_count', '1');
 
@@ -324,7 +328,13 @@
                                     if (window.printToConsole) {
                                         window.printToConsole(`<span class="ok">[OK] АРХИВ ОБУЧЕН.</span>`);
                                     }
-                                }, 1500); 
+
+                                    // Редирект на архив: даём 1.5 сек прочитать подтверждение
+                                    setTimeout(() => {
+                                        window.location.href = 'archive.html';
+                                    }, 1500);
+                                }, 1500);
+
                             } else {
                                 statusLabel.innerText = `ПРИНЯТО (${learnedCount}/5). ГЛИФ ИЗУЧЕН.`;
                                 statusLabel.style.color = "#00ff44";
