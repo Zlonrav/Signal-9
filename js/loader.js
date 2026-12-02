@@ -3,6 +3,7 @@
     const scripts = [
         "js/phrases.js",
         "js/config.js",
+		"js/stages.js",
         "js/glyph.js",
         "js/audio.js",
         "js/visual.js",

@@ -24,8 +24,8 @@
             const cleanQubits = {};
             for (let l = 1; l <= 5; l++) {
                 cleanQubits[l] = {};
-                for (let r = 1; r <= 5; r++) {
-                    cleanQubits[l][r] = {};
+				for (let r = 1; r <= 5; r++) {
+					cleanQubits[l][r] = {};
                     for (let c = 1; c <= 5; c++) {
                         cleanQubits[l][r][c] = { state: 'active' };
                     }
@@ -167,8 +167,7 @@
 
             // --- ЧИТ ДЛЯ АРХИВА (ЧАСТИЧНАЯ ПОЧИНКА) ---
             if (cmd.toLowerCase() === 'fix_archive') {
-				localStorage.setItem('s9_flag_quest_map_visited', 'true');
-				localStorage.setItem('s9_flag_quest_lang_human', 'true');
+                ensureStagesDone('map');
                 localStorage.removeItem('s9_flag_quest_archive_calibrated');
                 localStorage.removeItem('s9_flag_quest_archive_fixed');
                 localStorage.removeItem('s9_flag_tech_read_success_archive');
@@ -187,25 +186,15 @@
 
             // --- ЧИТ ДЛЯ СБРОСА АРХИВА ---
             if (cmd.toLowerCase() === 'reset_archive') {
-                localStorage.removeItem('s9_flag_quest_archive_calibrated');
-                localStorage.removeItem('s9_flag_quest_archive_fixed');
-                localStorage.removeItem('s9_data_archive_baseline_count');
-                localStorage.removeItem('s9_data_phrases_data');
-                localStorage.removeItem('s9_flag_temp_archive_training');
-                localStorage.removeItem('s9_flag_tech_read_success_archive');
-                localStorage.removeItem('s9_flag_tech_read_success_tools');
-				localStorage.removeItem('s9_flag_quest_map_visited');
-                const trainWords = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
-                trainWords.forEach(w => localStorage.removeItem('s9_flag_quest_glyph_' + w));
-                print('<span class="ok">[ЧИТ] ЗАДАНИЕ С АРХИВОМ СБРОШЕНО.</span>');
+                cascadeReset('archive');
+                print('<span class="ok">[ЧИТ] АРХИВ И ВСЕ ПОСЛЕДУЮЩИЕ ЭТАПЫ СБРОШЕНЫ.</span>');
                 setTimeout(() => { location.reload(); }, 1500);
                 return true;
             }
 
             // --- ЧИТ: ТОЛЬКО КАЛИБРОВКА АРХИВА ---
             if (cmd.toLowerCase() === 'calibrate_archive') {
-				localStorage.setItem('s9_flag_quest_map_visited', 'true');
-				localStorage.setItem('s9_flag_quest_lang_human', 'true');
+                ensureStagesDone('map');
                 localStorage.removeItem('s9_data_phrases_data');
                 localStorage.removeItem('s9_flag_quest_archive_fixed');
                 localStorage.removeItem('s9_flag_temp_archive_training');
@@ -229,27 +218,15 @@
 
             // --- ЧИТ ДЛЯ СБРОСА ОС ---
             if (cmd.toLowerCase() === 'reset_os') {
-                localStorage.removeItem('s9_flag_quest_os_captcha');
-                localStorage.removeItem('s9_flag_quest_os_fixed');
-                localStorage.removeItem('s9_data_os_qubits_data');
-                localStorage.removeItem('s9_flag_quest_edr_os_passed');
-                localStorage.removeItem('s9_flag_temp_edr_os_trigger');
-                localStorage.removeItem('s9_flag_tech_read_success_os');
-                print('<span class="ok">[ЧИТ] ПРОХОЖДЕНИЕ ОС И EDR СБРОШЕНО.</span>');
+                cascadeReset('os');
+                print('<span class="ok">[ЧИТ] ОС И ВСЕ ПОСЛЕДУЮЩИЕ ЭТАПЫ СБРОШЕНЫ.</span>');
                 setTimeout(() => { location.reload(); }, 1500);
                 return true;
             }
             
             // --- ЧИТ: СБРОС ДО ЖЕЛТОГО ЯДРА (ПЕРИОД ОХЛАЖДЕНИЯ) ---
             if (cmd.toLowerCase() === 'reset_core') {
-                localStorage.setItem('s9_flag_quest_os_fixed', 'true');
-                localStorage.setItem('s9_flag_quest_map_visited', 'true');
-                localStorage.setItem('s9_flag_quest_lang_human', 'true');
-                localStorage.removeItem('s9_flag_temp_core_overheated');
-                localStorage.removeItem('s9_flag_quest_core_fixed');
-                localStorage.removeItem('s9_flag_temp_core_timer_start');
-                localStorage.removeItem('s9_flag_tech_read_success_core');
-                
+                cascadeReset('core');
                 print('<span class="ok">[ЧИТ] СТАТУС ЯДРА СБРОШЕН ДО WARNING (ЖЕЛТЫЙ). ПЕРЕХОД НА КАРТУ...</span>');
                 setTimeout(() => { window.location.href = 'map.html'; }, 1500);
                 return true;
@@ -257,10 +234,7 @@
 
 			// --- ЧИТ: ПОЧИНКА ЭНЕРГОЯДРА ---
 			if (cmd.toLowerCase() === 'fix_core') {
-				localStorage.setItem('s9_flag_quest_os_fixed', 'true');
-				localStorage.setItem('s9_flag_quest_map_visited', 'true');
-				localStorage.setItem('s9_flag_quest_lang_human', 'true');
-				localStorage.setItem('s9_flag_quest_core_fixed', 'true');
+				ensureStagesDone('core');
 				localStorage.removeItem('s9_flag_temp_core_overheated');
 				localStorage.removeItem('s9_flag_temp_core_timer_start');
 				localStorage.removeItem('s9_flag_tech_read_success_core');
@@ -272,20 +246,17 @@
 
             // --- ЧИТ ДЛЯ СБРОСА ТЕЛЕМЕТРИИ ---
             if (cmd.toLowerCase() === 'reset_telemetry') {
+                cascadeReset('telemetry');
                 if (typeof window.cheatResetTelemetry === 'function') {
                     window.cheatResetTelemetry();
-					// сбрасываем эталон и флаги частичной синхронизации
-					localStorage.removeItem('s9_data_telemetry_ref');
-                    localStorage.removeItem('s9_flag_tech_read_success_telemetry');
-                    print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ СБРОШЕНА. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
-                    setTimeout(() => { location.reload(); }, 1500);
-                } else {
-                    print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
                 }
+                print('<span class="ok">[ЧИТ] ТЕЛЕМЕТРИЯ И ВСЕ ПОСЛЕДУЮЩИЕ ЭТАПЫ СБРОШЕНЫ. ГЕНЕРАЦИЯ НОВЫХ ВОЛН...</span>');
+                setTimeout(() => { location.reload(); }, 1500);
                 return true;
             }
 
 			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
+				ensureStagesDone('core');
 				const arg = cmd.split(' ')[1];
 
 				if (arg === '-1') {
@@ -299,23 +270,19 @@
 				}
 
 				if (!arg) {
+					localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
 					if (typeof window.cheatFixTelemetry === 'function') {
 						window.cheatFixTelemetry();
-						localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
 						if (window.getTelemetryReference) {
 							localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(window.getTelemetryReference())));
 						}
 						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
 						setTimeout(() => { location.reload(); }, 1500);
 					} else {
-						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
+						localStorage.setItem('s9_flag_temp_telemetry_autofix', 'true');
+						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
+						setTimeout(() => { window.location.href = 'telemetry.html'; }, 1500);
 					}
-					return true;
-				}
-
-				// Неизвестный аргумент — внятный отказ вместо «неизвестной команды»
-				if (arg) {
-					print('<span class="err">[ЧИТ] НЕИЗВЕСТНЫЙ АРГУМЕНТ. ДОСТУПНЫ: fix_telemetry, fix_telemetry -1.</span>');
 					return true;
 				}
 			}
@@ -324,7 +291,7 @@
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
 
             if (cmd.toLowerCase() === 'fix_os') {
-                localStorage.setItem('s9_flag_quest_os_captcha', 'true');
+                ensureStagesDone('os'); // ранние этапы + os_captcha
                 localStorage.removeItem('s9_flag_quest_os_fixed');
                 
                 healQubitsIfExist(); // Лечим кубиты, сохраняя позиции серых
@@ -346,9 +313,7 @@
 
             // --- НОВЫЙ ЧИТ ДЛЯ EDR (ЭМУЛЯЦИЯ ПРОХОЖДЕНИЯ) ---
             if (cmd.toLowerCase() === 'fix_edr') {
-                localStorage.setItem('s9_flag_quest_os_captcha', 'true');
-                localStorage.setItem('s9_flag_quest_edr_os_passed', 'true');
-                localStorage.setItem('s9_flag_quest_os_fixed', 'true');
+                ensureStagesDone('edr');
                 localStorage.removeItem('s9_flag_temp_edr_os_trigger');
                 
                 healQubitsIfExist(); // Лечим кубиты, сохраняя позиции серых

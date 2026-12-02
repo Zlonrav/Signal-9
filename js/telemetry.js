@@ -214,12 +214,12 @@
 
             globalTime -= 0.03;
             requestAnimationFrame(render);
-        }
+        }           
 		
-		window.getTelemetryReference = function() {
+		window.getTelemetryReference = function() {                
 			return { freq: reference.freq, phase: reference.phase, amp: reference.amp, offset: reference.offset };
 		};
-		
+
 		// --- ЧИТ: СИНХРОНИЗАЦИЯ ВСЕГО, КРОМЕ RED FREQ ---
 		window.cheatFixTelemetryExcept = function() {
 			const STEP = 10; // размер одного шага расхождения
@@ -386,6 +386,12 @@
             updateUI();
             updateAudio();
         };
+
+        // --- ЧИТ: АВТОФИКС ПРИ ПЕРЕХОДЕ С ДРУГОЙ СТРАНИЦЫ ---
+        if (localStorage.getItem('s9_flag_temp_telemetry_autofix') === 'true') {
+            localStorage.removeItem('s9_flag_temp_telemetry_autofix');
+            if (typeof window.cheatFixTelemetry === 'function') window.cheatFixTelemetry();
+        }
 
         updateUI();
         render();
