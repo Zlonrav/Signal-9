@@ -381,24 +381,28 @@ const CHAT_DATABASE = {
             if (container) container.classList.remove('chat-fade-out');
             isTyping = false;
         } else {
-            if (page === 'map.html') {
-                const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-                const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-                const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-                const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
+        if (page === 'map.html') {
+            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
+            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
 
-                if (osFixed && !coreOverheated && !coreFixed && timerStart) {
-					const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
-					const bells = (remainingMs / 1337.3).toFixed(4);
-
-					qField.innerText = "> ОХЛАЖДЕНИЕ ЯДРА";
-					aField.innerHTML = `<span id="cooling-timer">ОСТАЛОСЬ ВРЕМЕНИ: ${bells} БЕЛЛ</span>`;
-
-                    
-                    qField.style.cursor = "default";
-                    return;
+            if (osFixed && !coreOverheated && !coreFixed) {
+                // ЕДИНСТВЕННАЯ ТОЧКА СТАРТА: таймер заводится в момент,
+                // когда журнал дочитан и впервые рисуется надпись отсчёта.
+                if (!localStorage.getItem('s9_flag_temp_core_timer_start')) {
+                    localStorage.setItem('s9_flag_temp_core_timer_start', Date.now().toString());
                 }
+                const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
+                const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
+
+                qField.innerText = "> ОХЛАЖДЕНИЕ ЯДРА";
+                aField.innerHTML = `<span id="cooling-timer">ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ</span>`;
+
+                qField.style.cursor = "default";
+                return;
             }
+        }
+
             // ... (код кнопки "ОБНОВИТЬ" идет ниже) ...
 
             qField.innerHTML = `
