@@ -3,6 +3,37 @@
     --neon: #00f2ff; 
     --bg: #020508; 
 }
+.face-btn {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 5;
+    font-size: 56px;
+    line-height: 1;
+    color: rgba(0, 242, 255, 0.35);
+    text-shadow: 0 0 8px rgba(0, 242, 255, 0.3);
+    transition: color 0.25s, text-shadow 0.25s;
+    user-select: none;
+}
+.face-btn:hover:not(:disabled) {
+    color: rgba(0, 242, 255, 0.85);
+    text-shadow: 0 0 14px rgba(0, 242, 255, 0.6);
+}
+.face-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+/* Стрелка — символ ^ (U+005E), направление задаётся поворотом.
+   left/top в JS задают ЦЕНТР, transform центрирует и поворачивает. */
+.face-btn-up    { transform: translate(-50%, -50%); }
+.face-btn-down  { transform: translate(-50%, -50%) rotate(180deg); }
+.face-btn-left  { transform: translate(-50%, -50%) rotate(-90deg); }
+.face-btn-right { transform: translate(-50%, -50%) rotate(90deg); }
+
+
 
 body { 
     background: var(--bg); 

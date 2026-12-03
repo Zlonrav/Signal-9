@@ -1,41 +1,112 @@
 // js/map.js
 (function() {
 
-    const MAP_DATA = {
-        nodes: [
-            { id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', x: 600, y: 425, url: 'index.html', type: 'always' },
-            { id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', x: 600, y: 200, url: 'tools.html', type: 'always' },
-            { id: 'map', title: 'КАРТА', x: 600, y: 650, url: 'map.html', type: 'always' },
-
-            // ОС (ждет починки архива)
-            { id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', x: 350, y: 200, url: 'os.html', type: 'os' },
-            
-            // Архив (красный, если сломан)
-            { id: 'archive', title: 'БАЗА\nДАННЫХ', x: 350, y: 650, url: 'archive.html', type: 'archive' },
-
-            // Остальные (заглушки/будущие квесты)
-            { id: 'telemetry', title: 'МОДУЛЬ\nТЕЛЕМЕТРИИ', x: 150, y: 425, url: 'telemetry.html', type: 'offline' },
-            { id: 'core', title: 'ЭНЕРГОЯДРО', x: 350, y: 425, url: 'core.html', type: 'offline' },
-            { id: 'edr', title: 'EDR\nСЕКТОР', x: 850, y: 425, url: 'edr.html', type: 'offline' },
-            { id: 'gateway', title: 'ТРАНСПОРТНЫЙ\nШЛЮЗ', x: 1050, y: 425, url: 'gateway.html', type: 'offline' },
-            { id: 'sector00', title: 'СЕКТОР\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
-            { id: 'sectorff', title: 'СЕКТОР\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
-        ],
-        // Удаляем MAP_POINTS и getMapPath полностью.
-        // Вместо них используем глобальные POINTS и getPath.
-        // В MAP_DATA.nodes меняем reactor на core.
-        // В links используем новую сетку:
-        links: [
-            { s: 'hub', t: 'tools' }, { s: 'hub', t: 'map' }, 
-            { s: 'hub', t: 'core' }, { s: 'hub', t: 'edr' },
-            { s: 'tools', t: 'os' }, { s: 'tools', t: 'sector00' },
-            { s: 'core', t: 'telemetry' }, { s: 'core', t: 'os' }, { s: 'core', t: 'archive' },
-            { s: 'edr', t: 'gateway' }, { s: 'edr', t: 'sector00' }, { s: 'edr', t: 'sectorff' },
-            { s: 'map', t: 'archive' }, { s: 'map', t: 'sectorff' },
-        ]
+    // Грани куба — lor.md §2, синхронизировано с calibration.js S9_FACES
+    const S9_FACE_NAMES = {
+        '00': 'LGM-1',
+        '01': 'POLARIS',
+        '02': 'ARCTURUS',
+        '03': 'FORMALHAUT',
+        '04': 'HADAR',
+        '05': 'SIRIUS',
     };
 
+    // Текущая грань хранится между сессиями. Поворот — window.S9_MAP.rotateFace(dir).
+    let CURRENT_FACE = localStorage.getItem('s9_data_current_face') || '00';
+
+    // Пустая грань: 9 offline-плиток, связей нет.
+    function emptyNodes() {
+        const cells = [
+            [350, 200], [600, 200], [850, 200],
+            [350, 425], [600, 425], [850, 425],
+            [350, 650], [600, 650], [850, 650],
+        ];
+        return cells.map((c, i) => ({
+            id: 'off' + i, title: 'НЕАКТИВНО\n[—]', x: c[0], y: c[1], url: '#', type: 'offline'
+        }));
+    }
+
+    // Грани куба (lor.md §2): 00 LGM-1 — текущая карта, 01–05 — созданы пустыми.
+    const MAP_FACES = {
+        '00': {
+			nodes: [
+				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', x: 600, y: 200, url: 'os.html', type: 'os' },
+				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', x: 600, y: 425, url: 'index.html', type: 'always' },
+				{ id: 'core', title: 'ЭНЕРГОЯДРО', x: 600, y: 650, url: 'core.html', type: 'offline' },
+
+				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
+				{ id: 'archive', title: 'БАЗА\nДАННЫХ', x: 350, y: 425, url: 'archive.html', type: 'archive' },
+				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
+
+				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
+				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', x: 850, y: 425, url: 'tools.html', type: 'always' },
+				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
+			],
+			links: [
+				{ s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
+				{ s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
+			]
+        },
+        '01': { nodes: emptyNodes(), links: [] },
+        '02': { nodes: emptyNodes(), links: [] },
+        '03': { nodes: emptyNodes(), links: [] },
+        '04': { nodes: emptyNodes(), links: [] },
+        '05': { nodes: emptyNodes(), links: [] },
+    };
+
+    // Активная грань: buildMap и getNodeStatus работают с MAP_DATA без изменений.
+    let MAP_DATA = MAP_FACES[CURRENT_FACE];
+
+    // ===== МЕХАНИКА ГРАНЕЙ =====
+    // Кнопка = поворот куба на 90° в сторону: после поворота видимой становится грань, которая была в ту сторону.
+    // Раскладка: 00 спереди, 01 сверху, 04 снизу, 02 справа, 03 слева, 05 сзади (за 00 — двойной поворот).
+    // Сходится с lor.md §2: 00↔05 (исток), 01↔04 (ось), 02↔03 (стражи).
+    const FACE_NAV = {
+        '00': { up: '01', right: '02', down: '04', left: '03' },
+        '01': { up: '05', right: '02', down: '00', left: '03' },
+        '02': { up: '01', right: '05', down: '04', left: '00' },
+        '03': { up: '01', right: '00', down: '04', left: '05' },
+        '04': { up: '00', right: '02', down: '05', left: '03' },
+        '05': { up: '01', right: '03', down: '04', left: '02' },
+    };
+
+
+    function isFaceUnlocked(faceId) {
+        return faceId === '00' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
+    }
+
+    function setFace(faceId) {
+        if (!MAP_FACES[faceId]) return;
+        localStorage.setItem('s9_data_current_face', faceId);
+        CURRENT_FACE = faceId;
+        MAP_DATA = MAP_FACES[CURRENT_FACE];
+        buildMap();
+    }
+
+
+    // Поворот в сторону: dir = 'up' | 'down' | 'left' | 'right'.
+    // Если целевая грань закрыта — перехода нет.
+    function rotateFace(dir) {
+        const target = FACE_NAV[CURRENT_FACE] && FACE_NAV[CURRENT_FACE][dir];
+        if (!target || !isFaceUnlocked(target)) return;
+        setFace(target);
+    }
+
+
+    // Триггер открытия: вызывает будущий квест (сейчас ниоткуда не вызывается).
+    // После установки флага карта перерисовывается: кнопки поворота подхватывают новые цели.
+    function unlockFace(faceId) {
+        if (MAP_FACES[faceId]) {
+            localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+            buildMap();
+        }
+    }
+
+
+    window.S9_MAP = { setFace, isFaceUnlocked, rotateFace, unlockFace };
+
     function getNodeStatus(node) {
+
         if (node.type === 'always') return 'ONLINE';
 
         if (node.type === 'archive') {
@@ -188,7 +259,46 @@
             nodesContainer.appendChild(el);
         }); // <--- КОНЕЦ ЦИКЛА MAP_DATA.nodes.forEach
 
+        // --- Кнопки поворота куба: 4 тонких треугольника по сторонам ---
+        // Позиции в системе координат карты (как у узлов), а не за краем контейнера.
+        // Отступ стрелок от плиток: считаем от сетки карты, чтобы был одинаковым со всех сторон.
+        // Края зоны плиток: верх 200-65=135, низ 650+65=715, лево 350-65=285, право 850+65=915.
+        const BTN_GAP = 18;                 // отступ от края зоны плиток
+        const BTN_GAP_X = 8;                // поправка для повернутых (лево/право): глиф при rotate(90)
+                                            // нависает над плиткой другой частью — придвигаем ближе
+        const BTN_HW = 55, BTN_HH = 25;     // половины кнопки 110x50
+        const FACE_BTNS = {
+            up:    { x: 600, y: 135 - BTN_GAP - BTN_HH },
+            down:  { x: 600, y: 715 + BTN_GAP + BTN_HH },
+            left:  { x: 315 - BTN_GAP - BTN_GAP_X - BTN_HW, y: 425 },
+            right: { x: 875 + BTN_GAP + BTN_GAP_X + BTN_HW, y: 425 },
+        };
+
+
+
+
+        ['up', 'down', 'left', 'right'].forEach(dir => {
+            const btn = document.createElement('button');
+            btn.className = 'face-btn face-btn-' + dir;
+            btn.textContent = '\uFE3F'; // U+FE3F, направление — через rotate в CSS
+
+            btn.style.left = FACE_BTNS[dir].x + 'px';
+            btn.style.top = FACE_BTNS[dir].y + 'px';
+
+            const target = FACE_NAV[CURRENT_FACE] && FACE_NAV[CURRENT_FACE][dir];
+            if (target && isFaceUnlocked(target)) {
+                btn.onclick = () => rotateFace(dir);
+            } else {
+                btn.disabled = true;
+                btn.classList.add('no-pointer');
+            }
+            nodesContainer.appendChild(btn);
+        });
+
+
         // --- Декоративный прямоугольник для Телеметрии ---
+
+
         const telemetryNode = MAP_DATA.nodes.find(n => n.id === 'telemetry');
         if (telemetryNode) {
             const decor = document.createElement('div');

@@ -24,7 +24,7 @@ const S9_FACES = [
   },
   {
     id: '01',
-    title: 'ПОЛЯРНАЯ',                  // имя грани в интерфейсе
+    title: 'POLARIS',                  // имя грани в интерфейсе
     catalog: 'Polaris',
     role: 'ось вращения',
     ra: '2h32m', dec: '+89.26°',        // J2000
@@ -35,7 +35,7 @@ const S9_FACES = [
   },
   {
     id: '02',
-    title: 'АРКТУР',                  // имя грани в интерфейсе
+    title: 'ARCTURUS',                  // имя грани в интерфейсе
     catalog: 'Arcturus',
     role: 'страж-маяк',
     ra: '14h16m', dec: '+19.18°',        // J2000
@@ -46,7 +46,7 @@ const S9_FACES = [
   },
   {
     id: '03',
-    title: 'ФОМАЛЬГАУТ',                  // имя грани в интерфейсе
+    title: 'FORMALHAUT',                  // имя грани в интерфейсе
     catalog: 'Fomalhaut',
     role: 'страж-зима',
     ra: '22h58m', dec: '-29.62°',        // J2000
@@ -57,7 +57,7 @@ const S9_FACES = [
   },
   {
     id: '04',
-    title: 'ХАДАР',                  // имя грани в интерфейсе
+    title: 'HADAR',                  // имя грани в интерфейсе
     catalog: 'Hadar',
     role: 'страж-юг',
     ra: '14h04m', dec: '-60.37°',        // J2000
@@ -68,7 +68,7 @@ const S9_FACES = [
   },
   {
     id: '05',
-    title: 'СИРИУС',                  // имя грани в интерфейсе
+    title: 'SIRIUS',                  // имя грани в интерфейсе
     catalog: 'Sirius',
     role: 'антипод истока',
     ra: '6h45m', dec: '-16.72°',        // J2000
