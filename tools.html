@@ -412,6 +412,20 @@
             document.getElementById('read-view').classList.toggle('hidden', !isRead);
             document.getElementById('read-ui').classList.toggle('hidden', !isRead);
             
+            // Сброс рисунка и статуса при переключении режима
+            readIndices = [];
+            const statusLabel = document.getElementById('statusLabel');
+            if (statusLabel) {
+                if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                    statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                    statusLabel.style.color = "#ffaa00";
+                } else {
+                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    statusLabel.classList.remove('error-state');
+                    statusLabel.style.color = "";
+                }
+            }
+            
             if (isRead) {
                 renderPath('readPath', readIndices, false);
             } else {

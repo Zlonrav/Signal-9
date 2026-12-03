@@ -684,6 +684,8 @@
                 print(`> ${printCmd('reset_archive')} - Сбросить Архив`);
                 print(`> ${printCmd('fix_os')} - Починить ОС (и вызвать EDR)`);
                 print(`> ${printCmd('reset_os')} - Сбросить ОС и EDR`);
+                print(`> ${printCmd('fix_core')} - Починить энергоядро`);
+                print(`> ${printCmd('fix_edr')} - Эмуляция прохождения EDR`);
                 print(`> ${printCmd('reset_core')} - Сброс до желтого ядра (охлаждение)`);
                 print(`> ${printCmd('fix_telemetry')} - Синхронизировать волны телеметрии`);
 				print(`> ${printCmd('fix_telemetry -1')} - Синхронизировать все волны, кроме RED FREQ.`);
@@ -774,6 +776,9 @@
 
     const closeBtn = document.getElementById('console-close-btn');
     if (closeBtn) closeBtn.addEventListener('click', () => toggleConsole(false));
+
+    // --- АВТООТКРЫТИЕ КОНСОЛИ ПО СОБЫТИЮ (например, после прочтения журнала) ---
+    window.addEventListener('autoOpenConsole', () => toggleConsole(true));
 
     function submitCommand() {
         const cmd = input.value.trim(); 

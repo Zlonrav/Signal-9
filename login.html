@@ -129,10 +129,6 @@
 
         // Проверка вводимой комбинации
         function updateReadStatus() {
-            const pathData = getPathData(readIndices);
-            const pathElem = document.getElementById('readPath');
-            if (pathElem) pathElem.setAttribute('d', pathData);
-            
             const label = document.getElementById('statusLabel');
             const key = readIndices.join('-');
             

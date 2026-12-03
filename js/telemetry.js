@@ -181,14 +181,6 @@
             ctx.clearRect(0, 0, W, H);
             drawGrid();
 
-            if (isSolved) {
-                ctx.fillStyle = '#00ff44';
-                ctx.font = '16px Michroma';
-                ctx.textAlign = 'center';
-                ctx.fillText('', W/2, 30);
-                ctx.textAlign = 'left';
-            }
-
             drawWave(reference, true);
             for (const key in waves) drawWave(waves[key]);
 

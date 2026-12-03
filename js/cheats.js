@@ -257,6 +257,7 @@
 
 			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
 				ensureStagesDone('core');
+				localStorage.removeItem('s9_flag_tech_read_success_telemetry');
 				const arg = cmd.split(' ')[1];
 
 				if (arg === '-1') {

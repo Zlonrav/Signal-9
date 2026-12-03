@@ -44,10 +44,11 @@
             line.addEventListener('click', () => {
                 copyText(CMD);
                 line.textContent = usePrefix + 'console chrono --bttf id 3373';
-                if (IS_LOCAL) {
+                const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname)
+                    || location.hostname.endsWith('.local');
+                if (IS_LOCAL || isLocalHost) {
                     // Дамп: команда исполняется только на карте станции
-                    window.location.href = 'https://signal-9.ru/map.html?cmd=' + encodeURIComponent(CMD);
-					window.addEventListener('autoOpenConsole', () => toggleConsole(true));
+                    window.location.href = '../map.html?cmd=' + encodeURIComponent(CMD);
                     return;
                 }
                 openIngameConsole(CMD);

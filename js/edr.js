@@ -137,6 +137,7 @@
 
         // Экспортируем функцию для консоли
         window.checkEdrAnswer = function(val) {
+            if (correctAnswer === null || correctAnswer === undefined) return;
             const num = parseInt(val, 10);
             
             if (num === correctAnswer) {
@@ -144,6 +145,7 @@
                 
                 if (currentLevel < 3) {
                     currentLevel++;
+                    correctAnswer = null;
                     setTimeout(() => generateLevel(currentLevel), 1000);
                 } else {
                     localStorage.setItem('s9_flag_quest_edr_os_passed', 'true');
@@ -167,6 +169,7 @@
 
                     if (window.printToConsole) window.printToConsole(`<span class="ok">> ВСЕ ТЕСТЫ ПРОЙДЕНЫ. ВОЗВРАТ В ОС...</span>`);
                     window.dispatchEvent(new Event('unlockConsole'));
+                    correctAnswer = null;
                     setTimeout(() => { window.location.href = 'os.html'; }, 2000);
                 }
             } else {
