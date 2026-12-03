@@ -172,7 +172,7 @@ const CHAT_DATABASE = {
         }
 
         if (page === 'os.html') {
-            const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
+            const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_login_id') === 'true';
 
             if (!isCaptchaPassed) {
                 return [

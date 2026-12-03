@@ -42,7 +42,7 @@
         }
 
         // --- 1. ВЕРИФИКАЦИЯ ---
-        const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
+        const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_login_id') === 'true';
         const shield = document.getElementById('os-shield-overlay');
 
         if (isCaptchaPassed) {

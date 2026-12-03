@@ -1,4 +1,3 @@
-// js/stages.js
 // js/stages.js — нумерация этапов прохождения.
 // Каждый этап знает свои ключи: resetKeys удаляются при сбросе,
 // doneKeys выставляются при «починке» (читы fix_*).
@@ -35,10 +34,10 @@ const S9_STAGES = [
         id: 'os',
         title: 'Операционная система',
         resetKeys: [
-            's9_flag_quest_os_captcha', 's9_flag_quest_os_fixed',
+            's9_flag_quest_os_login_id', 's9_flag_quest_os_fixed',
             's9_data_os_qubits_data', 's9_flag_tech_read_success_os'
         ],
-        doneKeys:  ['s9_flag_quest_os_captcha', 's9_flag_quest_os_fixed']
+        doneKeys:  ['s9_flag_quest_os_login_id', 's9_flag_quest_os_fixed']
     },
     {
         id: 'edr',

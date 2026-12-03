@@ -374,7 +374,7 @@
             }
             const id = cmd.replace('login --id ', '').trim().replace('0x', '').toLowerCase();
             if (id === '7f930cb4ddb0') {
-                localStorage.setItem('s9_flag_quest_os_captcha', 'true');
+                localStorage.setItem('s9_flag_quest_os_login_id', 'true');
                 print(`<span class="ok">[УСПЕХ] ИДЕНТИФИКАТОР ПРИНЯТ. ДОСТУП К ЯДРУ РАЗРЕШЕН.</span>`);
                 window.dispatchEvent(new Event('unlockConsole'));
                 setTimeout(() => { location.reload(); }, 2000);
@@ -601,7 +601,7 @@
                 }
             } 
             else if (topic === 'os') {
-                const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_captcha') === 'true';
+                const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_login_id') === 'true';
                 const isOsFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
 
                 if (!isCaptchaPassed) {

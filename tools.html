@@ -277,7 +277,7 @@
                                 if (token !== trainingToken) return; // раунд сменился — отменяем
                                 readIndices = [];
                                 renderPath('readPath', [], false);
-                                statusLabel.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                                statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
                                 statusLabel.style.color = "#ffaa00";
                                 window.isTrainingSuccessAnimating = false;
                                 updatePointsUI();
@@ -358,7 +358,7 @@
                         statusLabel.innerText = "НЕ РАСПОЗНАНО";
                         statusLabel.style.color = "#ff3333";
                     } else {
-                        statusLabel.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                        statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
                         statusLabel.style.color = "#ffaa00";
                     }
                     return;
@@ -454,7 +454,7 @@
                 const label = document.getElementById('statusLabel');
                 if (label) {
                     if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
-                        label.innerText = "РИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                        label.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
                         label.style.color = "#ffaa00";
                     } else {
                         label.innerText = "СОЕДИНИТЕ ТОЧКИ";
