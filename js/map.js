@@ -232,7 +232,12 @@
         cont.style.transformOrigin = 'center center';
         cont.style.transform = 'scale(' + s + ')';
     }
-    window.addEventListener('resize', fitMapToScreen);
+    let wasMobile = window.matchMedia('(max-width: 768px)').matches;
+    window.addEventListener('resize', () => {
+        const m = window.matchMedia('(max-width: 768px)').matches;
+        if (m !== wasMobile) { wasMobile = m; buildMap(); }
+        fitMapToScreen();
+    });
 
     function buildMap() {
         const svg = document.getElementById('mapLines');
@@ -353,20 +358,20 @@
         // --- Кнопки поворота куба: 4 тонких треугольника по сторонам ---
         // Позиции в системе координат карты (как у узлов), а не за краем контейнера.
         // Отступ стрелок от плиток: считаем от сетки карты, чтобы был одинаковым со всех сторон.
-        // Края зоны плиток: верх 200-65=135, низ 650+65=715, лево 350-65=285, право 850+65=915.
+        // Половина плитки зависит от брейкпоинта: 65 (плитка 130px) или 105 (плитка 210px, ≤768px).
+        const HALF = window.matchMedia('(max-width: 768px)').matches ? 105 : 65;
+        // Края зоны плиток: верх 200-HALF, низ 650+HALF, лево 350-HALF, право 850+HALF.
         const BTN_GAP = 18;                 // отступ от края зоны плиток
         const BTN_GAP_X = 8;                // поправка для повернутых (лево/право): глиф при rotate(90)
                                             // нависает над плиткой другой частью — придвигаем ближе
         const BTN_HW = 55, BTN_HH = 25;     // половины кнопки 110x50
+        // Дельты 30/40 у левого/правого якоря — старая подгонка под повернутый глиф, сохранены.
         const FACE_BTNS = {
-            up:    { x: 600, y: 135 - BTN_GAP - BTN_HH },
-            down:  { x: 600, y: 715 + BTN_GAP + BTN_HH },
-            left:  { x: 315 - BTN_GAP - BTN_GAP_X - BTN_HW, y: 425 },
-            right: { x: 875 + BTN_GAP + BTN_GAP_X + BTN_HW, y: 425 },
+            up:    { x: 600, y: (200 - HALF) - BTN_GAP - BTN_HH },
+            down:  { x: 600, y: (650 + HALF) + BTN_GAP + BTN_HH },
+            left:  { x: (350 - HALF) + 30 - BTN_GAP - BTN_GAP_X - BTN_HW, y: 425 },
+            right: { x: (850 + HALF) - 40 + BTN_GAP + BTN_GAP_X + BTN_HW, y: 425 },
         };
-
-
-
 
         ['up', 'down', 'left', 'right'].forEach(dir => {
             const btn = document.createElement('button');

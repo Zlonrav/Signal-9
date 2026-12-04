@@ -6,7 +6,7 @@
     <title>СИГНАЛ-9 // ШАБЛОН</title>
     <link rel="stylesheet" type="text/css" href="style.css">
     <link rel="stylesheet" type="text/css" href="style-tools.css">
-    <link rel="stylesheet" type="text/css" href="style-chat-terminal.css">
+    
 </head>
 <body class="tools-page">
 
@@ -37,23 +37,7 @@
         <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>
     </div>
 
-    <!-- НОВАЯ КНОПКА ВЫЗОВА КОНСОЛИ (Для ПК и Мобильных) -->
-    <button id="console-toggle-btn" style="
-        position: fixed; 
-        bottom: 25px; 
-        right: 25px; 
-        z-index: 1000; 
-        background: rgba(0, 20, 30, 0.5); 
-        border: 1px solid rgba(0, 242, 255, 0.3); 
-        color: var(--neon); 
-        padding: 8px 12px; 
-        font-family: monospace; 
-        font-size: 14px; 
-        cursor: pointer; 
-        transition: 0.3s;
-    " onmouseover="this.style.background='rgba(0, 242, 255, 0.1)'" onmouseout="this.style.background='rgba(0, 20, 30, 0.5)'">
-        &gt;_
-    </button>
+<button id="console-toggle-btn">&gt;_</button>
 
     <!-- 5. ПОДКЛЮЧЕНИЕ РЕСУРСОВ -->
     <script src="js/loader.js"></script>

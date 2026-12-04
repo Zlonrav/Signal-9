@@ -281,7 +281,7 @@
             case 'terminal': return true; 
             case 'hub':
             case 'map': return isAuthorized; 
-            case 'archive': return localStorage.getItem('s9_flag_quest_map_visited') === 'true' || currentPage === 'index.html';
+            case 'archive': return localStorage.getItem('s9_flag_quest_map_visited') === 'true';
             case 'os': return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             case 'edr': return localStorage.getItem('s9_flag_quest_os_fixed') === 'true'; 
             case 'telemetry': return localStorage.getItem('s9_flag_quest_core_fixed') === 'true';

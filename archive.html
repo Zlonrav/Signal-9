@@ -7,7 +7,7 @@
     <title>СИГНАЛ-9 // АРХИВ</title>
     <link rel="stylesheet" type="text/css" href="style.css">
     <link rel="stylesheet" type="text/css" href="style-tools.css">
-    <link rel="stylesheet" type="text/css" href="style-chat-terminal.css">
+    
     <style>
         /* Стили для Архива */
         body.tools-page { overflow-y: auto !important; height: auto !important; min-height: 100vh; }
@@ -127,7 +127,7 @@
             position: absolute; z-index: 30; text-align: center; pointer-events: none; 
             background: rgba(20, 0, 0, 0.85); padding: 15px 30px; border-radius: 4px; 
             border: 1px solid rgba(255, 51, 51, 0.4); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); 
-            backdrop-filter: blur(2px); 
+            backdrop-filter: blur(2px); width: 260px; 
         }
         .shield-text h2 { margin: 0; font-family: 'Play', sans-serif; font-size: 20px; letter-spacing: 3px; color: #ff3333; text-shadow: 0 0 15px #ff3333; }
         .shield-text p { margin: 8px 0 0 0; font-size: 11px; color: #ff8888; letter-spacing: 2px; line-height: 18px;}
@@ -173,12 +173,21 @@
             <!-- Сюда JS вставит ячейки -->
         </div>
         
-        <!-- Кнопка ошибки (если Архив не починен) -->
-        <div id="archiveErrorScreen" class="error-screen" style="display: none;">
-            <div class="error-text">
-                ОШИБКА БУФЕРА<br>
-                АВТОСОХРАНЕНИЕ ОТКЛЮЧЕНО<br>
-                <span style="font-size: 10px; opacity: 0.7;">ТРЕБУЕТСЯ РУЧНАЯ КАЛИБРОВКА (СМ. ЖУРНАЛ)</span>
+        <!-- Ошибка буфера (если Архив не починен): щит как в ОС -->
+        <div id="archiveErrorScreen" class="error-screen" style="display: none; background: transparent; border: none; box-shadow: none; z-index: 60;">
+            <div class="shield-container">
+                <div class="shield-base">
+                    <div class="grid-bg"></div>
+                    <div class="rotator">
+                        <div class="bracket b2"></div>
+                        <div class="bracket b4"></div>
+                    </div>
+                    <div class="shield-text">
+                        <h2>ОШИБКА БУФЕРА</h2>
+                        <p>АВТОСОХРАНЕНИЕ ОТКЛЮЧЕНО</p>
+                        <p style="font-size: 10px; opacity: 0.7;">ТРЕБУЕТСЯ РУЧНАЯ КАЛИБРОВКА</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -188,14 +197,7 @@
         <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>
     </div>
 
-    <button id="console-toggle-btn" style="
-        position: fixed; bottom: 25px; right: 25px; z-index: 1000; 
-        background: rgba(0, 20, 30, 0.5); border: 1px solid rgba(0, 242, 255, 0.3); 
-        color: var(--neon); padding: 8px 12px; font-family: monospace; font-size: 14px; 
-        cursor: pointer; transition: 0.3s;
-    " onmouseover="this.style.background='rgba(0, 242, 255, 0.1)'" onmouseout="this.style.background='rgba(0, 20, 30, 0.5)'">
-        &gt;_
-    </button>
+<button id="console-toggle-btn">&gt;_</button>
 
     <script src="js/loader.js"></script>
     <script src="js/archive.js"></script>

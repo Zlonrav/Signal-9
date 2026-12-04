@@ -9,7 +9,8 @@ const CHAT_DATABASE = {
         { q: "> АВТОРИЗАЦИЯ", a: "ДЛЯ АВТОРИЗАЦИИ ВВЕДИТЕ КЛЮЧ ДОСТУПА. ДЛЯ ПОЛУЧЕНИЯ ИНФОРМАЦИИ О КЛЮЧЕ ДОСТУПА, ВВЕДИТЕ В КОНСОЛИ КОМАНДУ <cmd>help login</cmd>." },
         { q: "> КОНСОЛЬ", a: "УПРАВЛЕНИЕ СИСТЕМОЙ ОСУЩЕСТВЛЯЕТСЯ ЧЕРЕЗ КОНСОЛЬ. ДЛЯ ОТКРЫТИЯ КОНСОЛИ ИСПОЛЬЗУЙТЕ КЛАВИШУ <cmd>«~»</cmd> (ТИЛЬДА) ИЛИ КНОПКУ <cmd>«>_»</cmd> В ПРАВОМ НИЖНЕМ УГЛУ ЭКРАНА. ВВЕДИТЕ <cmd>help</cmd> ДЛЯ ПОЛУЧЕНИЯ СПИСКА КОМАНД." }
     ],
-    "index.html": [
+
+    "index.html_raw": [
         { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
         { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
         { q: "> \"id\": self.__id__,", a: "0x7f930cb4ddb0" },
@@ -18,7 +19,7 @@ const CHAT_DATABASE = {
         { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },
         { q: "> [SYSTEM] FATAL", a: "Language module missing. Run console: <cmd>system --help</cmd>" }
     ], 
-    "map.html": [
+    "index.html": [
         { q: "> СТАТУС ТОПОЛОГИИ", a: "КАРТА СТАНЦИИ УСПЕШНО РАЗВЕРНУТА. ОБНАРУЖЕНЫ МНОЖЕСТВЕННЫЕ ОТКЛЮЧЕНИЯ СЕКТОРОВ." },
         { q: "> СКАНИРОВАНИЕ", a: "<cmd>count</cmd> МОДУЛЕЙ OFFLINE. СВЯЗЬ ПОТЕРЯНА. ДАННЫЕ ОТСУТСТВУЮТ." },
         { q: "> ИНФОРМАЦИЯ", a: "БАЗА ДАННЫХ. СТАТУС: ERROR." },
@@ -46,7 +47,18 @@ const CHAT_DATABASE = {
         const isLoginPage = page === 'login.html';
         const isHuman = isLoginPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
-        if (page === 'index.html' && !isHuman) return CHAT_DATABASE['index.html'];
+        if (page === 'index.html' && !isHuman) {
+            return [
+                { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
+                { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
+                { q: "> \"id\": self.__id__,", a: "0x7f930cb4ddb0" },
+                { q: "> \"status\": self.is_alive(),", a: "True" },
+                { q: "> \"context\": sys.argv[0],", a: "SIGNAL-9 // CORE_TERMINAL" },
+                { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },
+                { q: "> [SYSTEM] FATAL", a: "Language module missing. Run console: <cmd>system --help</cmd>" }
+            ];
+        }
+
         
         if (page === 'hub.html') {
             if (!isHuman) {
@@ -103,7 +115,7 @@ const CHAT_DATABASE = {
                     { q: "> ТЕЛЕМЕТРИЯ", a: "ПИТАНИЕ ПОДАНО. МОДУЛЬ ДОСТУПЕН." }
                 ];
             }
-            return CHAT_DATABASE['map.html'] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
+            return CHAT_DATABASE['index.html'] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
         }
 
         if (page === 'tools.html') {
