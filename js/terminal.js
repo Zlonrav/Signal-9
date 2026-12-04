@@ -361,7 +361,10 @@
                     setTimeout(() => { location.reload(); }, 1500);
                     break;
                 case 'login': window.location.href = 'login.html'; break;
-                case 'terminal': window.location.href = 'tools.html'; break;
+                case 'terminal':
+                    print(`ОШИБКА: ИНЖЕНЕРНЫЙ ТЕРМИНАЛ НЕ ОТВЕЧАЕТ. ТРЕБУЕТСЯ ПЕРЕВОДЧИК ДЛЯ СИНХРОНИЗАЦИИ ИНТЕРФЕЙСА.`, 'err');
+                    print(`Для перехода в Главный Хаб используйте команду: ${printCmd('hub')}`);
+                    break;
                 case 'hub': window.location.href = 'hub.html'; break;
                 default:
                     print(`ОШИБКА: КОМАНДНЫЙ ПРОЦЕССОР ПОВРЕЖДЕН. ДОСТУПНЫ ТОЛЬКО КОМАНДЫ ВОССТАНОВЛЕНИЯ.`, 'err');

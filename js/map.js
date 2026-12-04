@@ -154,6 +154,11 @@
 
     function getNodeStatus(node) {
 
+        // Инженерный терминал не отвечает до починки переводчика
+        if (node.id === 'tools') {
+            return localStorage.getItem('s9_flag_quest_lang_human') === 'true' ? 'ONLINE' : 'OFFLINE';
+        }
+
         if (node.type === 'always') return 'ONLINE';
 
         if (node.type === 'archive') {
