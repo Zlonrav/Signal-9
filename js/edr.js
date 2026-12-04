@@ -223,7 +223,7 @@
                 localStorage.setItem('s9_flag_quest_edr_gateway_passed', 'true');
                 localStorage.removeItem('s9_flag_temp_edr_gateway_trigger');
                 content.innerHTML = `<h2 style="color: #00ff44;">ШЛЮЗ РАЗБЛОКИРОВАН</h2><p>Возврат на Карту...</p>`;
-                setTimeout(() => { window.location.href = 'map.html'; }, 2000);
+                setTimeout(() => { window.location.href = 'index.html'; }, 2000);
             } else {
                 inputs.forEach(i => i.value = '');
                 inputs[0].focus();

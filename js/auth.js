@@ -1,3 +1,4 @@
+// js/auth.js
 (function() {
     const hasAccess = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
     const path = window.location.pathname;
@@ -28,7 +29,7 @@
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'map.html':         () => localStorage.getItem('s9_flag_quest_lang_human') === 'true',
+        'index.html':         () => localStorage.getItem('s9_flag_quest_lang_human') === 'true',
         'archive.html':     () => localStorage.getItem('s9_flag_quest_map_visited') === 'true',
         'os.html':          () => localStorage.getItem('s9_flag_quest_archive_fixed') === 'true',
         'core.html':        () => localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true',

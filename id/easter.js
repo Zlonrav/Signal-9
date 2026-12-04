@@ -48,7 +48,7 @@
                     || location.hostname.endsWith('.local');
                 if (IS_LOCAL || isLocalHost) {
                     // Дамп: команда исполняется только на карте станции
-                    window.location.href = '../map.html?cmd=' + encodeURIComponent(CMD);
+                    window.location.href = '../index.html?cmd=' + encodeURIComponent(CMD);
                     return;
                 }
                 openIngameConsole(CMD);

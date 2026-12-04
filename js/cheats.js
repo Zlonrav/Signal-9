@@ -228,7 +228,7 @@
             if (cmd.toLowerCase() === 'reset_core') {
                 cascadeReset('core');
                 print('<span class="ok">[ЧИТ] СТАТУС ЯДРА СБРОШЕН ДО WARNING (ЖЕЛТЫЙ). ПЕРЕХОД НА КАРТУ...</span>');
-                setTimeout(() => { window.location.href = 'map.html'; }, 1500);
+                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
                 return true;
             }
 
@@ -240,7 +240,7 @@
 				localStorage.removeItem('s9_flag_tech_read_success_core');
 				
 				print('<span class="ok">[ЧИТ] ЭНЕРГОЯДРО СТАБИЛИЗИРОВАНО. ВЫРАБОТКА 100%. ПЕРЕХОД НА КАРТУ...</span>');
-				setTimeout(() => { window.location.href = 'map.html'; }, 1500);
+				setTimeout(() => { window.location.href = 'index.html'; }, 1500);
 				return true;
 			}
 

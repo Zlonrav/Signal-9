@@ -53,7 +53,7 @@
         '00': {
 			nodes: [
 				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', x: 600, y: 200, url: 'os.html', type: 'os' },
-				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', x: 600, y: 425, url: 'index.html', type: 'always' },
+				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', x: 600, y: 425, url: 'hub.html', type: 'always' },
 				{ id: 'core', title: 'ЭНЕРГОЯДРО', x: 600, y: 650, url: 'core.html', type: 'offline' },
 
 				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },

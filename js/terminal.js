@@ -281,7 +281,7 @@
             case 'terminal': return true; 
             case 'hub':
             case 'map': return isAuthorized; 
-            case 'archive': return localStorage.getItem('s9_flag_quest_map_visited') === 'true' || currentPage === 'map.html';
+            case 'archive': return localStorage.getItem('s9_flag_quest_map_visited') === 'true' || currentPage === 'index.html';
             case 'os': return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             case 'edr': return localStorage.getItem('s9_flag_quest_os_fixed') === 'true'; 
             case 'telemetry': return localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
@@ -500,7 +500,7 @@
             }
 
             // Голый chrono (переход в хронометр) — только с карты
-            if (currentPage !== 'map.html') {
+            if (currentPage !== 'index.html') {
                 print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 return;
             }
@@ -719,11 +719,11 @@
 
             case 'clear': output.innerHTML = ''; break;
             case 'hub': 
-                if (isModuleOnline('hub')) window.location.href = 'index.html'; 
+                if (isModuleOnline('hub')) window.location.href = 'hub.html'; 
                 else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 break;
             case 'map': 
-                if (isModuleOnline('map')) window.location.href = 'map.html'; 
+                if (isModuleOnline('map')) window.location.href = 'index.html'; 
                 else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 break;
             case 'terminal': window.location.href = 'tools.html'; break;
@@ -803,7 +803,7 @@
     // ═══ [DUMP] Перенос команды из локального дампа (os_core.html) ═══
     (function () {
         const page = (location.pathname.split('/').pop() || '').toLowerCase();
-        if (page !== 'map.html') return;
+        if (page !== 'index.html') return;
         const cmd = new URLSearchParams(location.search).get('cmd');
         if (!cmd) return;
         // Чистим URL: при перезагрузке команда не должна подставляться заново

@@ -48,7 +48,7 @@ const CHAT_DATABASE = {
 
         if (page === 'index.html' && !isHuman) return CHAT_DATABASE['index.html'];
         
-        if (page === 'index.html' && isHuman) {
+        if (page === 'hub.html' && isHuman) {
             return [
                 { q: "> СТАТУС СИСТЕМЫ", a: "ТЕКУЩИЙ РЕЖИМ: НЕСТАБИЛЬНЫЙ. ОСНОВНАЯ ЗАДАЧА — РАСШИФРОВКА И ТРАНСЛЯЦИЯ ДАННЫХ." },
                 { q: "> СТАТУС ПРИЁМА СИГНАЛА", a: "ДЕШИФРОВКА ВХОДЯЩЕГО ПОТОКА ЗАПУЩЕНА. ИСТОЧНИК СИГНАЛА НЕИЗВЕСТЕН. ГЕНЕРАЦИЯ ТРАССИТОВ КАЖДЫЙ 128 СЕКУНД." },
@@ -57,7 +57,7 @@ const CHAT_DATABASE = {
             ];
         }
 
-        if (page === 'map.html') {
+        if (page === 'index.html') {
             const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
             const archiveFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
@@ -95,7 +95,7 @@ const CHAT_DATABASE = {
                     { q: "> ТЕЛЕМЕТРИЯ", a: "ПИТАНИЕ ПОДАНО. МОДУЛЬ ДОСТУПЕН." }
                 ];
             }
-            return CHAT_DATABASE[page] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
+            return CHAT_DATABASE['map.html'] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
         }
 
         if (page === 'tools.html') {
@@ -357,7 +357,7 @@ const CHAT_DATABASE = {
             }
         }
 
-        if (page === 'map.html') {
+        if (page === 'index.html') {
             const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
             const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
             let status = 'WAIT';
@@ -380,7 +380,7 @@ const CHAT_DATABASE = {
             if (container) container.classList.remove('chat-fade-out');
             isTyping = false;
         } else {
-        if (page === 'map.html') {
+        if (page === 'index.html') {
             const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
             const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
             const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
@@ -468,7 +468,7 @@ const CHAT_DATABASE = {
                 // Старт таймера охлаждения ЗДЕСЬ НЕ ВЫПОЛНЯЕТСЯ:
                 // он происходит в updateQuestion в момент показа строки
                 // "ОСТАЛОСЬ ВРЕМЕНИ", чтобы отсчёт не шёл раньше.
-                if (page === 'map.html' && window.currentChatStep === data.length) {
+                if (page === 'index.html' && window.currentChatStep === data.length) {
                     localStorage.setItem('s9_flag_quest_map_visited', 'true');
                 }
 
@@ -498,7 +498,7 @@ const CHAT_DATABASE = {
         const elapsedMs = Date.now() - parseInt(timerStart, 10);
 
         if (elapsedMs >= 64000) {
-            if (page === 'map.html') {
+            if (page === 'index.html') {
                 // Сначала честно показываем ноль, потом перезагружаемся
                 const timerEl = document.getElementById('cooling-timer');
                 if (timerEl) {
