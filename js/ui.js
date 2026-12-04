@@ -165,9 +165,10 @@
             style.innerHTML = `.chat-system::before { content: "sys_terminal"; }`;
             document.head.appendChild(style);
 
-            // Статичный заголовок сектора — единственный хардкод разметки
+            // Статичный заголовок сектора — единственный хардкод разметки.
+            // На карте (index.html) заголовком управляет map.js (updateFaceTitle) — не трогаем.
             const sectorTitle = document.getElementById('sector-title');
-            if (sectorTitle) {
+            if (sectorTitle && !window.S9_MAP) {
                 sectorTitle.textContent = 'hub.main // sector.03';
                 sectorTitle.style.textTransform = 'lowercase';
             }

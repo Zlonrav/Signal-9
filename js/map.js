@@ -44,7 +44,7 @@
             [350, 650], [600, 650], [850, 650],
         ];
         return cells.map((c, i) => ({
-            id: 'off' + i, title: 'НЕАКТИВНО\n[—]', x: c[0], y: c[1], url: '#', type: 'offline'
+            id: 'off' + i, title: 'НЕАКТИВНО\n[—]', rawTitle: 'INACTIVE\n[—]', x: c[0], y: c[1], url: '#', type: 'offline'
         }));
     }
 
@@ -52,17 +52,17 @@
     const MAP_FACES = {
         '00': {
 			nodes: [
-				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', x: 600, y: 200, url: 'os.html', type: 'os' },
-				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', x: 600, y: 425, url: 'hub.html', type: 'always' },
-				{ id: 'core', title: 'ЭНЕРГОЯДРО', x: 600, y: 650, url: 'core.html', type: 'offline' },
+				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
+				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
+				{ id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
 
-				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
-				{ id: 'archive', title: 'БАЗА\nДАННЫХ', x: 350, y: 425, url: 'archive.html', type: 'archive' },
-				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
+				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
+				{ id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
+				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
 
-				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
-				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', x: 850, y: 425, url: 'tools.html', type: 'always' },
-				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
+				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
+				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
+				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
 			],
 			links: [
 				{ s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
@@ -111,7 +111,15 @@
     // заголовочный элемент, содержащий «СИСТЕМА ТОПОЛОГИИ» — он и есть заголовок.
     function updateFaceTitle() {
         const el = document.getElementById('sector-title');
-        if (el) el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + (S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07');
+        if (!el) return;
+        const name = S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07';
+        if (localStorage.getItem('s9_flag_quest_lang_human') === 'true') {
+            el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + name;
+            el.style.textTransform = '';
+        } else {
+            el.textContent = 'topology.system // ' + name.toLowerCase();
+            el.style.textTransform = 'lowercase';
+        }
     }
 
     function setFace(faceId) {
@@ -213,6 +221,7 @@
         const svg = document.getElementById('mapLines');
         const nodesContainer = document.getElementById('mapNodes');
         if (!svg || !nodesContainer) return;
+        const isHuman = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
         svg.innerHTML = '';
         nodesContainer.innerHTML = '';
@@ -308,7 +317,8 @@
             el.style.left = `${node.x}px`;
             el.style.top = `${node.y}px`;
 
-            const formattedTitle = node.title.replace(/\n/g, '<br>');
+            const displayTitle = (isHuman || !node.rawTitle) ? node.title : node.rawTitle;
+            const formattedTitle = displayTitle.replace(/\n/g, '<br>');
             
             const wordForGlyph = node.title.split('\n')[0].replace(/\[.*?\]/g, '').trim();
             const glyphSVG = createSVG(getPath(wordForGlyph));
