@@ -67,7 +67,7 @@
         '02': { up: '01', right: '05', down: '04', left: '00' },
         '03': { up: '01', right: '00', down: '04', left: '05' },
         '04': { up: '00', right: '02', down: '05', left: '03' },
-        '05': { up: '01', right: '03', down: '04', left: '02' },
+        '05': { up: '04', right: '03', down: '01', left: '02' },
     };
 
 
