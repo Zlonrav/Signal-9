@@ -410,5 +410,17 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); fitMapToScreen(); });
+    // Размеры окна в заглушке «отказ видеоканала»: обновляются live при ресайзе.
+    // Регистрация в DOMContentLoaded: на момент исполнения IIFE разметка заглушки
+    // ещё может не существовать (script подключён выше неё в index.html).
+    document.addEventListener('DOMContentLoaded', () => {
+        const lockViewport = document.getElementById('lock-viewport');
+        if (!lockViewport) return;
+        const updateLockViewport = () => {
+            lockViewport.textContent = window.innerWidth + ' × ' + window.innerHeight;
+        };
+        updateLockViewport();
+        window.addEventListener('resize', updateLockViewport);
+    });
 
 })();
