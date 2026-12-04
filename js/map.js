@@ -79,9 +79,9 @@
     // Элемент ищем по тексту (разметка шапки может меняться): берём самый короткий
     // заголовочный элемент, содержащий «СИСТЕМА ТОПОЛОГИИ» — он и есть заголовок.
     function updateFaceTitle() {
-        const el = [...document.querySelectorAll('h1, h2, h3, [class*="title"], [class*="header"]')]
+        const el = [...document.querySelectorAll('body *')]
             .filter(e => e.textContent.includes('СИСТЕМА ТОПОЛОГИИ'))
-            .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+            .sort((a, b) => a.getElementsByTagName('*').length - b.getElementsByTagName('*').length)[0];
         if (el) el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + (S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07');
     }
 
