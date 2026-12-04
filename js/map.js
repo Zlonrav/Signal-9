@@ -110,9 +110,7 @@
     // Элемент ищем по тексту (разметка шапки может меняться): берём самый короткий
     // заголовочный элемент, содержащий «СИСТЕМА ТОПОЛОГИИ» — он и есть заголовок.
     function updateFaceTitle() {
-        const el = [...document.querySelectorAll('body *')]
-            .filter(e => e.textContent.includes('СИСТЕМА ТОПОЛОГИИ'))
-            .sort((a, b) => a.getElementsByTagName('*').length - b.getElementsByTagName('*').length)[0];
+        const el = document.getElementById('sector-title');
         if (el) el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + (S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07');
     }
 
@@ -193,6 +191,18 @@
         
         return 'OFFLINE';
     }
+    // Карта всегда видна целиком: масштабируем контейнер 1200x850 под экран.
+    // #display центрирует через flex, scale сжимает вокруг центра — сдвигов не будет.
+    function fitMapToScreen() {
+        const cont = document.getElementById('mapContainer');
+        if (!cont) return;
+        const s = Math.min(1,
+            window.innerWidth / 1200,
+            window.innerHeight / 850);
+        cont.style.transformOrigin = 'center center';
+        cont.style.transform = 'scale(' + s + ')';
+    }
+    window.addEventListener('resize', fitMapToScreen);
 
     function buildMap() {
         const svg = document.getElementById('mapLines');
@@ -368,6 +378,6 @@
 
     } // <--- КОНЕЦ ФУНКЦИИ buildMap
 
-    document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); });
+    document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); fitMapToScreen(); });
 	
 })();
