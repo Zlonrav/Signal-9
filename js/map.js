@@ -37,6 +37,8 @@
     }
 
     // Пустая грань: 9 offline-плиток, связей нет.
+    // x/y больше не пиксели, а место в сетке 3x3: колонки 350/600/850, ряды 200/425/650.
+    // CSS переводит их в grid-линии (см. buildMap), сами значения менять не нужно.
     function emptyNodes() {
         const cells = [
             [350, 200], [600, 200], [850, 200],
@@ -67,23 +69,23 @@
     // Грани куба (lor.md §2): 00 LGM-1 — текущая карта, 01–05 — созданы пустыми.
     const MAP_FACES = {
         '00': {
-			nodes: [
-				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
-				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
-				{ id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
+            nodes: [
+                { id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
+                { id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
+                { id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
 
-				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
-				{ id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
-				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
+                { id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
+                { id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
+                { id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
 
-				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
-				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
-				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
-			],
-			links: [
-				{ s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
-				{ s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
-			]
+                { id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
+                { id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
+                { id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
+            ],
+            links: [
+                { s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
+                { s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
+            ]
         },
         '01': { nodes: emptyNodes(), links: [] },
         '02': { nodes: emptyNodes(), links: [] },
@@ -123,8 +125,6 @@
     }
 
     // Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
-    // Элемент ищем по тексту (разметка шапки может меняться): берём самый короткий
-    // заголовочный элемент, содержащий «СИСТЕМА ТОПОЛОГИИ» — он и есть заголовок.
     function updateFaceTitle() {
         const el = document.getElementById('sector-title');
         if (!el) return;
@@ -146,7 +146,6 @@
         buildMap();
         updateFaceTitle();
     }
-
 
     // Поворот в сторону: dir = 'up' | 'down' | 'left' | 'right'.
     // Если целевая грань закрыта — перехода нет.
@@ -172,7 +171,6 @@
             buildMap();
         }
     }
-
 
     window.S9_MAP = { setFace, isFaceUnlocked, rotateFace, unlockFace };
 
@@ -212,53 +210,38 @@
         if (node.id === 'telemetry') {
             const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
             if (!coreFixed) return 'OFFLINE'; // Нельзя войти, пока Ядро не починено
-            
+
             const isTelemetryFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
             return isTelemetryFixed ? 'ONLINE' : 'ERROR'; // Красный, пока не синхронизировали
         }
         if (node.id === 'edr' && localStorage.getItem('s9_flag_quest_os_fixed') === 'true') return 'ONLINE';
-        //if (node.id === 'gateway' && localStorage.getItem('s9_flag_quest_core_unlocked') === 'true') return 'ONLINE';
-        
+
         return 'OFFLINE';
     }
-    // Карта всегда видна целиком: масштабируем контейнер 1200x850 под экран.
-    // #display центрирует через flex, scale сжимает вокруг центра — сдвигов не будет.
-    // Карта всегда видна целиком: масштабируем контейнер 1200x850 под экран.
-    // Масштабируем вокруг левого верхнего угла и синхронно сжимаем layout-бокс:
-    // без этого контейнер остаётся 1200px в потоке, выпирает за вьюпорт и ломает
-    // центрирование (пустая полоса справа + горизонтальный скролл).
-    // Карта масштабируется под экран, но плитки не сжимаются ниже минимума.
-    // MIN_TILE — минимальная видимая ширина плитки (px): при Mobile-плитке 210px
-    // и MIN_TILE=150 видимый размер не опустится ниже 150 (масштаб ~0.714).
-    // Если экран уже, чем 1200 * MIN_SCALE — карта перестаёт влезать: включается
-    // прокрутка (см. media-блок style.css).
-    const MIN_TILE = 150;
 
-    // Карта сжимается под экран целиком: масштаб = меньшее из отношений
-    // вьюпорта к размерам сетки 1200x850. Только вниз (до 1), без увеличения.
-    // Масштабируем вокруг левого верхнего угла и синхронно сжимаем layout-бокс:
-    // без этого контейнер остаётся 1200px в потоке, выпирает за вьюпорт и ломает
-    // центрирование (пустая полоса справа + горизонтальный скролл).
+    // Масштаб карты под экран.
+    // ≤1080px: размером управляет CSS (медиа-блок в style.css) — инлайн-масштаб
+    // здесь вреден: он умножится на CSS-масштаб и даст двойное сжатие/расползание.
+    // >1080px: контейнер жмётся до сетки (fit-content), масштаб считаем от его
+    // фактического размера, а не от фиксированных констант.
     function fitMapToScreen() {
         const cont = document.getElementById('mapContainer');
         if (!cont) return;
-        const MAP_W = 1200, MAP_H = 850;
-        const vw = document.documentElement.clientWidth;
-        const vh = document.documentElement.clientHeight;
-        const s = Math.min(1, vw / MAP_W, vh / MAP_H);
-        cont.style.transformOrigin = '0 0';
+        if (window.matchMedia('(max-width: 1080px)').matches) {
+            cont.style.transform = '';
+            cont.style.transformOrigin = '';
+            return;
+        }
+        const w = cont.offsetWidth || 1;
+        const h = cont.offsetHeight || 1;
+        const s = Math.min(1, window.innerWidth / w, window.innerHeight / h);
+        cont.style.transformOrigin = 'center center';
         cont.style.transform = 'scale(' + s + ')';
-        cont.style.width = Math.floor(MAP_W * s) + 'px';
-        cont.style.height = Math.floor(MAP_H * s) + 'px';
     }
 
-
-    let wasMobile = window.matchMedia('(max-width: 768px)').matches;
-    window.addEventListener('resize', () => {
-        const m = window.matchMedia('(max-width: 768px)').matches;
-        if (m !== wasMobile) { wasMobile = m; buildMap(); }
-        fitMapToScreen();
-    });
+    // Перестраиваем всегда: линии и декор привязаны к фактической раскладке,
+    // при изменении размера плиток (брейкпоинты CSS) координаты пересчитываются.
+    window.addEventListener('resize', () => { buildMap(); fitMapToScreen(); });
 
     function buildMap() {
         const svg = document.getElementById('mapLines');
@@ -269,63 +252,21 @@
         svg.innerHTML = '';
         nodesContainer.innerHTML = '';
 
-        // Рисуем линии
-        MAP_DATA.links.forEach(link => {
-            const source = MAP_DATA.nodes.find(n => n.id === link.s);
-            const target = MAP_DATA.nodes.find(n => n.id === link.t);
-            if (!source || !target) return;
+        // Позиция в сетке 3x3 из координат данных: колонки 350/600/850, ряды 200/425/650.
+        // В разметке сетка 5x5: плитки в колонках/рядах 2–4, крайние треки — под стрелки.
+        const col = x => Math.round((x - 350) / 250) + 1;
+        const row = y => Math.round((y - 200) / 225) + 1;
 
-            const sourceStatus = getNodeStatus(source);
-            const targetStatus = getNodeStatus(target);
-            
-            // Логика состояний линии
-            let lineClass = 'link-locked'; // По умолчанию тусклая
-            let isActive = false;
-
-            // Если хотя бы один узел OFFLINE, линия должна быть тусклой (или скрытой), независимо от ERROR
-            if (sourceStatus === 'OFFLINE' || targetStatus === 'OFFLINE') {
-                lineClass = 'link-locked';
-                isActive = false;
-            } else if (sourceStatus === 'ERROR' || targetStatus === 'ERROR') {
-                lineClass = 'link-error';
-                isActive = true;
-            } else if (sourceStatus === 'ONLINE' && targetStatus === 'ONLINE') {
-                lineClass = 'link-active';
-                isActive = true;
-            } else if (sourceStatus === 'WARNING' || targetStatus === 'WARNING') {
-                lineClass = 'link-locked'; // Или можно сделать желтую линию, если хочешь
-                isActive = true;
-            }
-
-            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-            g.setAttribute('class', lineClass);
-
-            const bgLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-            bgLine.setAttribute('x1', source.x); bgLine.setAttribute('y1', source.y);
-            bgLine.setAttribute('x2', target.x); bgLine.setAttribute('y2', target.y);
-            bgLine.setAttribute('class', 'link-bg');
-            g.appendChild(bgLine);
-
-            if (isActive) {
-                const flowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                flowLine.setAttribute('x1', source.x); flowLine.setAttribute('y1', source.y);
-                flowLine.setAttribute('x2', target.x); flowLine.setAttribute('y2', target.y);
-                flowLine.setAttribute('class', 'link-flow');
-                flowLine.style.animationDelay = `${Math.random() * -20}s`;
-                g.appendChild(flowLine);
-            }
-            svg.appendChild(g);
-        });
-
-        // Рисуем узлы
+        // --- 1. Узлы: позицию задаёт CSS-сетка ---
+        const nodeEls = {};
         MAP_DATA.nodes.forEach(node => {
             const status = getNodeStatus(node);
-            
+
             let isClickable = (status !== 'OFFLINE' && status !== 'WARNING');
             if (node.id === 'archive' && localStorage.getItem('s9_flag_quest_map_visited') !== 'true') {
                 isClickable = false;
             }
-            
+
             const el = document.createElement(isClickable ? 'a' : 'div');
             if (isClickable) {
                 if (node.id === 'gateway') {
@@ -344,21 +285,19 @@
                     el.href = node.url;
                 }
             }
-            
-            // ДОБАВЛЯЕМ КЛАСС, ЕСЛИ УЗЕЛ НЕКЛИКАБЕЛЕН
+
             let cssClass = 'map-node ';
             if (status === 'ONLINE') cssClass += 'unlocked';
             else if (status === 'ERROR') cssClass += 'error-node';
-            else if (status === 'WARNING') cssClass += 'warning-node'; /* Добавили желтый статус */
-            else cssClass += 'locked'; 
-            
-            if (!isClickable) cssClass += ' no-pointer'; // <--- ВОТ ЭТА СТРОКА
+            else if (status === 'WARNING') cssClass += 'warning-node';
+            else cssClass += 'locked';
+
+            if (!isClickable) cssClass += ' no-pointer';
 
             el.className = cssClass;
-            // ... дальше идет el.innerHTML ...
             el.setAttribute('data-id', node.id);
-            el.style.left = `${node.x}px`;
-            el.style.top = `${node.y}px`;
+            el.style.gridColumn = String(col(node.x) + 1);
+            el.style.gridRow = String(row(node.y) + 1);
 
             const displayTitle = nodeDisplayTitle(node, isHuman);
             const formattedTitle = displayTitle.replace(/\n/g, '<br>');
@@ -366,41 +305,82 @@
             const wordForGlyph = displayTitle.split('\n')[0].replace(/\[.*?\]/g, '').trim();
             const glyphSVG = createSVG(getPath(wordForGlyph));
 
-                    // ... (здесь заканчивается цикл MAP_DATA.nodes.forEach) ...
-            
             el.innerHTML = `
                 <div class="node-glyph">${glyphSVG}</div>
                 <div class="node-title">${formattedTitle}</div>
                 <div class="node-status">${status}</div>
             `;
             nodesContainer.appendChild(el);
-        }); // <--- КОНЕЦ ЦИКЛА MAP_DATA.nodes.forEach
+            nodeEls[node.id] = el;
+        });
 
-        // --- Кнопки поворота куба: 4 тонких треугольника по сторонам ---
-        // Позиции в системе координат карты (как у узлов), а не за краем контейнера.
-        // Отступ стрелок от плиток: считаем от сетки карты, чтобы был одинаковым со всех сторон.
-        // Половина плитки зависит от брейкпоинта: 65 (плитка 130px) или 105 (плитка 210px, ≤768px).
-        const HALF = window.matchMedia('(max-width: 768px)').matches ? 105 : 65;
-        // Края зоны плиток: верх 200-HALF, низ 650+HALF, лево 350-HALF, право 850+HALF.
-        const BTN_GAP = 18;                 // отступ от края зоны плиток
-        const BTN_GAP_X = 8;                // поправка для повернутых (лево/право): глиф при rotate(90)
-                                            // нависает над плиткой другой частью — придвигаем ближе
-        const BTN_HW = 55, BTN_HH = 25;     // половины кнопки 110x50
-        // Дельты 30/40 у левого/правого якоря — старая подгонка под повернутый глиф, сохранены.
-        const FACE_BTNS = {
-            up:    { x: 600, y: (200 - HALF) - BTN_GAP - BTN_HH },
-            down:  { x: 600, y: (650 + HALF) + BTN_GAP + BTN_HH },
-            left:  { x: (350 - HALF) + 30 - BTN_GAP - BTN_GAP_X - BTN_HW, y: 425 },
-            right: { x: (850 + HALF) - 40 + BTN_GAP + BTN_GAP_X + BTN_HW, y: 425 },
+        // --- 2. Линии: координаты берём из фактической раскладки сетки ---
+        // Центр плитки относительно #mapNodes (offsetParent — сам контейнер).
+        // Так линии всегда следуют за плитками при любом размере и брейкпоинте.
+        const center = id => {
+            const el = nodeEls[id];
+            return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
         };
+        MAP_DATA.links.forEach(link => {
+            const source = MAP_DATA.nodes.find(n => n.id === link.s);
+            const target = MAP_DATA.nodes.find(n => n.id === link.t);
+            if (!source || !target) return;
 
+            const sourceStatus = getNodeStatus(source);
+            const targetStatus = getNodeStatus(target);
+
+            // Логика состояний линии
+            let lineClass = 'link-locked'; // По умолчанию тусклая
+            let isActive = false;
+
+            // Если хотя бы один узел OFFLINE, линия должна быть тусклой, независимо от ERROR
+            if (sourceStatus === 'OFFLINE' || targetStatus === 'OFFLINE') {
+                lineClass = 'link-locked';
+                isActive = false;
+            } else if (sourceStatus === 'ERROR' || targetStatus === 'ERROR') {
+                lineClass = 'link-error';
+                isActive = true;
+            } else if (sourceStatus === 'ONLINE' && targetStatus === 'ONLINE') {
+                lineClass = 'link-active';
+                isActive = true;
+            } else if (sourceStatus === 'WARNING' || targetStatus === 'WARNING') {
+                lineClass = 'link-locked'; // Или можно сделать желтую линию, если хочешь
+                isActive = true;
+            }
+
+            const a = center(source.id), b = center(target.id);
+
+            const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+            g.setAttribute('class', lineClass);
+
+            const bgLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            bgLine.setAttribute('x1', a.x); bgLine.setAttribute('y1', a.y);
+            bgLine.setAttribute('x2', b.x); bgLine.setAttribute('y2', b.y);
+            bgLine.setAttribute('class', 'link-bg');
+            g.appendChild(bgLine);
+
+            if (isActive) {
+                const flowLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                flowLine.setAttribute('x1', a.x); flowLine.setAttribute('y1', a.y);
+                flowLine.setAttribute('x2', b.x); flowLine.setAttribute('y2', b.y);
+                flowLine.setAttribute('class', 'link-flow');
+                flowLine.style.animationDelay = `${Math.random() * -20}s`;
+                g.appendChild(flowLine);
+            }
+            svg.appendChild(g);
+        });
+
+        // --- 3. Кнопки поворота куба: 4 стрелки в крайних клетках сетки 5x5 ---
+        // Крайние треки сетки нулевые: стрелка центрируется на линии зазора,
+        // расстояние до плитки определяет сам gap (см. --gap-col/--gap-row в CSS).
+        const FACE_CELLS = { up: [3, 1], down: [3, 5], left: [1, 3], right: [5, 3] };
         ['up', 'down', 'left', 'right'].forEach(dir => {
             const btn = document.createElement('button');
             btn.className = 'face-btn face-btn-' + dir;
             btn.textContent = '\uFE3F'; // U+FE3F, направление — через rotate в CSS
 
-            btn.style.left = FACE_BTNS[dir].x + 'px';
-            btn.style.top = FACE_BTNS[dir].y + 'px';
+            btn.style.gridColumn = String(FACE_CELLS[dir][0]);
+            btn.style.gridRow = String(FACE_CELLS[dir][1]);
 
             const target = faceNav()[dir];
             if (target && isFaceUnlocked(target)) {
@@ -412,30 +392,23 @@
             nodesContainer.appendChild(btn);
         });
 
-
-        // --- Декоративный прямоугольник для Телеметрии ---
-
-
+        // --- 4. Декоративный прямоугольник для Телеметрии ---
+        // Позиция — от фактического положения узла, а не от констант.
         const telemetryNode = MAP_DATA.nodes.find(n => n.id === 'telemetry');
-        if (telemetryNode) {
+        if (telemetryNode && nodeEls['telemetry']) {
+            const tEl = nodeEls['telemetry'];
             const decor = document.createElement('div');
             decor.className = 'decor-rect';
-            
-            // Вычисляем позицию: 
-            // От центра Телеметрии (x) отнимаем половину её ширины (65), 
-            // отнимаем отступ (5) и отнимаем половину ширины нашего прямоугольника (7).
-            const decorX = telemetryNode.x - 65 - 5 - 7;
-            const decorY = telemetryNode.y; // Выравниваем по вертикали
 
-            decor.style.left = `${decorX}px`;
-            decor.style.top = `${decorY}px`;
-            
+            // От левого края плитки отнимаем половину её ширины (65),
+            // отступ (5) и половину ширины прямоугольника (7).
+            decor.style.left = (tEl.offsetLeft - 65 - 5 - 7) + 'px';
+            decor.style.top = tEl.offsetTop + 'px';
+
             nodesContainer.appendChild(decor);
         }
-        // ------------------------------------------------
-
-    } // <--- КОНЕЦ ФУНКЦИИ buildMap
+    }
 
     document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); fitMapToScreen(); });
-	
+
 })();

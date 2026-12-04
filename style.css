@@ -4,7 +4,6 @@
     --bg: #020508; 
 }
 .face-btn {
-    position: absolute;
     width: 70px;
     height: 70px;
     background: transparent;
@@ -17,6 +16,9 @@
     text-shadow: 0 0 8px rgba(0, 242, 255, 0.3);
     transition: color 0.25s, text-shadow 0.25s;
     user-select: none;
+    /* Клетка сетки 5x5 (нулевой трек): центр кнопки — на линии зазора */
+    justify-self: center;
+    align-self: center;
 }
 .face-btn:hover:not(:disabled) {
     color: rgba(0, 242, 255, 0.85);
@@ -26,14 +28,55 @@
     opacity: 0.4;
     cursor: default;
 }
-/* Стрелка — символ ^ (U+005E), направление задаётся поворотом.
-   left/top в JS задают ЦЕНТР, transform центрирует и поворачивает. */
-.face-btn-up    { transform: translate(-50%, -50%); }
-.face-btn-down  { transform: translate(-50%, -50%) rotate(180deg); }
-.face-btn-left  { transform: translate(-50%, -50%) rotate(-90deg); }
-.face-btn-right { transform: translate(-50%, -50%) rotate(90deg); }
+/* Стрелка — глиф U+FE3F, направление задаётся поворотом.
+   Сдвиг по осям дотягивает центр до прежнего отступа от плитки:
+   сдвиг = gap − отступ (52/69/79 при gap 95/120; см. медиа-блок для мобильного). */
+.face-btn-up    { transform: translateY(52px); }
+.face-btn-down  { transform: translateY(-52px) rotate(180deg); }
+.face-btn-left  { transform: translateX(69px) rotate(-90deg); }
+.face-btn-right { transform: translateX(-79px) rotate(90deg); }
 
-
+/* ===== КАРТА: СЕТКА 5x5 =====
+   !important здесь перебивает старые правила во встроенном <style> в index.html
+   (.map-container 1200x850, абсолютное позиционирование .map-node) — после
+   проверки их можно удалить из index.html совсем. */
+.map-container {
+    position: relative;
+    /* Контейнер жмётся до сетки: пустые поля старой карты 1200x850 больше не нужны */
+    width: fit-content !important;
+    height: auto !important;
+}
+#mapNodes {
+    position: relative !important;  /* якорь: offsetLeft узлов и абс-декор считаются от него */
+    display: grid !important;
+    --tile-w: 130px;   /* ширина плитки */
+    --tile-h: 130px;   /* высота плитки */
+    --gap-col: 120px;  /* зазор между колонками плиток */
+    --gap-row: 95px;   /* зазор между рядами */
+    /* 5x5: плитки в колонках/рядах 2–4, стрелки — в крайних треках.
+       Треки нулевые: стрелка встаёт на линию зазора, сдвиг — transform'ом. */
+    grid-template-columns: 0 repeat(3, var(--tile-w)) 0 !important;
+    grid-template-rows: 0 repeat(3, var(--tile-h)) 0 !important;
+    column-gap: var(--gap-col);
+    row-gap: var(--gap-row);
+}
+#mapLines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;   /* линии не обрезаются контейнером */
+}
+.map-node {
+    /* Позицию и размер задаёт трек сетки: absolute/left/top/translate больше не нужны */
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
 
 body { 
     background: var(--bg); 
@@ -305,7 +348,7 @@ path {
     align-items: flex-start;
     gap: 8px;
     z-index: 15000;            /* Выше всех элементов станции */
-    pointer-events: none;      /* Пропускает клики сквоิзь себя */
+    pointer-events: none;      /* Пропускает клики сквозь себя */
     margin: 0 !important;
     padding: 10px;
     background: rgba(0, 0, 0, 0.2); /* Легкая подложка для читаемости */
@@ -483,17 +526,105 @@ path {
     background: rgba(0, 242, 255, 0.1);
 }
 
-@media (max-width: 1081px) {
-    .map-node { width: 210px !important; height: 185px !important; }
-    .map-node[data-id="hub"] { width: 210px !important; height: 185px !important; }
-    .node-glyph {  }
+/* ===== МОБИЛЬНАЯ ВЕРСИЯ: < 1081px =====
+   Порог 1080 — единый с fitMapToScreen в map.js (там JS сбрасывает
+   инлайн-масштаб на этой же ширине: двойного сжатия нет). */
+@media (max-width: 1080px) {
+    /* Блок плиток — 90vw: плитка = (90vw - 4*gap) / 3, но не уже 210px.
+       При окне уже ~878px блок упирается в минимум 790px — включается прокрутка. */
+    #mapNodes {
+        --tile-w: minmax(210px, 1fr);  /* вернули: трек = (90vw - 4*gap)/3, не уже 210 */
+        --gap-col: 40px;
+        --gap-row: 40px;
+        width: 90vw;
+        /* Ряды по содержимому: высоту плитки даёт aspect-ratio */
+        grid-template-rows: 0 repeat(3, auto) 0 !important;
+    }
+    .map-node {
+        aspect-ratio: 1 / 1;   /* квадрат: высота = фактической ширине трека */
+        height: auto !important;
+    }
+
+    /* Сдвиги стрелок пересчитаны под gap 40 (формула: сдвиг = gap − отступ) */
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+
     .node-title { font-size: 22px !important; }
     .node-status { font-size: 16px !important; }
+
+    /* Прокрутка с безопасным центрированием: не срезает левый край
+       (safe center выравнивает по началу, когда контент не влезает) */
+    #display {
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: auto !important;
+        justify-content: safe center !important;
+        align-items: safe center !important;
+    }
+
 	.audio-control-fixed { display: none !important; }
 	.chat-system { position: absolute !important; }
-	#sector-title  { letter-spacing: 0px; position: absolute; left: 175px; align-items: left;}
-	#console-toggle-btn {position: absolute; bottom: 25px; right: 25px; z-index: 1000;}
+	#sector-title  { width: 275px; letter-spacing: 0px; position: absolute; left: 175px; }
+	#console-toggle-btn { position: absolute; bottom: 25px; right: 25px; z-index: 1000; }
 }
 
+/* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
+   Оверлей поверх всего (z-index выше консоли 9999999).
+   Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
+#viewport-lock {
+    display: none;                 /* по умолчанию скрыта */
+    position: fixed;
+    inset: 0;
+    z-index: 100000000;
+    background: var(--bg);
+    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    user-select: none;
+}
 
+.lock-box {
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    padding: 40px 50px;
+    background: rgba(0, 5, 10, 0.6);
+}
 
+.lock-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--neon);
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px var(--neon);
+    animation: blinker 0.2s infinite alternate;   /* тот же блинкер, что у ERROR */
+}
+
+.lock-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 18px;
+}
+
+.lock-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--neon);
+    letter-spacing: 2px;
+    opacity: 0.4;
+    margin-top: 12px;
+}
+
+@media (max-width: 869px), (max-height: 1099px) {
+    #viewport-lock { display: flex; }
+    /* Под оверлеем ничего не скроллится и не мигает зря */
+    body { overflow: hidden; }
+}
