@@ -483,16 +483,17 @@ path {
     background: rgba(0, 242, 255, 0.1);
 }
 
-@media (max-width: 1079px) {
+@media (max-width: 1081px) {
     .map-node { width: 210px !important; height: 185px !important; }
     .map-node[data-id="hub"] { width: 210px !important; height: 185px !important; }
     .node-glyph {  }
-    .node-title { font-size: 20px !important; }
+    .node-title { font-size: 22px !important; }
     .node-status { font-size: 16px !important; }
 	.audio-control-fixed { display: none !important; }
 	.chat-system { position: absolute !important; }
-	#sector-title  { letter-spacing: 1px; position: fixed; left: 150px;}
+	#sector-title  { letter-spacing: 0px; position: absolute; left: 175px; align-items: left;}
 	#console-toggle-btn {position: absolute; bottom: 25px; right: 25px; z-index: 1000;}
 }
+
 
 

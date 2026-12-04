@@ -223,15 +223,36 @@
     }
     // Карта всегда видна целиком: масштабируем контейнер 1200x850 под экран.
     // #display центрирует через flex, scale сжимает вокруг центра — сдвигов не будет.
+    // Карта всегда видна целиком: масштабируем контейнер 1200x850 под экран.
+    // Масштабируем вокруг левого верхнего угла и синхронно сжимаем layout-бокс:
+    // без этого контейнер остаётся 1200px в потоке, выпирает за вьюпорт и ломает
+    // центрирование (пустая полоса справа + горизонтальный скролл).
+    // Карта масштабируется под экран, но плитки не сжимаются ниже минимума.
+    // MIN_TILE — минимальная видимая ширина плитки (px): при Mobile-плитке 210px
+    // и MIN_TILE=150 видимый размер не опустится ниже 150 (масштаб ~0.714).
+    // Если экран уже, чем 1200 * MIN_SCALE — карта перестаёт влезать: включается
+    // прокрутка (см. media-блок style.css).
+    const MIN_TILE = 150;
+
+    // Карта сжимается под экран целиком: масштаб = меньшее из отношений
+    // вьюпорта к размерам сетки 1200x850. Только вниз (до 1), без увеличения.
+    // Масштабируем вокруг левого верхнего угла и синхронно сжимаем layout-бокс:
+    // без этого контейнер остаётся 1200px в потоке, выпирает за вьюпорт и ломает
+    // центрирование (пустая полоса справа + горизонтальный скролл).
     function fitMapToScreen() {
         const cont = document.getElementById('mapContainer');
         if (!cont) return;
-        const s = Math.min(1,
-            window.innerWidth / 1200,
-            window.innerHeight / 850);
-        cont.style.transformOrigin = 'center center';
+        const MAP_W = 1200, MAP_H = 850;
+        const vw = document.documentElement.clientWidth;
+        const vh = document.documentElement.clientHeight;
+        const s = Math.min(1, vw / MAP_W, vh / MAP_H);
+        cont.style.transformOrigin = '0 0';
         cont.style.transform = 'scale(' + s + ')';
+        cont.style.width = Math.floor(MAP_W * s) + 'px';
+        cont.style.height = Math.floor(MAP_H * s) + 'px';
     }
+
+
     let wasMobile = window.matchMedia('(max-width: 768px)').matches;
     window.addEventListener('resize', () => {
         const m = window.matchMedia('(max-width: 768px)').matches;
