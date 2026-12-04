@@ -14,6 +14,28 @@
     // Текущая грань хранится между сессиями. Поворот — window.S9_MAP.rotateFace(dir).
     let CURRENT_FACE = localStorage.getItem('s9_data_current_face') || '00';
 
+    // ===== ГЕОМЕТРИЯ КУБА =====
+    // Грани как нормали в системе куба (lor.md §2: 00↔05, 01↔04, 02↔03):
+    // 00 — перед, 05 — зад, 01 — верх, 04 — низ, 02 — право, 03 — лево.
+    const S9_FACE_VEC = {
+        '00': [0, 0, 1], '05': [0, 0, -1],
+        '01': [0, 1, 0], '04': [0, -1, 0],
+        '02': [1, 0, 0], '03': [-1, 0, 0],
+    };
+    const OPP_FACE = { '00': '05', '05': '00', '01': '04', '04': '01', '02': '03', '03': '02' };
+
+    // Ориентация куба: не только видимая грань, но и какая сверху —
+    // от неё зависят боковые соседи. У куба 24 ориентации, статичной
+    // таблицей на 6 граней они не покрываются.
+    function defaultTopFor(face) {
+        return { '01': '05', '04': '00', '05': '04' }[face] || '01';
+    }
+    let CURRENT_TOP = localStorage.getItem('s9_data_current_top') || defaultTopFor(CURRENT_FACE);
+    // Защита от битой пары (top не может быть самой гранью или её противоположностью).
+    if (CURRENT_TOP === CURRENT_FACE || OPP_FACE[CURRENT_TOP] === CURRENT_FACE) {
+        CURRENT_TOP = defaultTopFor(CURRENT_FACE);
+    }
+
     // Пустая грань: 9 offline-плиток, связей нет.
     function emptyNodes() {
         const cells = [
@@ -61,15 +83,24 @@
     // Кнопка = поворот куба на 90° в сторону: после поворота видимой становится грань, которая была в ту сторону.
     // Раскладка: 00 спереди, 01 сверху, 04 снизу, 02 справа, 03 слева, 05 сзади (за 00 — двойной поворот).
     // Сходится с lor.md §2: 00↔05 (исток), 01↔04 (ось), 02↔03 (стражи).
-    const FACE_NAV = {
-        '00': { up: '01', right: '02', down: '04', left: '03' },
-        '01': { up: '05', right: '02', down: '00', left: '03' },
-        '02': { up: '01', right: '05', down: '04', left: '00' },
-        '03': { up: '01', right: '00', down: '04', left: '05' },
-        '04': { up: '00', right: '02', down: '05', left: '03' },
-        '05': { up: '04', right: '03', down: '01', left: '02' },
-    };
+    function faceOfVec(v) {
+        return Object.keys(S9_FACE_VEC).find(f =>
+            S9_FACE_VEC[f][0] === v[0] && S9_FACE_VEC[f][1] === v[1] && S9_FACE_VEC[f][2] === v[2]);
+    }
+    function crossVec(a, b) {
+        return [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+    }
 
+    // Соседи видимой грани при текущей ориентации (front, top).
+    function faceNav() {
+        const F = S9_FACE_VEC[CURRENT_FACE], T = S9_FACE_VEC[CURRENT_TOP];
+        return {
+            up: CURRENT_TOP,
+            down: OPP_FACE[CURRENT_TOP],
+            right: faceOfVec(crossVec(T, F)),
+            left: faceOfVec(crossVec(F, T)),
+        };
+    }
 
     function isFaceUnlocked(faceId) {
         return faceId === '00' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
@@ -98,11 +129,18 @@
     // Поворот в сторону: dir = 'up' | 'down' | 'left' | 'right'.
     // Если целевая грань закрыта — перехода нет.
     function rotateFace(dir) {
-        const target = FACE_NAV[CURRENT_FACE] && FACE_NAV[CURRENT_FACE][dir];
+        const target = faceNav()[dir];
         if (!target || !isFaceUnlocked(target)) return;
-        setFace(target);
+        if (dir === 'right') CURRENT_FACE = faceNav().right;   // верх не меняется
+        if (dir === 'left')  CURRENT_FACE = faceNav().left;    // верх не меняется
+        if (dir === 'up')    { const old = CURRENT_FACE; CURRENT_FACE = CURRENT_TOP; CURRENT_TOP = OPP_FACE[old]; }
+        if (dir === 'down')  { const old = CURRENT_TOP; CURRENT_TOP = CURRENT_FACE; CURRENT_FACE = OPP_FACE[old]; }
+        localStorage.setItem('s9_data_current_face', CURRENT_FACE);
+        localStorage.setItem('s9_data_current_top', CURRENT_TOP);
+        MAP_DATA = MAP_FACES[CURRENT_FACE];
+        buildMap();
+        updateFaceTitle();
     }
-
 
     // Триггер открытия: вызывает будущий квест (сейчас ниоткуда не вызывается).
     // После установки флага карта перерисовывается: кнопки поворота подхватывают новые цели.
@@ -296,7 +334,7 @@
             btn.style.left = FACE_BTNS[dir].x + 'px';
             btn.style.top = FACE_BTNS[dir].y + 'px';
 
-            const target = FACE_NAV[CURRENT_FACE] && FACE_NAV[CURRENT_FACE][dir];
+            const target = faceNav()[dir];
             if (target && isFaceUnlocked(target)) {
                 btn.onclick = () => rotateFace(dir);
             } else {
