@@ -29,8 +29,7 @@
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'index.html':         () => localStorage.getItem('s9_flag_quest_lang_human') === 'true',
-        'archive.html':     () => localStorage.getItem('s9_flag_quest_map_visited') === 'true',
+        'archive.html':     () => localStorage.getItem('s9_flag_quest_lang_human') === 'true',
         'os.html':          () => localStorage.getItem('s9_flag_quest_archive_fixed') === 'true',
         'core.html':        () => localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
         'telemetry.html':   () => localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
