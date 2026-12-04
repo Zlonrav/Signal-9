@@ -336,6 +336,12 @@
 
         // --- ЛОГИКА ПЕРВОГО КВЕСТА (ТОЛЬКО В ХАБЕ) ---
         if (!isHuman) {
+            // Квест языка играется только в хабе; на остальных страницах — указатель перехода
+            if (currentPage !== 'hub.html' && (cmd === 'system' || cmd.startsWith('system '))) {
+                print(`ОШИБКА: КОМАНДНЫЙ ПРОЦЕССОР ПОВРЕЖДЕН. РЕЖИМ ВОССТАНОВЛЕНИЯ ДОСТУПЕН ТОЛЬКО В ГЛАВНОМ ХАБЕ.`, 'err');
+                print(`GO TO HUB: ${printCmd('hub')}`);
+                return;
+            }
             switch(cmd) {
                 case 'system --help':
                     print(`<span class="topic-header">[СИСТЕМА]</span> ДОСТУПНЫЕ КОМАНДЫ ВОССТАНОВЛЕНИЯ:`);
@@ -356,6 +362,7 @@
                     break;
                 case 'login': window.location.href = 'login.html'; break;
                 case 'terminal': window.location.href = 'tools.html'; break;
+                case 'hub': window.location.href = 'hub.html'; break;
                 default:
                     print(`ОШИБКА: КОМАНДНЫЙ ПРОЦЕССОР ПОВРЕЖДЕН. ДОСТУПНЫ ТОЛЬКО КОМАНДЫ ВОССТАНОВЛЕНИЯ.`, 'err');
             }
