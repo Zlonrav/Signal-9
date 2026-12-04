@@ -47,6 +47,22 @@
             id: 'off' + i, title: 'НЕАКТИВНО\n[—]', rawTitle: 'INACTIVE\n[—]', x: c[0], y: c[1], url: '#', type: 'offline'
         }));
     }
+    // Обезличенные адреса модулей: имя открывается только после прохождения
+    // предыдущего квеста (арка: lang_human → архив → ОС → ядро).
+    const S9_SECTOR_CODES = { os: '0x3E', archive: '0x7C', core: '0xB9' };
+
+    function nodeDisplayTitle(node, isHuman) {
+        const hidden =
+            node.id === 'archive' ? localStorage.getItem('s9_flag_quest_lang_human') !== 'true' :
+            node.id === 'os'      ? localStorage.getItem('s9_flag_quest_archive_fixed') !== 'true' :
+            node.id === 'core'    ? localStorage.getItem('s9_flag_quest_os_fixed') !== 'true' :
+            false;
+        if (hidden) {
+            const code = S9_SECTOR_CODES[node.id];
+            return isHuman ? `СЕКТОР\n[${code}]` : `SECTOR\n[${code}]`;
+        }
+        return isHuman ? node.title : (node.rawTitle || node.title);
+    }
 
     // Грани куба (lor.md §2): 00 LGM-1 — текущая карта, 01–05 — созданы пустыми.
     const MAP_FACES = {
@@ -170,6 +186,7 @@
         if (node.type === 'always') return 'ONLINE';
 
         if (node.type === 'archive') {
+            if (localStorage.getItem('s9_flag_quest_lang_human') !== 'true') return 'OFFLINE';
             return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true' ? 'ONLINE' : 'ERROR';
         }
 
@@ -317,10 +334,10 @@
             el.style.left = `${node.x}px`;
             el.style.top = `${node.y}px`;
 
-            const displayTitle = (isHuman || !node.rawTitle) ? node.title : node.rawTitle;
+            const displayTitle = nodeDisplayTitle(node, isHuman);
             const formattedTitle = displayTitle.replace(/\n/g, '<br>');
-            
-            const wordForGlyph = node.title.split('\n')[0].replace(/\[.*?\]/g, '').trim();
+
+            const wordForGlyph = displayTitle.split('\n')[0].replace(/\[.*?\]/g, '').trim();
             const glyphSVG = createSVG(getPath(wordForGlyph));
 
                     // ... (здесь заканчивается цикл MAP_DATA.nodes.forEach) ...

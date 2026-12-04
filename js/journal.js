@@ -48,7 +48,15 @@ const CHAT_DATABASE = {
 
         if (page === 'index.html' && !isHuman) return CHAT_DATABASE['index.html'];
         
-        if (page === 'hub.html' && isHuman) {
+        if (page === 'hub.html') {
+            if (!isHuman) {
+                return [
+                    { q: "> hub.uplink --sync", a: "UPLINK: OK // NODE LGM-1 // BANDWIDTH 64k" },
+                    { q: "> processor --diag", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nSyntaxError: command_processor corrupted" },
+                    { q: "> stream --decode", a: "FAILED: output unrecognized // language protocol missing" },
+                    { q: "> [SYSTEM] DIAGNOSTIC", a: "Translator module required. Run console: <cmd>system --help</cmd>" }
+                ];
+            }
             return [
                 { q: "> СТАТУС СИСТЕМЫ", a: "ТЕКУЩИЙ РЕЖИМ: НЕСТАБИЛЬНЫЙ. ОСНОВНАЯ ЗАДАЧА — РАСШИФРОВКА И ТРАНСЛЯЦИЯ ДАННЫХ." },
                 { q: "> СТАТУС ПРИЁМА СИГНАЛА", a: "ДЕШИФРОВКА ВХОДЯЩЕГО ПОТОКА ЗАПУЩЕНА. ИСТОЧНИК СИГНАЛА НЕИЗВЕСТЕН. ГЕНЕРАЦИЯ ТРАССИТОВ КАЖДЫЙ 128 СЕКУНД." },
