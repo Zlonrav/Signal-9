@@ -75,12 +75,23 @@
         return faceId === '00' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
     }
 
+    // Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
+    // Элемент ищем по тексту (разметка шапки может меняться): берём самый короткий
+    // заголовочный элемент, содержащий «СИСТЕМА ТОПОЛОГИИ» — он и есть заголовок.
+    function updateFaceTitle() {
+        const el = [...document.querySelectorAll('h1, h2, h3, [class*="title"], [class*="header"]')]
+            .filter(e => e.textContent.includes('СИСТЕМА ТОПОЛОГИИ'))
+            .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+        if (el) el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + (S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07');
+    }
+
     function setFace(faceId) {
         if (!MAP_FACES[faceId]) return;
         localStorage.setItem('s9_data_current_face', faceId);
         CURRENT_FACE = faceId;
         MAP_DATA = MAP_FACES[CURRENT_FACE];
         buildMap();
+        updateFaceTitle();
     }
 
 
@@ -319,6 +330,6 @@
 
     } // <--- КОНЕЦ ФУНКЦИИ buildMap
 
-    document.addEventListener('DOMContentLoaded', buildMap);
+    document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); });
 	
 })();
