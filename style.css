@@ -653,7 +653,9 @@ path {
     .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
+	#sector-title  span {display: none;}
 }
+
 
 
 /* ===== ТЕЛЕФОНЫ: 0–560px =====
