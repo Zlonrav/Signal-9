@@ -690,8 +690,8 @@ path {
    После проверки удалить блок целиком. */
 #mq-debug {
     position: fixed;
-    top: 8px;
-    right: 8px;
+    left: 8px;
+    bottom: 8px;
     z-index: 100000001;   /* выше заглушки viewport-lock (100000000) */
     padding: 4px 8px;
     background: rgba(0, 20, 30, 0.8);
