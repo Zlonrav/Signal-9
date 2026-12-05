@@ -91,7 +91,15 @@
         '02': { nodes: emptyNodes(), links: [] },
         '03': { nodes: emptyNodes(), links: [] },
         '04': { nodes: emptyNodes(), links: [] },
-        '05': { nodes: emptyNodes(), links: [] },
+        '05': {
+				nodes: [
+					// 8 offline-плиток по периметру — без центральной клетки (600, 425)
+					...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
+					// Хронометр — центральная ячейка грани SIRIUS
+					{ id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
+				],
+				links: [],
+			},
     };
 
     // Активная грань: buildMap и getNodeStatus работают с MAP_DATA без изменений.

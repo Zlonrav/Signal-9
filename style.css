@@ -621,9 +621,9 @@ path {
         align-items: safe center !important;
     }
 
-    .audio-control-fixed { display: none !important; }
-    .chat-system { position: absolute !important; }
-    #sector-title  { width: 275px; letter-spacing: 0px; position: absolute; left: 175px; }
+
+
+    #sector-title  { letter-spacing: 0px; }
     #console-toggle-btn { position: absolute; bottom: 25px; right: 25px; z-index: 1000; }
 }
 
@@ -681,18 +681,17 @@ path {
 /* ===== ЗАГЛУШКА: выключена (закомментирована) =====
    Если раскомментировать — работает 0–869px, но только
    на устройствах с курсором (pointer: fine) */
-@media (max-width: 561px) and (pointer: fine) {
+/*@media (max-width: 561px) and (pointer: fine) {
     #viewport-lock { display: flex; }
     body { overflow: hidden; }
-}
+}*/
 
 /* ===== DEBUG: индикатор активного медиазапроса =====
    ВРЕМЕННО. После проверки удалить блок целиком. */
 #mq-debug {
     position: fixed;
-    bottom: 8px;
-    left: 8px;
-    z-index: 100000001;   /* выше заглушки viewport-lock (100000000) */
+    bottom: 25px;
+    z-index: 100000001;  
     padding: 4px 8px;
     background: rgba(0, 20, 30, 0.8);
     border: 1px solid rgba(0, 242, 255, 0.4);
@@ -702,8 +701,8 @@ path {
     letter-spacing: 1px;
     pointer-events: none;
 }
-#mq-debug::before { content: "MQ: > 1080"; }
-@media (max-width: 1080px) { #mq-debug::before { content: "MQ: 870\2013 1080"; } }
-@media (max-width: 869px)  { #mq-debug::before { content: "MQ: 760\2013 869"; } }
-@media (max-width: 759px)  { #mq-debug::before { content: "MQ: 561\2013 759"; } }
-@media (max-width: 560px)  { #mq-debug::before { content: "MQ: 0\2013 560"; } }
+#mq-debug::before { content: "> 1080"; }
+@media (max-width: 1080px) { #mq-debug::before { content: "870\2013 1080"; } }
+@media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
+@media (max-width: 759px)  { #mq-debug::before { content: "561\2013 759"; } }
+@media (max-width: 560px)  { #mq-debug::before { content: "0\2013 560"; } }
