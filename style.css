@@ -4,6 +4,60 @@
     --bg: #020508; 
 }
 
+
+/* ===== ЖУРНАЛ: ВСЕГДА СВЁРНУТ, РАСКРЫВАЕТСЯ ПО КНОПКЕ ===== */
+
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+
+    display: block;
+}
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения на закрытой панели */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
+}
+
+/* Панель журнала: свёрнута по умолчанию, раскрывается классом .open */
+.chat-system {
+    top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
+    right: 25px !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 230px;
+    background: rgba(0, 8, 12, 0.88);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    padding: 12px 15px;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transform: translateY(-10px) !important;   /* выезжает из-под кнопки */
+    pointer-events: none !important;
+    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+    z-index: 9999;
+}
+.chat-system.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    pointer-events: auto !important;
+}
+
 .face-btn {
     position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
     width: 70px;

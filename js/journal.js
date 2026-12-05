@@ -539,4 +539,30 @@ const CHAT_DATABASE = {
         }
     }, 50);
 
+    // ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ (все разрешения) =====
+    (function() {
+        const chat = document.querySelector('.chat-system');
+        const quest = document.getElementById('quest-field');
+        const answer = document.getElementById('answer-field');
+        if (!chat || !quest || !answer) return;
+
+        const btn = document.createElement('button');
+        btn.id = 'journal-toggle-btn';
+        btn.textContent = '>|';
+        btn.addEventListener('click', () => {
+            chat.classList.toggle('open');
+            btn.classList.remove('has-new');
+        });
+        document.body.appendChild(btn);
+
+        const bootTime = Date.now();
+        new MutationObserver(() => {
+            if (!chat.classList.contains('open') &&
+                quest.textContent.trim() !== '' &&
+                Date.now() - bootTime > 1500) {
+                btn.classList.add('has-new');
+            }
+        }).observe(quest, { childList: true, characterData: true, subtree: true });
+    })();
+
 })();
