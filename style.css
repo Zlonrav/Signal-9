@@ -608,8 +608,8 @@ path {
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
 
-    .node-title { font-size: 16px !important; }
-    .node-status { font-size: 12px !important; }
+    .node-title { font-size: 12px !important; }
+    .node-status { font-size: 10px !important; }
 
     /* Прокрутка с безопасным центрированием: не срезает левый край
        (safe center выравнивает по началу, когда контент не влезает) */
@@ -673,8 +673,9 @@ path {
     .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
     .face-btn-right { transform: translateX(-18px) rotate(90deg); }
 
-    .node-title  { font-size: clamp(10px, 4.2vw, 18px) !important; }
-    .node-status { font-size: clamp(9px, 3.2vw, 13px) !important; }
+    .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
+    .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
+	.node-glyph { display: none !important; }
 }
 
 /* ===== ЗАГЛУШКА: выключена (закомментирована) =====
