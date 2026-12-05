@@ -624,7 +624,9 @@ path {
 
 
     #sector-title  { letter-spacing: 0px; }
-	.glyph-row { gap: 5px; }
+	.glyph-row { gap: 15px; }
+	.glyph-unit { width: 130px; height: 130px; }
+	.glyph-label { font-size: 9px !important; }
 }
 
 /* ===== ПЛАНШЕТЫ И КРУПНЫЕ ТЕЛЕФОНЫ: 561–869px =====
