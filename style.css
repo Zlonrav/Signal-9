@@ -188,6 +188,7 @@ body {
     flex-direction: row;
     gap: 30px; 
     transition: opacity 0.8s ease;
+	justify-content: center;
 }
 
 .glyph-unit { 
@@ -230,7 +231,7 @@ path {
     letter-spacing: 3px;
     text-transform: uppercase;
     white-space: nowrap;
-    min-width: 160px;
+    /*min-width: 160px;*/
     text-align: center;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px !important;
@@ -767,7 +768,13 @@ path {
 #console-toggle-btn:hover {
     background: rgba(0, 242, 255, 0.1);
 }
+#display_hub{
+	display: flex;
+width: 100%;
+align-items: center;
+justify-content: center;
 
+}
 /* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
    Оверлей поверх всего (z-index выше консоли 9999999).
    Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
@@ -898,7 +905,7 @@ path {
 			.glyph-unit { width: 100px; height: 100px; }
 	#sector-title  span {font-size: 0;}
 	#sector-title span::after {
-    content: 'СЕКТОР';
+    /*content: 'СЕКТОР';*/
     font-size: 14px;          
     letter-spacing: 1px;
     color: var(--neon);
