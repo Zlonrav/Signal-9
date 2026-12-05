@@ -647,8 +647,8 @@ path {
    Иконка узла скрывается, текст центрируется в плитке.
    Ниже 560px блок ≤560 перекрывает размеры шрифта, скрытие иконки сохраняется */
 @media (max-width: 759px) {
-    .node-title  { font-size: 16px !important; }   /* размер уточним */
-    .node-status { font-size: 12px !important; }   /* размер уточним */
+    .node-title  { font-size: 12px !important; }   /* размер уточним */
+    .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
 }
@@ -686,12 +686,11 @@ path {
 }
 
 /* ===== DEBUG: индикатор активного медиазапроса =====
-   ВРЕМЕННО. Показывает, какой блок сейчас управляет страницей.
-   После проверки удалить блок целиком. */
+   ВРЕМЕННО. После проверки удалить блок целиком. */
 #mq-debug {
     position: fixed;
-    left: 8px;
     bottom: 8px;
+    left: 8px;
     z-index: 100000001;   /* выше заглушки viewport-lock (100000000) */
     padding: 4px 8px;
     background: rgba(0, 20, 30, 0.8);
@@ -702,7 +701,8 @@ path {
     letter-spacing: 1px;
     pointer-events: none;
 }
-#mq-debug::before { content: "MQ: > 1080 (десктоп)"; }
-@media (max-width: 1080px) { #mq-debug::before { content: "MQ: 570\2013 1080"; } }
-@media (max-width: 869px)  { #mq-debug::before { content: "MQ: 561\2013 869"; } }
+#mq-debug::before { content: "MQ: > 1080"; }
+@media (max-width: 1080px) { #mq-debug::before { content: "MQ: 870\2013 1080"; } }
+@media (max-width: 869px)  { #mq-debug::before { content: "MQ: 760\2013 869"; } }
+@media (max-width: 759px)  { #mq-debug::before { content: "MQ: 561\2013 759"; } }
 @media (max-width: 560px)  { #mq-debug::before { content: "MQ: 0\2013 560"; } }
