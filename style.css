@@ -883,6 +883,7 @@ path {
     .face-btn-down  { transform: translateY(3px) rotate(180deg); }
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
+		.glyph-row { gap: 10px; }
 }
 
 /* ===== КОМПАКТНЫЙ РЕЖИМ: 561–759px =====
@@ -893,6 +894,8 @@ path {
     .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
+		.glyph-row { gap: 5px; }
+			.glyph-unit { width: 100px; height: 100px; }
 	#sector-title  span {font-size: 0;}
 	#sector-title span::after {
     content: 'СЕКТОР';
