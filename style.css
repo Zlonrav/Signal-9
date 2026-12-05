@@ -589,7 +589,7 @@ path {
     /* Плитка = (90vw − 4*gap)/3, зажата в [104; 210] — плавно следует
        за окном без прыжков на границах */
     #mapNodes {
-        --tile-w: clamp(104px, calc((90vw - 4 * var(--gap-col)) / 3), 210px);
+        --tile-w: clamp(104px, calc((90vw - 4 * var(--gap-col)) / 3), 130px);
         --gap-col: 40px;
         --gap-row: 40px;
         width: 90vw;
@@ -668,21 +668,12 @@ path {
    Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
    Прокрутка включается ниже ~367px */
 @media (max-width: 560px) {
-    #mapNodes {
-        --gap-col: 12px;
-        --gap-row: 12px;
-        width: 98vw;
-    }
-    .face-btn {
-        font-size: 36px;
-        width: 44px;
-        height: 44px;
-    }
+    #mapNodes { --gap-col: 12px; --gap-row: 12px; width: 98vw; }
+    .face-btn { font-size: 36px; width: 44px; height: 44px; }
     .face-btn-up    { transform: translateY(18px); }
     .face-btn-down  { transform: translateY(-18px) rotate(180deg); }
     .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
     .face-btn-right { transform: translateX(-18px) rotate(90deg); }
-
     .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
     .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
 	.node-glyph { display: none !important; }
