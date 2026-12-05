@@ -526,50 +526,6 @@ path {
     background: rgba(0, 242, 255, 0.1);
 }
 
-/* ===== МОБИЛЬНАЯ ВЕРСИЯ: < 1081px =====
-   Порог 1080 — единый с fitMapToScreen в map.js (там JS сбрасывает
-   инлайн-масштаб на этой же ширине: двойного сжатия нет). */
-@media (max-width: 1080px) {
-    /* Блок плиток — 90vw: плитка = (90vw - 4*gap) / 3, но не уже 210px.
-       При окне уже ~878px блок упирается в минимум 790px — включается прокрутка. */
-    #mapNodes {
-        --tile-w: minmax(210px, 1fr);  /* вернули: трек = (90vw - 4*gap)/3, не уже 210 */
-        --gap-col: 40px;
-        --gap-row: 40px;
-        width: 90vw;
-        /* Ряды по содержимому: высоту плитки даёт aspect-ratio */
-        grid-template-rows: 0 repeat(3, auto) 0 !important;
-    }
-    .map-node {
-        aspect-ratio: 1 / 1;   /* квадрат: высота = фактической ширине трека */
-        height: auto !important;
-    }
-
-    /* Сдвиги стрелок пересчитаны под gap 40 (формула: сдвиг = gap − отступ) */
-    .face-btn-up    { transform: translateY(-3px); }
-    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
-    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
-    .face-btn-right { transform: translateX(1px) rotate(90deg); }
-
-    .node-title { font-size: 22px !important; }
-    .node-status { font-size: 16px !important; }
-
-    /* Прокрутка с безопасным центрированием: не срезает левый край
-       (safe center выравнивает по началу, когда контент не влезает) */
-    #display {
-        width: 100vw !important;
-        height: 100vh !important;
-        overflow: auto !important;
-        justify-content: safe center !important;
-        align-items: safe center !important;
-    }
-
-	.audio-control-fixed { display: none !important; }
-	.chat-system { position: absolute !important; }
-	#sector-title  { width: 275px; letter-spacing: 0px; position: absolute; left: 175px; }
-	#console-toggle-btn { position: absolute; bottom: 25px; right: 25px; z-index: 1000; }
-}
-
 /* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
    Оверлей поверх всего (z-index выше консоли 9999999).
    Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
@@ -624,8 +580,147 @@ path {
     margin-top: 12px;
 }
 
-@media (max-width: 869px), (max-height: 1099px) {
+/* ===== МОБИЛЬНАЯ ВЕРСИЯ: < 1081px =====
+   Порог 1080 — единый с fitMapToScreen в map.js (там JS сбрасывает
+   инлайн-масштаб на этой же ширине: двойного сжатия нет). */
+@media (max-width: 1080px) {
+    /* Блок плиток — 90vw: плитка = (90vw - 4*gap) / 3, но не уже 210px.
+       При окне уже ~878px блок упирается в минимум 790px — включается прокрутка. */
+    #mapNodes {
+        --tile-w: minmax(210px, 1fr);  /* вернули: трек = (90vw - 4*gap)/3, не уже 210 */
+        --gap-col: 40px;
+        --gap-row: 40px;
+        width: 90vw;
+        /* Ряды по содержимому: высоту плитки даёт aspect-ratio */
+        grid-template-rows: 0 repeat(3, auto) 0 !important;
+    }
+    .map-node {
+        aspect-ratio: 1 / 1;   /* квадрат: высота = фактической ширине трека */
+        height: auto !important;
+    }
+
+/* ===== ПЛАНШЕТЫ И КРУПНЫЕ ТЕЛЕФОНЫ: ≤ 869px =====
+   Плитка = (96vw − 4*gap)/3, но не уже 150px: на Pad 5 (711 CSS-px)
+   это ~200px — крупнее десктопных 130. Стрелки прижаты внутрь:
+   сдвиг = половина глифа, чтобы не вылезать за контейнер (прокрутки нет). */
+@media (max-width: 869px) {
+    #mapNodes {
+        --tile-w: minmax(150px, 1fr);
+        --gap-col: 20px;
+        --gap-row: 20px;
+        width: 96vw;
+    }
+    .face-btn {
+        font-size: 44px;
+        width: 54px;
+        height: 54px;
+    }
+    .face-btn-up    { transform: translateY(22px); }
+    .face-btn-down  { transform: translateY(-22px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(22px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-22px) rotate(90deg); }
+}
+
+/* ===== ТЕЛЕФОНЫ: ≤ 560px =====
+   Тот же принцип, компактнее: на 390px ширины плитка ~108px, блок влезает. */
+@media (max-width: 560px) {
+    #mapNodes {
+        --tile-w: minmax(104px, 1fr);
+        --gap-col: 12px;
+        --gap-row: 12px;
+        width: 98vw;
+    }
+    .face-btn {
+        font-size: 36px;
+        width: 44px;
+        height: 44px;
+    }
+    .face-btn-up    { transform: translateY(18px); }
+    .face-btn-down  { transform: translateY(-18px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-18px) rotate(90deg); }
+
+    .node-title  { font-size: clamp(10px, 4.2vw, 18px) !important; }
+    .node-status { font-size: clamp(9px, 3.2vw, 13px) !important; }
+}
+
+
+    /* Сдвиги стрелок пересчитаны под gap 40 (формула: сдвиг = gap − отступ) */
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+
+    .node-title { font-size: 22px !important; }
+    .node-status { font-size: 16px !important; }
+
+    /* Прокрутка с безопасным центрированием: не срезает левый край
+       (safe center выравнивает по началу, когда контент не влезает) */
+    #display {
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: auto !important;
+        justify-content: safe center !important;
+        align-items: safe center !important;
+    }
+
+	.audio-control-fixed { display: none !important; }
+	.chat-system { position: absolute !important; }
+	#sector-title  { width: 275px; letter-spacing: 0px; position: absolute; left: 175px; }
+	#console-toggle-btn { position: absolute; bottom: 25px; right: 25px; z-index: 1000; }
+}
+
+/* ===== ПЛАНШЕТЫ И КРУПНЫЕ ТЕЛЕФОНЫ: ≤ 869px =====
+   Плитка = (96vw − 4*gap)/3, но не уже 150px: на Pad 5 (711 CSS-px)
+   это ~200px — крупнее десктопных 130. Стрелки прижаты внутрь:
+   сдвиг = половина глифа, чтобы не вылезать за контейнер (прокрутки нет). */
+@media (max-width: 869px) {
+    #mapNodes {
+        --tile-w: minmax(150px, 1fr);
+        --gap-col: 20px;
+        --gap-row: 20px;
+        width: 96vw;
+    }
+    .face-btn {
+        font-size: 44px;
+        width: 54px;
+        height: 54px;
+    }
+    .face-btn-up    { transform: translateY(22px); }
+    .face-btn-down  { transform: translateY(-22px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(22px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-22px) rotate(90deg); }
+}
+
+/* ===== ТЕЛЕФОНЫ: ≤ 560px =====
+   Тот же принцип, компактнее: на 390px ширины плитка ~108px, блок влезает. */
+@media (max-width: 560px) {
+    #mapNodes {
+        --tile-w: minmax(104px, 1fr);
+        --gap-col: 12px;
+        --gap-row: 12px;
+        width: 98vw;
+    }
+    .face-btn {
+        font-size: 36px;
+        width: 44px;
+        height: 44px;
+    }
+    .face-btn-up    { transform: translateY(18px); }
+    .face-btn-down  { transform: translateY(-18px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-18px) rotate(90deg); }
+
+    .node-title  { font-size: clamp(10px, 4.2vw, 18px) !important; }
+    .node-status { font-size: clamp(9px, 3.2vw, 13px) !important; }
+}
+
+/* Заглушка — только узкие десктопные окна (mouse/trackpad).
+   Проверку по высоте убрали: десктопная карта сжимается под любую высоту,
+   а тач-устройства (планшет, телефон) и так освобождены от заглушки. */
+@media (max-width: 869px) and (pointer: fine) {
     #viewport-lock { display: flex; }
-    /* Под оверлеем ничего не скроллится и не мигает зря */
     body { overflow: hidden; }
 }
+
+
