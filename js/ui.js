@@ -186,7 +186,7 @@
         // Установка текста при загрузке
         if (audioStatusLabel) {
             if (isHuman) {
-                audioStatusLabel.innerText = "ЗВУК: ВЫКЛ"; 
+                audioStatusLabel.innerText = "🔈"; 
             } else {
                 audioStatusLabel.innerText = "audio_sensors: false";
             }
@@ -208,7 +208,7 @@
                     
                     if (audioStatusLabel) {
                         if (isHuman) {
-                            audioStatusLabel.innerText = isActive ? "ЗВУК: ВКЛ" : "ЗВУК: ВЫКЛ";
+                            audioStatusLabel.innerText = isActive ? "🔊" : "🔈";
                         } else {
                             audioStatusLabel.innerText = isActive ? "audio_sensors: true" : "audio_sensors: false";
                         }
