@@ -902,7 +902,7 @@ justify-content: center;
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
 		.glyph-row { gap: 5px; }
-			.glyph-unit { width: 100px; height: 100px; }
+			.glyph-unit { width: 105px; height: 105px; }
 	#sector-title  span {font-size: 0;}
 	#sector-title span::after {
     /*content: 'СЕКТОР';*/
