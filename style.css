@@ -35,28 +35,64 @@
 }
 
 /* Панель журнала: свёрнута по умолчанию, раскрывается классом .open */
-.chat-system {
-    top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
-    right: 25px !important;
-    left: auto !important;
-    bottom: auto !important;
-    width: 230px;
-    background: rgba(0, 8, 12, 0.88);
+/* ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ НА МАЛЫХ ЭКРАНАХ (≤759px) ===== */
+
+/* Кнопка скрыта по умолчанию — видна только в медиазапросе */
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
     border: 1px solid rgba(0, 242, 255, 0.3);
-    padding: 12px 15px;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    transform: translateY(-10px) !important;   /* выезжает из-под кнопки */
-    pointer-events: none !important;
-    transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
-    z-index: 9999;
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+    border-radius: 5px;
+    display: none;          /* на десктопе кнопки нет */
 }
-.chat-system.open {
-    opacity: 1 !important;
-    visibility: visible !important;
-    transform: none !important;
-    pointer-events: auto !important;
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
 }
+
+@media (max-width: 759px) {
+    #journal-toggle-btn { display: block; }
+
+    /* Панель: свёрнута по умолчанию, раскрывается классом .open */
+    .chat-system {
+        top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
+        right: 25px !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: 230px;
+        background: rgba(0, 8, 12, 0.88);
+        border: 1px solid rgba(0, 242, 255, 0.3);
+        padding: 12px 15px;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translateY(-10px) !important;
+        pointer-events: none !important;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        z-index: 9999;
+    }
+    .chat-system.open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        pointer-events: auto !important;
+    }
+}
+
 
 .face-btn {
     position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
@@ -393,8 +429,12 @@ path {
             backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
         }
 
-        svg { width: 100%; height: 100%; pointer-events: none; position: absolute; }
-		
+		#mapLines, .bg-svg {        /* оставь только реального адресата */
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			position: absolute;
+		}
         path { 
             fill: none; stroke: var(--neon); stroke-width: 1.5; 
             filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff);

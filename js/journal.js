@@ -437,7 +437,8 @@ const CHAT_DATABASE = {
                         cursor: pointer; 
                         text-transform: uppercase; 
                         letter-spacing: 1px;
-                        transition: all 0.3s ease;
+                        transition: background 0.3s ease, box-shadow 0.3s ease;
+
                     " onmouseover="this.style.background='rgba(0, 242, 255, 0.2)'; this.style.boxShadow='0 0 10px var(--neon)'" 
                        onmouseout="this.style.background='rgba(0, 242, 255, 0.05)'; this.style.boxShadow='none'">
                         [ ОБНОВИТЬ ]
@@ -539,11 +540,12 @@ const CHAT_DATABASE = {
         }
     }, 50);
 
-    // ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ (все разрешения) =====
+    // ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ (≤759px) =====
     (function() {
         const chat = document.querySelector('.chat-system');
         const quest = document.getElementById('quest-field');
         const answer = document.getElementById('answer-field');
+        // 404: журнал пустой — кнопка не нужна
         if (!chat || !quest || !answer) return;
 
         const btn = document.createElement('button');
@@ -555,14 +557,25 @@ const CHAT_DATABASE = {
         });
         document.body.appendChild(btn);
 
+        // Показ/скрытие кнопки и панели управляет CSS-медиазапрос.
+        // При ресайзе на десктоп только сбрасываем класс,
+        // чтобы журнал не остался "закрытым" после сужения окна.
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 759) chat.classList.remove('open');
+        });
+
+        // Индикатор: квест-текст обновился при закрытой панели.
+        // Первый рендер при загрузке страницы «новым» не считается.
         const bootTime = Date.now();
         new MutationObserver(() => {
             if (!chat.classList.contains('open') &&
+                window.innerWidth <= 759 &&
                 quest.textContent.trim() !== '' &&
                 Date.now() - bootTime > 1500) {
                 btn.classList.add('has-new');
             }
         }).observe(quest, { childList: true, characterData: true, subtree: true });
     })();
+
 
 })();
