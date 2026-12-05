@@ -608,8 +608,8 @@ path {
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
 
-    .node-title { font-size: 18px !important; }
-    .node-status { font-size: 16px !important; }
+    .node-title { font-size: 16px !important; }
+    .node-status { font-size: 12px !important; }
 
     /* Прокрутка с безопасным центрированием: не срезает левый край
        (safe center выравнивает по началу, когда контент не влезает) */
@@ -649,7 +649,7 @@ path {
 @media (max-width: 759px) {
     .node-title  { font-size: 16px !important; }   /* размер уточним */
     .node-status { font-size: 12px !important; }   /* размер уточним */
-    .КЛАСС-ИКОНКИ { display: none; }
+    .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
 }
 
@@ -680,7 +680,7 @@ path {
 /* ===== ЗАГЛУШКА: выключена (закомментирована) =====
    Если раскомментировать — работает 0–869px, но только
    на устройствах с курсором (pointer: fine) */
-/*@media (max-width: 869px) and (pointer: fine) {
+@media (max-width: 869px) and (pointer: fine) {
     #viewport-lock { display: flex; }
     body { overflow: hidden; }
-}*/
+}
