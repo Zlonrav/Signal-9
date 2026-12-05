@@ -3,7 +3,9 @@
     --neon: #00f2ff; 
     --bg: #020508; 
 }
+
 .face-btn {
+    position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
     width: 70px;
     height: 70px;
     background: transparent;
