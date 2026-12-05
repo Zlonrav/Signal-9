@@ -636,15 +636,10 @@ path {
         --gap-row: 40px;
         width: 90vw;       /* как в 1080: без прыжка ширины на границе 869/868 */
     }
-    .face-btn {
-        font-size: 44px;
-        width: 54px;
-        height: 54px;
-    }
-    .face-btn-up    { transform: translateY(22px); }
-    .face-btn-down  { transform: translateY(-22px) rotate(180deg); }
-    .face-btn-left  { transform: translateX(22px) rotate(-90deg); }
-    .face-btn-right { transform: translateX(-22px) rotate(90deg); }
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
 }
 
 /* ===== ТЕЛЕФОНЫ: ≤ 560px =====
