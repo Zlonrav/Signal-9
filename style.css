@@ -647,8 +647,8 @@ path {
    Иконка узла скрывается, текст центрируется в плитке.
    Ниже 560px блок ≤560 перекрывает размеры шрифта, скрытие иконки сохраняется */
 @media (max-width: 759px) {
-    .node-title  { font-size: 14px !important; }   /* размер уточним */
-    .node-status { font-size: 12px !important; }   /* размер уточним */
+    .node-title  { font-size: 12px !important; }   /* размер уточним */
+    .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
 }
