@@ -50,7 +50,6 @@
     font-size: 14px;
     cursor: pointer;
     transition: 0.3s;
-    border-radius: 5px;
     display: none;          /* на десктопе кнопки нет */
 }
 #journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
