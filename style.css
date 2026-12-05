@@ -608,7 +608,7 @@ path {
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
 
-    .node-title { font-size: 22px !important; }
+    .node-title { font-size: 18px !important; }
     .node-status { font-size: 16px !important; }
 
     /* Прокрутка с безопасным центрированием: не срезает левый край
@@ -642,6 +642,17 @@ path {
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
 }
+
+/* ===== КОМПАКТНЫЙ РЕЖИМ: 561–759px =====
+   Иконка узла скрывается, текст центрируется в плитке.
+   Ниже 560px блок ≤560 перекрывает размеры шрифта, скрытие иконки сохраняется */
+@media (max-width: 759px) {
+    .node-title  { font-size: 16px !important; }   /* размер уточним */
+    .node-status { font-size: 12px !important; }   /* размер уточним */
+    .КЛАСС-ИКОНКИ { display: none; }
+    .map-node    { /* центрирование текста — послеSeeing раскладки */ }
+}
+
 
 /* ===== ТЕЛЕФОНЫ: 0–560px =====
    Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
