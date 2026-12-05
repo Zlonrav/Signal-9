@@ -11,7 +11,7 @@
     background: transparent;
     border: none;
     cursor: pointer;
-    z-index: 5;
+    z-index: 20;   /* выше z-index:10 у .map-node — глиф поверх плитки на ≤869 */
     font-size: 56px;
     line-height: 1;
     color: rgba(0, 242, 255, 0.35);
@@ -693,6 +693,7 @@ path {
     .face-btn-left  { transform: translateX(22px) rotate(-90deg); }
     .face-btn-right { transform: translateX(-22px) rotate(90deg); }
 }
+
 
 /* ===== ТЕЛЕФОНЫ: ≤ 560px =====
    Тот же принцип, компактнее: на 390px ширины плитка ~108px, блок влезает. */
