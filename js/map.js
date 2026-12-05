@@ -133,18 +133,19 @@
     }
 
     // Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
-    function updateFaceTitle() {
-        const el = document.getElementById('sector-title');
-        if (!el) return;
-        const name = S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07';
-        if (localStorage.getItem('s9_flag_quest_lang_human') === 'true') {
-            el.textContent = 'СИСТЕМА ТОПОЛОГИИ // ' + name;
-            el.style.textTransform = '';
-        } else {
-            el.textContent = 'topology.system // ' + name.toLowerCase();
-            el.style.textTransform = 'lowercase';
-        }
-    }
+	function updateFaceTitle() {
+		const el = document.getElementById('sector-title');
+		if (!el) return;
+		const name = S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07';
+		if (localStorage.getItem('s9_flag_quest_lang_human') === 'true') {
+			el.innerHTML = '<span class="title-prefix">СИСТЕМА ТОПОЛОГИИ //</span> ' + name;
+			el.style.textTransform = '';
+		} else {
+			el.innerHTML = '<span class="title-prefix">topology.system //</span> ' + name.toLowerCase();
+			el.style.textTransform = 'lowercase';
+		}
+	}
+
 
     function setFace(faceId) {
         if (!MAP_FACES[faceId]) return;

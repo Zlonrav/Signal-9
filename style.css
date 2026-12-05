@@ -653,7 +653,13 @@ path {
     .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
     .map-node    { /* центрирование текста — послеSeeing раскладки */ }
-	#sector-title  span {display: none;}
+	#sector-title  span {font-size: 0;}
+	#sector-title span::after {
+    content: 'СЕКТОР';
+    font-size: 14px;          
+    letter-spacing: 1px;
+    color: var(--neon);
+}
 }
 
 
