@@ -190,8 +190,15 @@
 			var dir;
 			if (Math.abs(dx) > Math.abs(dy)) dir = dx > 0 ? 'right' : 'left';
 			else dir = dy > 0 ? 'down' : 'up';
-			var btn = document.querySelector('.face-btn-' + dir);
-			if (btn && !btn.disabled) btn.click();
+		var btn = document.querySelector('.face-btn-' + dir);
+		if (btn && !btn.disabled) {
+			btn.click();
+			// первый свайп — подсказка больше не показывается
+			localStorage.setItem('sw_hint_done', '1');
+			var h = document.getElementById('swipe-hint');
+			if (h) { h.classList.remove('show'); setTimeout(function () { h.remove(); }, 400); }
+		}
+
 		}, { passive: true });
 	})();
 </script>
