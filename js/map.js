@@ -421,24 +421,3 @@
     document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); fitMapToScreen(); });
     // Размеры окна в заглушке «отказ видеоканала»: обновляются live при ресайзе.
 })();
-
-// Подсказка о свайпах: плашка на ≤560, показы при первых двух заходах.
-// Флаги в localStorage: sw_hint_shown (счётчик), sw_hint_done (свайп сделан).
-(function () {
-	if (!window.matchMedia('(max-width:560px)').matches) return;
-	var shown = parseInt(localStorage.getItem('sw_hint_shown') || '0', 10);
-	if (localStorage.getItem('sw_hint_done') === '1' || shown >= 2) return;
-	setTimeout(function () {
-		var el = document.createElement('div');
-		el.id = 'swipe-hint';
-		el.innerHTML = 'СИСТЕМА: ПЕРЕМЕЩЕНИЕ ПО ГРАНЯМ КУБА (ПРИ ОТКРЫТИИ НОВЫХ ГРАНЕЙ) — СВАЙП ПО ПУСТОЙ ОБЛАСТИ ВВЕРХ/ВНИЗ/ВЛЕВО/ВПРАВО.'
-			+ '<br><button class="sw-hint-btn">ПОНЯТНО</button>';
-		document.body.appendChild(el);
-		requestAnimationFrame(function () { el.classList.add('show'); });
-		localStorage.setItem('sw_hint_shown', String(shown + 1));
-		el.querySelector('.sw-hint-btn').addEventListener('click', function () {
-			el.classList.remove('show');
-			setTimeout(function () { el.remove(); }, 400);
-		});
-	}, 1500);
-})();

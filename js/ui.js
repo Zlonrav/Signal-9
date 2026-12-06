@@ -186,7 +186,7 @@
         // Установка текста при загрузке
         if (audioStatusLabel) {
             if (isHuman) {
-                audioStatusLabel.innerText = "🔈"; 
+                audioStatusLabel.innerText = " "; 
             } else {
                 audioStatusLabel.innerText = "audio_sensors: false";
             }
@@ -204,11 +204,11 @@
                     const isActive = !window.isMuted; 
                     
                     this.classList.toggle('active', isActive);
-                    if (icon) icon.innerText = isActive ? "●" : "○";
+                    if (icon) icon.innerText = isActive ? "■" : "■";
                     
                     if (audioStatusLabel) {
                         if (isHuman) {
-                            audioStatusLabel.innerText = isActive ? "🔊" : "🔈";
+                            audioStatusLabel.innerText = isActive ? "■" : " ";
                         } else {
                             audioStatusLabel.innerText = isActive ? "audio_sensors: true" : "audio_sensors: false";
                         }

@@ -603,9 +603,25 @@ path {
 }
 
 .audio-control-fixed.active {
-    color: #fff;
-    border-color: var(--neon);
-    text-shadow: 0 0 5px var(--neon);
+    box-shadow: 0 0 10px rgba(0, 255, 68, 0.2);
+}
+
+#audio-status-icon {
+    color: var(--neon); /* Обычный цвет (бирюзовый) */
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+/* Когда аудио включено — иконка становится зеленой */
+.audio-control-fixed.active #audio-status-icon {
+    color: #00ff44;
+    opacity: 1;
+    text-shadow: 0 0 8px #00ff44;
+	font-size: 12px;
+}
+
+.audio-control-fixed span {
+	font-size: 12px;
 }
 
 #audio-status {
@@ -876,7 +892,7 @@ justify-content: center;
     .face-btn-down  { transform: translateY(3px) rotate(180deg); }
     .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
     .face-btn-right { transform: translateX(1px) rotate(90deg); }
-		.glyph-row { gap: 10px; }
+	.glyph-row { gap: 10px; }
 }
 
 /* ===== КОМПАКТНЫЙ РЕЖИМ: 561–759px =====
@@ -886,16 +902,15 @@ justify-content: center;
     .node-title  { font-size: 12px !important; }   /* размер уточним */
     .node-status { font-size: 10px !important; }   /* размер уточним */
     .node-glyph { display: none; }
-    .map-node    { /* центрирование текста — послеSeeing раскладки */ }
-		.glyph-row { gap: 5px; }
-			.glyph-unit { width: 105px; height: 105px; }
+	.glyph-row { gap: 5px; }
+	.glyph-unit { width: 105px; height: 105px; }
 	#sector-title  span {font-size: 0;}
 	#sector-title span::after {
-    /*content: 'СЕКТОР';*/
-    font-size: 14px;          
-    letter-spacing: 1px;
-    color: var(--neon);
-}
+		/*content: 'СЕКТОР';*/
+		font-size: 14px;          
+		letter-spacing: 1px;
+		color: var(--neon);
+	}
 }
 
 
@@ -938,6 +953,7 @@ justify-content: center;
 		left: 50%;
 		translate: -50% -50%;
 	}
+	.map-node {width: 100px; height: 100px;}
 }
 
 /* ===== ЗАГЛУШКА: выключена (закомментирована) =====
