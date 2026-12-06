@@ -431,7 +431,7 @@
 	setTimeout(function () {
 		var el = document.createElement('div');
 		el.id = 'swipe-hint';
-		el.innerHTML = 'СИСТЕМА: ПЕРЕМЕЩЕНИЕ ПО ГРАНЯМ КУБА (ПРИ ОТКРЫТИИ НОВЫХ ГРАНЕЙ) — СВАЙП ВВЕРХ/ВНИЗ/ВПРАВО/ВЛЕВО'
+		el.innerHTML = 'СИСТЕМА: ПЕРЕМЕЩЕНИЕ ПО ГРАНЯМ КУБА (ПРИ ОТКРЫТИИ НОВЫХ ГРАНЕЙ) — СВАЙП ПО ПУСТОЙ ОБЛАСТИ ВВЕРХ/ВНИЗ/ВЛЕВО/ВПРАВО.'
 			+ '<br><button class="sw-hint-btn">ПОНЯТНО</button>';
 		document.body.appendChild(el);
 		requestAnimationFrame(function () { el.classList.add('show'); });
@@ -442,3 +442,40 @@
 		});
 	}, 1500);
 })();
+
+// Шевроны у краёв: зеркало состояния стрелок + тап = переход (только ≤560).
+(function () {
+	if (!window.matchMedia('(max-width:560px)').matches) return;
+	if (!document.querySelector('.face-btn')) return;
+	var GLYPH = { up:'︿', down:'︾', left:'﹤', right:'﹥' };
+	var els = {};
+	for (var d in GLYPH) {
+		var el = document.createElement('div');
+		el.className = 'edge-chevron ' + d;
+		el.textContent = GLYPH[d];
+		el.addEventListener('click', function (dir) {
+			return function () {
+				var btn = document.querySelector('.face-btn-' + dir);
+				if (btn && !btn.disabled) {
+					btn.click();
+					localStorage.setItem('sw_hint_done', '1');
+					var h = document.getElementById('swipe-hint');
+					if (h) { h.classList.remove('show'); setTimeout(function () { h.remove(); }, 400); }
+				}
+			};
+		}(d));
+		document.body.appendChild(el);
+		els[d] = el;
+	}
+	// Состояние берём у реальных стрелок (display:none, но в DOM) —
+	// их disabled управляет существующей логикой доступности граней.
+	function sync() {
+		for (var d in els) {
+			var btn = document.querySelector('.face-btn-' + d);
+			els[d].classList.toggle('locked', !btn || btn.disabled);
+		}
+	}
+	sync();
+	setInterval(sync, 500);
+})();
+
