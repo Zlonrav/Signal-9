@@ -952,3 +952,26 @@ justify-content: center;
 @media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
 @media (max-width: 759px)  { #mq-debug::before { content: "561\2013 759"; } }
 @media (max-width: 560px)  { #mq-debug::before { content: "0\2013 560"; } }
+
+/* ===== ШЕВРОНЫ У КРАЁВ (≤560): индикация доступных граней + тап-навигация ===== */
+.edge-chevron {
+	position:fixed;
+	z-index:9000;
+	font-size:26px;
+	line-height:1;
+	color:rgba(0,242,255,0.85);
+	text-shadow:0 0 8px rgba(0,242,255,0.5);
+	pointer-events:auto;
+	user-select:none;
+	display:none;
+	transition:color 0.25s, text-shadow 0.25s;
+}
+.edge-chevron.locked {
+	color:rgba(0,242,255,0.3);
+	text-shadow:none;
+}
+.edge-chevron.up    { top:75px;   left:50%; transform:translateX(-50%); }
+.edge-chevron.down  { bottom:75px; left:50%; transform:translateX(-50%); }
+.edge-chevron.left  { left:2px;   top:50%; transform:translateY(-50%); }
+.edge-chevron.right { right:2px;  top:50%; transform:translateY(-50%); }
+@media (max-width:560px) { .edge-chevron { display:block; } }
