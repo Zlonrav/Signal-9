@@ -904,46 +904,31 @@ justify-content: center;
    Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
    Прокрутка включается ниже ~367px */
 @media (max-width: 560px) {
-	/* Стрелки скрыты: навигация свайпами по экрану */
-	.face-btn {
-		display:none
-		}
     #mapNodes { --gap-col: 12px; --gap-row: 12px; width: 98vw; }
     .face-btn { font-size: 36px; width: 44px; height: 44px; }
     .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
     .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
 	.node-glyph { display: none !important; }
-		/* Стрелки поворота: фиксированные у краёв экрана (карта 98vw, в grid им тесно) */
 	.face-btn {
 		display: flex !important;
 		position: fixed;
 		z-index: 9000;
 		pointer-events: auto;
 	}
-.face-btn-up {
-    top: calc(50% - (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 - 60px);
-    left: 50%;
-    translate: -50% 0;
-    transform: none;
-}
-.face-btn-down {
-    top: calc(50% + (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 + 20px);
-    left: 50%;
-    translate: -50% 0;
-    transform: rotate(180deg);
-}
+	.face-btn-up {
+		top: calc(50% - (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 - 60px);
+		left: 50%;
+		translate: -50% 0;
+		transform: none;
+	}
+	.face-btn-down {
+		top: calc(50% + (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 + 20px);
+		left: 50%;
+		translate: -50% 0;
+		transform: rotate(180deg);
+	}
 	.face-btn-left  { left:-10px;    top:50%;  translate:0 -50%; }
 	.face-btn-right { right:-20px;   top:50%;  translate:0 -50%; }
-	#mapContainer {
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		translate: -50% -50%;
-	}
-	#display {
-		position: relative;
-	}
-
 	#display {
 		position: relative;
 	}
@@ -953,9 +938,6 @@ justify-content: center;
 		left: 50%;
 		translate: -50% -50%;
 	}
-
-
-
 }
 
 /* ===== ЗАГЛУШКА: выключена (закомментирована) =====
