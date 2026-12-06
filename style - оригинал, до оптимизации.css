@@ -1,0 +1,964 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Play:wght@400;700&display=swap');
+:root { 
+    --neon: #00f2ff; 
+    --bg: #020508; 
+}
+
+
+/* ===== ЖУРНАЛ: ВСЕГДА СВЁРНУТ, РАСКРЫВАЕТСЯ ПО КНОПКЕ ===== */
+
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+
+    display: block;
+}
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения на закрытой панели */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
+}
+
+/* Панель журнала: свёрнута по умолчанию, раскрывается классом .open */
+/* ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ НА МАЛЫХ ЭКРАНАХ (≤759px) ===== */
+
+/* Кнопка скрыта по умолчанию — видна только в медиазапросе */
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: none;          /* на десктопе кнопки нет */
+}
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
+}
+
+@media (max-width: 759px) {
+    #journal-toggle-btn { display: block; }
+
+    /* Панель: свёрнута по умолчанию, раскрывается классом .open */
+    .chat-system {
+        top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
+        right: 25px !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: 230px;
+        background: rgba(0, 8, 12, 0.88);
+        border: 1px solid rgba(0, 242, 255, 0.3);
+        padding: 12px 15px;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translateY(-10px) !important;
+        pointer-events: none !important;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        z-index: 9999;
+    }
+    .chat-system.open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        pointer-events: auto !important;
+    }
+}
+
+
+.face-btn {
+    position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
+    width: 70px;
+    height: 70px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 20;   /* выше z-index:10 у .map-node — глиф поверх плитки на ≤869 */
+    font-size: 56px;
+    line-height: 1;
+    color: rgba(0, 242, 255, 0.35);
+    text-shadow: 0 0 8px rgba(0, 242, 255, 0.3);
+    transition: color 0.25s, text-shadow 0.25s;
+    user-select: none;
+    /* Клетка сетки 5x5 (нулевой трек): центр кнопки — на линии зазора */
+    justify-self: center;
+    align-self: center;
+}
+.face-btn:hover:not(:disabled) {
+    color: rgba(0, 242, 255, 0.85);
+    text-shadow: 0 0 14px rgba(0, 242, 255, 0.6);
+}
+.face-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+/* Стрелка — глиф U+FE3F, направление задаётся поворотом.
+   Сдвиг по осям дотягивает центр до прежнего отступа от плитки:
+   сдвиг = gap − отступ (52/69/79 при gap 95/120; см. медиа-блок для мобильного). */
+.face-btn-up    { transform: translateY(52px); }
+.face-btn-down  { transform: translateY(-52px) rotate(180deg); }
+.face-btn-left  { transform: translateX(69px) rotate(-90deg); }
+.face-btn-right { transform: translateX(-79px) rotate(90deg); }
+
+/* ===== КАРТА: СЕТКА 5x5 =====
+   !important здесь перебивает старые правила во встроенном <style> в index.html
+   (.map-container 1200x850, абсолютное позиционирование .map-node) — после
+   проверки их можно удалить из index.html совсем. */
+.map-container {
+    position: relative;
+    /* Контейнер жмётся до сетки: пустые поля старой карты 1200x850 больше не нужны */
+    width: fit-content !important;
+    height: auto !important;
+}
+#mapNodes {
+    position: relative !important;  /* якорь: offsetLeft узлов и абс-декор считаются от него */
+    display: grid !important;
+    --tile-w: 130px;   /* ширина плитки */
+    --tile-h: 130px;   /* высота плитки */
+    --gap-col: 120px;  /* зазор между колонками плиток */
+    --gap-row: 95px;   /* зазор между рядами */
+    /* 5x5: плитки в колонках/рядах 2–4, стрелки — в крайних треках.
+       Треки нулевые: стрелка встаёт на линию зазора, сдвиг — transform'ом. */
+    grid-template-columns: 0 repeat(3, var(--tile-w)) 0 !important;
+    grid-template-rows: 0 repeat(3, var(--tile-h)) 0 !important;
+    column-gap: var(--gap-col);
+    row-gap: var(--gap-row);
+}
+#mapLines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;   /* линии не обрезаются контейнером */
+}
+.map-node {
+    /* Позицию и размер задаёт трек сетки: absolute/left/top/translate больше не нужны */
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
+
+body { 
+    background: var(--bg); 
+    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
+    color: var(--neon); 
+    font-family: 'JetBrains Mono', monospace; 
+    margin: 0; 
+    overflow: hidden; 
+    height: 100vh; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+}
+
+/* 1. ГЛАВНЫЙ КОНТЕЙНЕР */
+.glyph-row { 
+    display: flex; 
+    flex-direction: row;
+    gap: 30px; 
+    transition: opacity 0.8s ease;
+	justify-content: center;
+}
+
+.glyph-unit { 
+    width: 140px; 
+    height: 140px; 
+    position: relative; 
+    background: rgba(0, 242, 255, 0.03);
+    border: 1px solid rgba(0, 242, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glyph-unit:hover {
+    background: rgba(0, 242, 255, 0.08);
+    border-color: var(--neon);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 255, 0.2);
+}
+
+path { 
+    fill: none; 
+    stroke: var(--neon); 
+    stroke-width: 1.5; 
+    stroke-linecap: round; 
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff);
+    transition: stroke 0.3s, stroke-width 0.3s; 
+}
+
+/* 2. ТЕКСТ ПОД ГЛИФАМИ */
+.glyph-label {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /*min-width: 160px;*/
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px !important;
+}
+
+.char-fixed { color: var(--neon); text-shadow: 0 0 10px var(--neon); opacity: 1; }
+.char-noise { opacity: 0.25; color: var(--neon); }
+
+/* 3. НИЖНИЙ СТАТУС-БАР */
+#connection-status {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    color: var(--neon);
+    opacity: 0.6;
+    pointer-events: none;
+    text-transform: uppercase;
+}
+
+.status-meta { 
+    font-size: 8px; 
+    letter-spacing: 2px; 
+    opacity: 0.5; 
+    line-height: 1;
+}
+
+.status-main { 
+    font-size: 14px; 
+    letter-spacing: 4px; 
+    margin: 10px 0; 
+    font-weight: bold; 
+    line-height: 1;
+    transition: opacity 0.25s ease-in-out;
+}
+
+.status-progress-container {
+    width: 200px; 
+    height: 2px; 
+    background: rgba(0, 242, 255, 0.1); 
+    margin: 0 auto; 
+    margin-bottom: 10px;
+}
+
+.status-footer {
+    font-size: 8px;
+    letter-spacing: 2px;
+    opacity: 0.5;
+    line-height: 1;
+    margin-top: 0; 
+}
+
+#status-text {
+    white-space: pre;
+    display: inline-flex;
+    text-shadow: 0 0 10px var(--neon);
+}
+
+#status-progress-bar { 
+    width: 0%; 
+    height: 100%; 
+    background: var(--neon); 
+    transition: width 0.3s linear; 
+}
+
+/* 4. ЭФФЕКТЫ СМЕНЫ */
+.fade-out { opacity: 0; filter: blur(10px); }
+
+@keyframes wave-effect {
+    0% { transform: scale(1); filter: brightness(1) blur(0); }
+    50% { transform: scale(1.05); filter: brightness(2) blur(4px); }
+    100% { transform: scale(1); filter: brightness(1) blur(0); }
+}
+
+.wave-transition {
+    animation: wave-effect 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes glitch-subtle {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    100% { transform: translate(0); }
+}
+
+.signal-glitch {
+    animation: glitch-subtle 0.1s infinite;
+}
+
+/* 5. СКАНЕР И ДОПЫ */
+#timer, #const-timer { font-family: monospace; opacity: 0.4;}
+
+#scanner-line {
+    position: fixed; top: 0; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0.15;
+    animation: scanMove 8s linear infinite;
+}
+@keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
+
+.pulse-trigger { animation: singlePulse 0.6s ease-out; }
+@keyframes singlePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); filter: brightness(1.5); }
+    100% { transform: scale(1); }
+}
+.status-char {
+    transition: opacity 0.1s ease, filter 0.2s ease;
+    display: inline-block;
+}
+
+/* Состояние ERROR */
+.mode-error {
+    --neon: #ff3333 !important;
+}
+
+.mode-error .glyph-unit {
+    border-color: rgba(255, 51, 51, 0.4) !important;
+    box-shadow: inset 0 0 15px rgba(255, 51, 51, 0.1);
+}
+
+.error-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff3333;
+    text-shadow: 0 0 10px #ff3333;
+    animation: blinker 0.2s infinite alternate;
+}
+
+@keyframes blinker {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+.status-warning {
+    color: #ff3333;
+    font-weight: bold;
+    text-shadow: 0 0 5px #ff3333;
+}
+
+#test-error-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px;
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    cursor: pointer;
+    z-index: 100000;
+}
+
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -10 !important; /* Уходим глубоко в фон */
+    background: radial-gradient(circle at center, #050b10 0%, #000 100%);
+}
+
+		@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Michroma&family=Play:wght@400;700&display=swap');
+        :root { --neon: #00f2ff; --bg: #020508; --error: #ff3333; }
+        
+        body { 
+            background: var(--bg); color: var(--neon); 
+            font-family: 'JetBrains Mono', monospace; 
+            margin: 0; height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        #starfield { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
+
+        .switch-container { margin-bottom: 40px; width: 44px; height: 22px; opacity: 0.4; transition: 0.3s; }
+        .switch-container:hover { opacity: 0.8; }
+        .switch-input { display: none; }
+        .switch-label {
+            display: block; width: 100%; height: 100%;
+            background: rgba(0, 242, 255, 0.05); border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 11px; cursor: pointer; position: relative;
+        }
+        .switch-label::after {
+            content: ""; position: absolute; top: 3px; left: 3px;
+            width: 14px; height: 14px; background: var(--neon); border-radius: 50%; transition: 0.3s;
+        }
+        .switch-input:checked + .switch-label::after { left: 25px; }
+
+        .main-frame {
+            position: relative; width: 250px; height: 250px;
+            background: rgba(0, 242, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.1); border-radius: 12px;
+            backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+        }
+
+		#mapLines, .bg-svg {        /* оставь только реального адресата */
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			position: absolute;
+		}
+        path { 
+            fill: none; stroke: var(--neon); stroke-width: 1.5; 
+            filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff);
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        .dots-grid {
+            position: absolute; width: 100%; height: 100%;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            padding: 40px; box-sizing: border-box; z-index: 10;
+        }
+        .dot {
+            width: 8px; height: 8px; background: rgba(0, 242, 255, 0.2);
+            border-radius: 50%; justify-self: center; align-self: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .dot:hover { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+        .dot.active { background: #fff; box-shadow: 0 0 12px var(--neon); transform: scale(1.2); }
+
+		.ui-footer { 
+			margin-top: 20px; 
+			width: 250px; 
+			height: 40px; 
+			position: relative; 
+		}
+
+		input, .status-label {
+			background: none; 
+			border: none; 
+			border-bottom: 1px solid rgba(0, 242, 255, 0.15);
+			color: var(--neon); 
+			/*text-shadow: 0 0 8px var(--neon); Яркое неоновое свечение */
+			font-family: 'Michroma', sans-serif; 
+			font-size: 10px;
+			text-align: center; 
+			outline: none; 
+			width: 100%; 
+			letter-spacing: 2px;
+			text-transform: uppercase; 
+			padding: 12px 0; 
+			display: block; 
+			box-sizing: border-box;
+			position: absolute; /* Фиксация для предотвращения прыжков */
+			top: 0;
+			left: 0;
+		}
+		/* Дизайн активного/неактивного состояния для текста */
+		.status-label { 
+			cursor: default;
+		}
+        .external-controls { margin-top: 15px; display: flex; gap: 20px; justify-content: center; }
+        .icon-btn {
+            background: none; border: 1px solid rgba(0, 242, 255, 0.2);
+            color: var(--neon); width: 36px; height: 36px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; transition: 0.3s; opacity: 0.5;
+        }
+        .icon-btn:hover { opacity: 1; border-color: var(--neon); background: rgba(0, 242, 255, 0.05); }
+
+        @keyframes wave-effect {
+            0% { transform: scale(1); filter: brightness(1) blur(0); }
+            50% { transform: scale(1.05); filter: brightness(2) blur(4px); }
+            100% { transform: scale(1); filter: brightness(1) blur(0); }
+        }
+        .wave-transition { animation: wave-effect 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* АНИМАЦИЯ ОТРИСОВКИ: замедлена в 2 раза */
+        .draw-anim { 
+            stroke-dasharray: 2000; 
+            stroke-dashoffset: 2000; 
+            animation: drawPath 25.0s linear forwards; 
+        }
+        @keyframes drawPath { to { stroke-dashoffset: 0; } }
+
+        .hidden { display: none !important; }
+		.error-state { 
+			color: var(--error) !important; 
+			border-color: var(--error) !important; 
+			text-shadow: 0 0 8px var(--error) !important; 
+		}
+	/* SWITCH С ПОДПИСЯМИ */
+    .mode-wrapper { 
+        display: flex; 
+        align-items: center; 
+        gap: 15px; 
+        margin-bottom: 40px; 
+        opacity: 0.4; 
+        transition: 0.3s; 
+    }
+    .mode-wrapper:hover { opacity: 0.8; }
+    
+    .mode-label { 
+        font-family: 'Michroma', sans-serif; 
+        font-size: 10px; 
+        color: var(--neon);
+        text-shadow: 0 0 8px var(--neon);
+        text-transform: uppercase; 
+        letter-spacing: 2px;
+    }
+
+    .switch-container { margin-bottom: 0; width: 44px; height: 22px; }
+	.audio-control-fixed {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 1000;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--neon); 
+    text-transform: uppercase;
+	font-size: 20px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 242, 255, 0.3);
+	width: 38.4px;
+	height: 33.4px;
+    background: rgba(0, 20, 30, 0.5);
+    transition: all 0.3s ease;
+    user-select: none;
+	justify-content: center;
+	align-items: center;
+	display: flex;
+
+}
+
+.audio-control-fixed:hover {
+    background: rgba(0, 242, 255, 0.1);
+    border-color: rgba(0, 242, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+}
+
+.audio-control-fixed.active {
+    color: #fff;
+    border-color: var(--neon);
+    text-shadow: 0 0 5px var(--neon);
+}
+
+#audio-status {
+	filter: 
+		sepia(100%) 
+		saturate(500%) 
+		hue-rotate(150deg) 
+		opacity(0.4);
+}
+
+/* --- ПАНЕЛЬ ТЕЛЕМЕТРИИ СТАНЦИИ --- */
+.telemetry-panel {
+    position: fixed !important; /* Вырываем из flex-потока body */
+    top: 25px !important;       /* Отступ от верха */
+    left: 25px !important;      /* Отступ от левого края */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 15000;            /* Выше всех элементов станции */
+    pointer-events: none;      /* Пропускает клики сквозь себя */
+    margin: 0 !important;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2); /* Легкая подложка для читаемости */
+    border-left: 1px solid rgba(0, 242, 255, 0.3);
+}
+
+.telemetry-row {
+    display: flex;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--neon);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+/* Иконка-прицел */
+.telemetry-svg {
+    stroke: var(--neon);
+    margin-right: 12px;
+    filter: drop-shadow(0 0 5px var(--neon));
+    opacity: 0.7;
+}
+
+/* Динамические координаты */
+#station-coords {
+    font-weight: bold;
+    color: var(--neon);
+    margin-left: 8px;
+    min-width: 130px; /* Чтобы текст не "прыгал" */
+    transition: all 0.3s ease;
+}
+
+/* Статус орбиты */
+#orbit-status {
+    display: block !important;    /* Переключаем с flex на блочный режим */
+    white-space: normal !important; /* Разрешаем перенос строк */
+    line-height: 1.4;             /* Добавляем межстрочный интервал */
+    margin-top: 4px;              /* Небольшой отступ сверху */
+}
+
+
+/* --- СОСТОЯНИЕ "БЕЗОПАСНАЯ ОРБИТА" (Зеленый код) --- */
+.telemetry-panel.safe-orbit-active #station-coords {
+    color: #00ff44 !important;
+    text-shadow: 0 0 10px #00ff44, 0 0 20px rgba(0, 255, 70, 0.5) !important;
+}
+
+.telemetry-panel.safe-orbit-active #orbit-status {
+    color: #00ff44 !important;
+    opacity: 1;
+}
+
+/* Смещение кнопки теста под телеметрию */
+#test-error-btn {
+    position: fixed !important;
+    top: 130px !important; /* Ставим ниже панели телеметрии */
+    left: 35px !important;
+    z-index: 15001;
+}
+
+/* КОНСАЛЬ */
+/* --- СИСТЕМНАЯ КОНСОЛЬ НАВИГАЦИИ (ФИНАЛ) --- */
+#nav-console-fixed {
+    display: none; /* Скрыто по умолчанию */
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 5, 10, 0.98) !important;
+    z-index: 9999999 !important;
+    backdrop-filter: blur(15px) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+}
+
+/* Эта надстройка заставит JS-команду 'flex' работать правильно */
+#nav-console-fixed[style*="display: flex"] {
+    display: flex !important;
+}
+
+.nav-internal-box {
+    width: 600px;
+    padding: 50px;
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    background: #020508;
+    text-align: center;
+    box-shadow: 0 0 50px #000;
+}
+#sector-title { 
+    position: absolute; top: 25px; left: 50%; transform: translateX(-50%);
+    font-family: 'Play', sans-serif; font-size: 14px; letter-spacing: 8px; 
+    color: var(--neon); text-transform: uppercase; opacity: 0.6; 
+    text-shadow: 0 0 20px var(--neon); z-index: 100; pointer-events: none;
+}
+
+#console-toggle-btn {
+    position: fixed; bottom: 25px; right: 25px; z-index: 1000;
+	width: 40px;
+	height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* ЧАТ - ВЕРХНИЙ ПРАВЫЙ УГОЛ */
+.chat-system {
+	position: fixed !important;
+	top: 25px !important;
+	right: 25px !important;
+	width: 230px; /* Фиксированная ширина */
+	text-align: left; /* Прижато к левому краю внутри блока */
+	font-family: 'JetBrains Mono', monospace;
+	z-index: 10000;
+	transition: opacity 1s ease;
+	border-left: 1px solid rgba(0, 242, 255, 0.2); /* Тонкая линия терминала */
+	padding-left: 15px;
+}
+
+/* Заголовок терминала */
+.chat-system::before {
+	content: "СИСТЕМНЫЙ ТЕРМИНАЛ";
+	display: block;
+	font-size: 9px;
+	opacity: 0.4;
+	letter-spacing: 2px;
+	margin-bottom: 15px;
+	color: var(--neon);
+}
+
+.question {
+	color: var(--neon);
+	font-size: 11px;
+	cursor: pointer;
+	margin-bottom: 8px;
+	opacity: 0.8;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-align: left;
+}
+
+.answer-field {
+	font-size: 11px;
+	color: #a0b0b5; /* Приглушенный серо-бирюзовый цвет для вывода */
+	line-height: 1.5;
+	text-transform: uppercase;
+	min-height: 20px;
+	white-space: pre-wrap;
+	
+	/* Визуальное выделение ответа */
+	padding-left: 12px; 
+	margin-top: 5px;
+	
+	/* Сглаживание текста */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	
+	/* Убираем свечение, чтобы текст не "плыл" */
+	text-shadow: none; 
+	letter-spacing: 0.5px;
+	
+	/* Защита от обрезки */
+	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+#console-toggle-btn:hover {
+    background: rgba(0, 242, 255, 0.1);
+}
+#display_hub{
+	display: flex;
+width: 100%;
+align-items: center;
+justify-content: center;
+
+}
+/* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
+   Оверлей поверх всего (z-index выше консоли 9999999).
+   Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
+#viewport-lock {
+    display: none;                 /* по умолчанию скрыта */
+    position: fixed;
+    inset: 0;
+    z-index: 100000000;
+    background: var(--bg);
+    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    user-select: none;
+}
+
+.lock-box {
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    padding: 40px 50px;
+    background: rgba(0, 5, 10, 0.6);
+	border-radius: 5px;
+}
+
+.lock-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--neon);
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px var(--neon);
+    animation: blinker 0.2s infinite alternate;   /* тот же блинкер, что у ERROR */
+}
+
+.lock-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 18px;
+}
+
+.lock-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--neon);
+    letter-spacing: 2px;
+    opacity: 0.4;
+    margin-top: 12px;
+}
+
+/* ===== МОБИЛЬНАЯ ВЕРСИЯ: 570–1080px =====
+   (формально до 1080px включительно; ниже 570px правила перекрываются
+   блоками ≤869 и ≤560. Порог 1080 — единый с fitMapToScreen в map.js) */
+@media (max-width: 1080px) {
+    /* Плитка = (90vw − 4*gap)/3, зажата в [104; 210] — плавно следует
+       за окном без прыжков на границах */
+    #mapNodes {
+        --tile-w: clamp(104px, calc((90vw - 4 * var(--gap-col)) / 3), 130px);
+        --gap-col: 40px;
+        --gap-row: 40px;
+        width: 90vw;
+        /* Треки фиксированные (clamp), не тянутся — центрируем карту в контейнере */
+        justify-content: safe center;
+        grid-template-rows: 0 repeat(3, auto) 0 !important;
+    }
+    .map-node {
+        aspect-ratio: 1 / 1;   /* квадрат: высота = фактической ширине трека */
+        height: auto !important;
+    }
+
+    /* Сдвиги стрелок пересчитаны под gap 40 (формула: сдвиг = gap − отступ) */
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+
+    .node-title { font-size: 12px !important; }
+    .node-status { font-size: 10px !important; }
+
+    /* Прокрутка с безопасным центрированием: не срезает левый край
+       (safe center выравнивает по началу, когда контент не влезает) */
+    #display {
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: auto !important;
+        justify-content: safe center !important;
+        align-items: safe center !important;
+    }
+
+
+
+    #sector-title  { letter-spacing: 0px; }
+	.glyph-row { gap: 15px; }
+	.glyph-unit { width: 130px; height: 130px; }
+	.glyph-label { font-size: 9px !important; }
+}
+
+/* ===== ПЛАНШЕТЫ И КРУПНЫЕ ТЕЛЕФОНЫ: 561–869px =====
+   (формально до 869px включительно; ниже 561px перекрывается блоком ≤560).
+   Переопределяет только зазор и ширину: плитку и размер стрелок
+   наследует от блока ≤1080 — без прыжка на границе 869/868 */
+@media (max-width: 869px) {
+    #mapNodes {
+        --gap-col: 40px;   /* зазор >= глифа: стрелка целиком в зазоре */
+        --gap-row: 40px;
+        width: 90vw;       /* как в 1080: без прыжка ширины на границе 869/868 */
+    }
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+		.glyph-row { gap: 10px; }
+}
+
+/* ===== КОМПАКТНЫЙ РЕЖИМ: 561–759px =====
+   Иконка узла скрывается, текст центрируется в плитке.
+   Ниже 560px блок ≤560 перекрывает размеры шрифта, скрытие иконки сохраняется */
+@media (max-width: 759px) {
+    .node-title  { font-size: 12px !important; }   /* размер уточним */
+    .node-status { font-size: 10px !important; }   /* размер уточним */
+    .node-glyph { display: none; }
+    .map-node    { /* центрирование текста — послеSeeing раскладки */ }
+		.glyph-row { gap: 5px; }
+			.glyph-unit { width: 105px; height: 105px; }
+	#sector-title  span {font-size: 0;}
+	#sector-title span::after {
+    /*content: 'СЕКТОР';*/
+    font-size: 14px;          
+    letter-spacing: 1px;
+    color: var(--neon);
+}
+}
+
+
+
+/* ===== ТЕЛЕФОНЫ: 0–560px =====
+   Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
+   Прокрутка включается ниже ~367px */
+@media (max-width: 560px) {
+    #mapNodes { --gap-col: 12px; --gap-row: 12px; width: 98vw; }
+    .face-btn { font-size: 36px; width: 44px; height: 44px; }
+    .face-btn-up    { transform: translateY(18px); }
+    .face-btn-down  { transform: translateY(-18px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-18px) rotate(90deg); }
+    .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
+    .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
+	.node-glyph { display: none !important; }
+}
+
+/* ===== ЗАГЛУШКА: выключена (закомментирована) =====
+   Если раскомментировать — работает 0–869px, но только
+   на устройствах с курсором (pointer: fine) */
+/*@media (max-width: 561px) and (pointer: fine) {
+    #viewport-lock { display: flex; }
+    body { overflow: hidden; }
+}*/
+
+/* ===== DEBUG: индикатор активного медиазапроса =====
+   ВРЕМЕННО. После проверки удалить блок целиком. */
+#mq-debug {
+    position: fixed;
+    bottom: 25px;
+    z-index: 100000001;  
+    padding: 4px 8px;
+    background: rgba(0, 20, 30, 0.8);
+    border: 1px solid rgba(0, 242, 255, 0.4);
+    color: #00f2ff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    pointer-events: none;
+	height: 25.4px;
+	justify-content: center;
+    align-items: center;
+	display: flex;
+	opacity: 0.5;
+}
+#mq-debug::before { content: "> 1080"; }
+@media (max-width: 1080px) { #mq-debug::before { content: "870\2013 1080"; } }
+@media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
+@media (max-width: 759px)  { #mq-debug::before { content: "561\2013 759"; } }
+@media (max-width: 560px)  { #mq-debug::before { content: "0\2013 560"; } }
