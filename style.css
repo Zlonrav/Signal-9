@@ -811,59 +811,6 @@ align-items: center;
 justify-content: center;
 
 }
-/* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
-   Оверлей поверх всего (z-index выше консоли 9999999).
-   Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
-#viewport-lock {
-    display: none;                 /* по умолчанию скрыта */
-    position: fixed;
-    inset: 0;
-    z-index: 100000000;
-    background: var(--bg);
-    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    text-align: center;
-    padding: 20px;
-    user-select: none;
-}
-
-.lock-box {
-    border: 1px solid rgba(0, 242, 255, 0.3);
-    padding: 40px 50px;
-    background: rgba(0, 5, 10, 0.6);
-	border-radius: 5px;
-}
-
-.lock-title {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 28px;
-    font-weight: bold;
-    color: var(--neon);
-    letter-spacing: 8px;
-    text-shadow: 0 0 20px var(--neon);
-    animation: blinker 0.2s infinite alternate;   /* тот же блинкер, что у ERROR */
-}
-
-.lock-sub {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--neon);
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    opacity: 0.7;
-    margin-top: 18px;
-}
-
-.lock-meta {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    color: var(--neon);
-    letter-spacing: 2px;
-    opacity: 0.4;
-    margin-top: 12px;
-}
 
 /* ===== МОБИЛЬНАЯ ВЕРСИЯ: 570–1080px =====
    (формально до 1080px включительно; ниже 570px правила перекрываются
@@ -992,7 +939,10 @@ justify-content: center;
 	justify-content: center;
     align-items: center;
 	display: flex;
-	opacity: 0.5;
+	opacity: 0.2;
+}
+#mq-debug:hover {
+	opacity: 1;
 }
 #mq-debug::before { content: "> 1080"; }
 @media (max-width: 1080px) { #mq-debug::before { content: "870\2013 1080"; } }
