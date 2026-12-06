@@ -442,7 +442,7 @@
 	setTimeout(function () {
 		var el = document.createElement('div');
 		el.id = 'swipe-hint';
-		el.innerHTML = 'СИСТЕМА: ПЕРЕМЕЩЕНИЕ ПО ГРАНЯМ КУБА (ПРИ ОТКРЫТИИ НОВЫХ) — СВАЙП ВВЕРХ/ВНИЗ/ВПРАВО/ВЛЕВО'
+		el.innerHTML = 'СИСТЕМА: ПЕРЕМЕЩЕНИЕ ПО ГРАНЯМ КУБА (ПРИ ОТКРЫТИИ НОВЫХ ГРАНЕЙ) — СВАЙП ВВЕРХ/ВНИЗ/ВПРАВО/ВЛЕВО'
 			+ '<br><button class="sw-hint-btn">ПОНЯТНО</button>';
 		document.body.appendChild(el);
 		requestAnimationFrame(function () { el.classList.add('show'); });
