@@ -920,10 +920,22 @@ justify-content: center;
 		z-index: 9000;
 		pointer-events: auto;
 	}
-	.face-btn-up    { top:75px;    left:50%; transform:translateX(-50%); }
-	.face-btn-down  { bottom:75px; left:50%; transform:translateX(-50%); }
-	.face-btn-left  { left:2px;    top:50%;  transform:translateY(-50%); }
-	.face-btn-right { right:2px;   top:50%;  transform:translateY(-50%); }
+.face-btn-up {
+    top: calc(50% - (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 - 60px);
+    left: 50%;
+    translate: -50% 0;
+    transform: none;
+}
+.face-btn-down {
+    top: calc(50% + (3 * var(--tile-w) + 2 * var(--gap-row)) / 2 + 20px);
+    left: 50%;
+    translate: -50% 0;
+    transform: rotate(180deg);
+}
+	.face-btn-left  { left:2px;    top:50%;  translate:0 -50%; }
+	.face-btn-right { right:2px;   top:50%;  translate:0 -50%; }
+
+
 
 }
 

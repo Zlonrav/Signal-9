@@ -1,6 +1,7 @@
 // js/loader.js
 (function() {
     const scripts = [
+        "https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js",
         "js/phrases.js",
         "js/config.js",
 		"js/stages.js",

@@ -79,7 +79,7 @@
                     }
                 }
                 const jsonStr = JSON.stringify(saveData);
-                const base64Str = btoa(unescape(encodeURIComponent(jsonStr))); 
+                const base64Str = LZString.compressToBase64(jsonStr); 
                 
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
@@ -108,7 +108,11 @@
                 rawInput = rawInput.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '');
 
                 try {
-                    const jsonStr = decodeURIComponent(escape(atob(rawInput)));
+                    // Пытаемся распаковать LZString. Если не выходит — пробуем старый Base64.
+                    let jsonStr = LZString.decompressFromBase64(rawInput);
+                    if (!jsonStr) {
+                        jsonStr = decodeURIComponent(escape(atob(rawInput)));
+                    }
                     const saveData = JSON.parse(jsonStr);
                     
                     if (typeof saveData === 'object' && saveData !== null) {
