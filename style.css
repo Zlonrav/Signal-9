@@ -919,12 +919,12 @@ justify-content: center;
    Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
    Прокрутка включается ниже ~367px */
 @media (max-width: 560px) {
+	/* Стрелки скрыты: навигация свайпами по экрану */
+	.face-btn {
+		display:none
+		}
     #mapNodes { --gap-col: 12px; --gap-row: 12px; width: 98vw; }
     .face-btn { font-size: 36px; width: 44px; height: 44px; }
-    .face-btn-up    { transform: translateY(-14px); }
-    .face-btn-down  { transform: translateY(14px) rotate(180deg); }
-    .face-btn-left  { position: fixed; left: 10px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
-    .face-btn-right { position: fixed; right: 10px; top: 50%; transform: translateY(-50%) rotate(90deg); }
     .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
     .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
 	.node-glyph { display: none !important; }
