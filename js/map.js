@@ -444,8 +444,11 @@
 })();
 
 // Шевроны у краёв: зеркало состояния стрелок + тап = переход (только ≤560).
+// Инициализация — после buildMap: стрелки создаются на DOMContentLoaded,
+// раньше их в DOM нет и ранний querySelector всегда даёт null.
 (function () {
 	if (!window.matchMedia('(max-width:560px)').matches) return;
+	function initChevrons() {
 	if (!document.querySelector('.face-btn')) return;
 	var GLYPH = { up:'︿', down:'︾', left:'﹤', right:'﹥' };
 	var els = {};
@@ -477,5 +480,12 @@
 	}
 	sync();
 	setInterval(sync, 500);
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', initChevrons);
+	} else {
+		initChevrons();
+	}
 })();
+
 
