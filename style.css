@@ -924,26 +924,27 @@ justify-content: center;
 /* ===== DEBUG: индикатор активного медиазапроса =====
    ВРЕМЕННО. После проверки удалить блок целиком. */
 #mq-debug {
-    position: fixed;
-    bottom: 25px;
-    z-index: 100000001;  
-    padding: 4px 8px;
-    background: rgba(0, 20, 30, 0.8);
-    border: 1px solid rgba(0, 242, 255, 0.4);
-    color: #00f2ff;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 1px;
-    pointer-events: none;
+	position: fixed;
+	bottom: 25px;
+	z-index: 100000001;
+	padding: 4px 8px;
+	background: rgba(0, 20, 30, 0.8);
+	border: 1px solid rgba(0, 242, 255, 0.4);
+	color: #00f2ff;
+	font-family: 'JetBrains Mono', monospace;
+	font-size: 11px;
+	letter-spacing: 1px;
 	height: 25.4px;
 	justify-content: center;
-    align-items: center;
+	align-items: center;
 	display: flex;
 	opacity: 0.2;
+	transition: opacity 0.3s;
 }
 #mq-debug:hover {
 	opacity: 1;
 }
+
 #mq-debug::before { content: "> 1080"; }
 @media (max-width: 1080px) { #mq-debug::before { content: "870\2013 1080"; } }
 @media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
