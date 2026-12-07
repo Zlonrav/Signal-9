@@ -382,6 +382,7 @@
             if (b < 10) return b.toFixed(1).replace('.', ',') + 'b';                   // 1,0b ... 9,9b
             return Math.round(b) + 'b';                                                // 10b, 100b, 999b
         }
+		
 
         // Восстанавливаем значения на экране
         elScanned.innerText = formatNumber(stats.scanned);
@@ -399,6 +400,12 @@
             grid.appendChild(cell);
             cells.push(cell);
         }
+
+        // --- СИНХРОНИЗАЦИЯ СЧЕТЧИКОВ ---
+        // Общее число угроз всегда должно быть равно: (устранено) + (текущие вирусы на экране)
+        stats.threats = stats.cleared + currentVirusCount;
+        elThreats.innerText = formatNumber(stats.threats);
+        saveStats();
 
         // РИСУЕМ ВИРУСЫ ИЗ СОХРАНЕНИЯ (ПЕРЕМЕШИВАНИЕМ)
         let carryover = currentVirusCount;
