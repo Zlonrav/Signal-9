@@ -67,20 +67,19 @@
             font-family: 'JetBrains Mono', monospace; color: #ff3333; text-align: center;
         `;
         overlay.innerHTML = `
-            <h1 style="font-family: 'Play', sans-serif; font-size: 32px; letter-spacing: 5px; text-shadow: 0 0 20px #ff3333; margin-bottom: 20px;">
-                СИСТЕМА ЗАБЛОКИРОВАНА
-            </h1>
-            <p style="font-size: 14px; letter-spacing: 2px; margin-bottom: 40px; opacity: 0.8;">
-                ОБНАРУЖЕНО КРИТИЧЕСКОЕ ЗАРАЖЕНИЕ СЕКТОРА EDR.<br>ТРЕБУЕТСЯ РУЧНАЯ ОЧИСТКА.
-            </p>
-            <button onclick="window.location.href='edr.html'" style="
-                background: transparent; border: 1px solid #ff3333; color: #ff3333;
-                padding: 15px 30px; font-family: inherit; font-size: 16px; font-weight: bold;
-                letter-spacing: 2px; cursor: pointer; transition: 0.3s;
-                box-shadow: 0 0 15px rgba(255,51,51,0.2);
-            " onmouseover="this.style.background='rgba(255,51,51,0.1)'" onmouseout="this.style.background='transparent'">
-                ПЕРЕЙТИ В EDR
-            </button>
+            <div class="shield-container">
+                <div class="shield-base">
+                    <div class="grid-bg"></div>
+                    <div class="rotator">
+                        <div class="bracket b2"></div>
+                        <div class="bracket b4"></div>
+                    </div>
+                    <div class="shield-text">
+                        <h2>СИСТЕМА ЗАБЛОКИРОВАНА</h2>
+                        <p>ОБНАРУЖЕНО КРИТИЧЕСКОЕ ЗАРАЖЕНИЕ СЕКТОРА EDR.<br>ТРЕБУЕТСЯ РУЧНАЯ ОЧИСТКА.</p>
+                    </div>
+                </div>
+            </div>
         `;
         
         // Добавляем плашку только после загрузки DOM

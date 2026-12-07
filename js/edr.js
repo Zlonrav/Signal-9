@@ -400,35 +400,46 @@
             cells.push(cell);
         }
 
-        // РИСУЕМ ВИРУСЫ ИЗ СОХРАНЕНИЯ
+        // РИСУЕМ ВИРУСЫ ИЗ СОХРАНЕНИЯ (ПЕРЕМЕШИВАНИЕМ)
         let carryover = currentVirusCount;
-        let attempts = 0;
-        while (carryover > 0 && attempts < 500) {
-            attempts++;
-            const cell = cells[Math.floor(Math.random() * cells.length)];
-            if (cell.classList.contains('threat') || cell.classList.contains('cleared')) continue;
+        const availableCells = [...cells].sort(() => Math.random() - 0.5);
+        let cellIdx = 0;
+
+        while (carryover > 0 && cellIdx < availableCells.length) {
+            const cell = availableCells[cellIdx++];
             carryover--;
             cell.classList.add('threat');
             const idx = cells.indexOf(cell);
             const r = Math.floor(idx / cols) + 1;
             const c = (idx % cols) + 1;
             addLog(`> PID ${Math.floor(Math.random()*9000)+1000}: WARNING! THREAT AT [${r},${c}]`, 'warn');
-            setTimeout(() => {
-                cell.classList.remove('threat');
-                cell.classList.add('cleared');
-                stats.cleared++;
-                elCleared.innerText = formatNumber(stats.cleared);
-                saveStats();
-                addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
-                
-                let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
-                if (vc > 0) {
-                    vc--;
-                    localStorage.setItem('s9_data_edr_virus_count', vc.toString());
-                }
-                
-                setTimeout(() => cell.classList.remove('cleared'), 1000);
-            }, 1500 + Math.floor(Math.random() * 2000));
+            
+            // Если вирусов 144, мы НЕ запускаем таймеры уничтожения. Они должны остаться висеть.
+            if (currentVirusCount < 144) {
+                setTimeout(() => {
+                    cell.classList.remove('threat');
+                    cell.classList.add('cleared');
+                    stats.cleared++;
+                    elCleared.innerText = formatNumber(stats.cleared);
+                    saveStats();
+                    addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
+                    
+                    let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+                    if (vc > 0) {
+                        vc--;
+                        localStorage.setItem('s9_data_edr_virus_count', vc.toString());
+                    }
+                    
+                    setTimeout(() => cell.classList.remove('cleared'), 1000);
+                }, 1500 + Math.floor(Math.random() * 2000));
+            }
+        }
+
+        // Если система переполнена, выводим предупреждение в консоль
+        if (currentVirusCount >= 144) {
+            if (window.printToConsole) {
+                window.printToConsole(`<span class="err">[КРИТИЧЕСКАЯ ОШИБКА] СЕКТОР EDR ПЕРЕПОЛНЕН. АВТООЧИСТКА ОСТАНОВЛЕНА. ВВЕДИТЕ: edr --clean rXcY</span>`);
+            }
         }
 
 
