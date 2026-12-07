@@ -128,22 +128,19 @@
     }
 }
 
-/* Мигание диода при смене грани */
-/* Мигание при включенном звуке (Зеленый + Белый) */
+/* Мигание фона при включенном звуке (Зеленый) */
 @keyframes faceFlashGreen {
-    0%   { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
-    30%  { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
-    100% { color: #008822; text-shadow: 0 0 10px #008822; opacity: 0; } 
+    0%   { background: rgba(0, 136, 34, 0.8); border-color: #00ff44; box-shadow: 0 0 15px #00ff44; }
+    100% { background: rgba(0, 20, 30, 0.5); border-color: rgba(0, 242, 255, 0.2); box-shadow: none; }
 }
-.face-flash-green { animation: faceFlashGreen 0.3s ease-out forwards; }
+.face-flash-green { animation: faceFlashGreen 0.4s ease-out forwards; }
 
-/* Мигание при выключенном звуке (Неон + Белый) */
+/* Мигание фона при выключенном звуке (Неон) */
 @keyframes faceFlashNeon {
-    0%   { color: #00f2ff; text-shadow: 0 0 15px #00f2ff; opacity: 1; }
-    50%  { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
-    100% { color: inherit; text-shadow: none; opacity: 1; }
+    0%   { background: rgba(0, 242, 255, 0.8); border-color: #00f2ff; box-shadow: 0 0 15px #00f2ff; }
+    100% { background: rgba(0, 20, 30, 0.5); border-color: rgba(0, 242, 255, 0.2); box-shadow: none; }
 }
-.face-flash-neon { animation: faceFlashNeon 0.6s ease-out; }
+.face-flash-neon { animation: faceFlashNeon 0.4s ease-out forwards; }
 
 .face-btn {
     position: relative;   /* включает z-index: 5 — стрелки поверх плиток */

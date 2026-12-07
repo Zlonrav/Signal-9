@@ -177,8 +177,10 @@
 
     // Мигание диода количеством вспышек, равным номеру грани (00 = 6)
     function flashFaceDiode(faceId) {
+        // Мигает теперь сама кнопка, а не иконка
+        const btn = document.getElementById('audio-toggle');
         const icon = document.getElementById('audio-status-icon');
-        if (!icon) return;
+        if (!btn || !icon) return;
 
         // 00 = 1 миг, 01 = 2 мига, ..., 05 = 6 мигов
         let flashCount = parseInt(faceId, 10) + 1;
@@ -188,19 +190,18 @@
         if (window._faceFlashTimeout) clearTimeout(window._faceFlashTimeout);
 
         // Определяем класс в зависимости от состояния звука
-        // Глобальный флаг isMuted есть в audio.js. Если его нет — считаем, что звук выключен.
         const isAudioOn = !window.isMuted && !!window.audioCtx;
         const flashClass = isAudioOn ? 'face-flash-green' : 'face-flash-neon';
 
-        icon.classList.remove('face-flash-green', 'face-flash-neon');
-        void icon.offsetWidth;
+        btn.classList.remove('face-flash-green', 'face-flash-neon');
+        void btn.offsetWidth;
 
         if (flashCount > 0) {
             let current = 0;
             const doFlash = () => {
-                icon.classList.remove('face-flash-green', 'face-flash-neon');
-                void icon.offsetWidth;
-                icon.classList.add(flashClass);
+                btn.classList.remove('face-flash-green', 'face-flash-neon');
+                void btn.offsetWidth;
+                btn.classList.add(flashClass);
 
                 // Ненавязчивый писк при каждом миге (если звук включен)
                 if (isAudioOn && window.audioCtx) {
@@ -210,16 +211,16 @@
                         osc.type = 'sine';
                         osc.frequency.setValueAtTime(600, window.audioCtx.currentTime);
                         gain.gain.setValueAtTime(0.02, window.audioCtx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.15);
                         osc.connect(gain).connect(window.audioCtx.destination);
                         osc.start();
-                        osc.stop(window.audioCtx.currentTime + 0.05);
+                        osc.stop(window.audioCtx.currentTime + 0.15);
                     } catch(e) {}
                 }
 
                 current++;
                 if (current < flashCount) {
-                    window._faceFlashTimeout = setTimeout(doFlash, 500); 
+                    window._faceFlashTimeout = setTimeout(doFlash, 800); // Пауза 800мс для четкости
                 }
             };
             // Первая вспышка с задержкой после анимации перехода
