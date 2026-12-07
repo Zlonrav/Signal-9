@@ -2,6 +2,53 @@
 (function() {
     const content = document.getElementById('edrContent');
     const terminalWrapper = document.querySelector('.terminal-wrapper'); // Наш контейнер-рамка
+	
+    // --- СИСТЕМА РЕПЛИКАЦИИ ВИРУСОВ ---
+    const CYCLE_MINUTES = 30;
+    const CYCLE_MS = CYCLE_MINUTES * 60 * 1000;
+    
+    function updateVirusCount() {
+        let count = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+        const lastVisit = parseInt(localStorage.getItem('s9_data_edr_last_visit') || Date.now().toString(), 10);
+        
+        const timePassed = Date.now() - lastVisit;
+        const cyclesPassed = Math.floor(timePassed / CYCLE_MS);
+        
+        if (cyclesPassed > 0) {
+            count = Math.min(144, count + cyclesPassed);
+            localStorage.setItem('s9_data_edr_virus_count', count.toString());
+            localStorage.setItem('s9_data_edr_last_visit', Date.now().toString());
+        }
+        
+        // Если 144 — ставим флаг тюрьмы
+        if (count >= 144) {
+            localStorage.setItem('s9_flag_temp_edr_full', 'true');
+        } else {
+            localStorage.removeItem('s9_flag_temp_edr_full');
+        }
+    }
+    
+    updateVirusCount();
+
+    window.processEdrClean = function(coord) {
+        let count = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+        if (count < 144) {
+            window.printToConsole(`<span class="err">ОШИБКА: СЕКТОР НЕ ПЕРЕПОЛНЕН. АВТООЧИСТКА РАБОТАЕТ.</span>`);
+            return;
+        }
+        
+        // Снимаем 1 вирус
+        localStorage.setItem('s9_data_edr_virus_count', '143');
+        localStorage.removeItem('s9_flag_temp_edr_full');
+        localStorage.setItem('s9_data_edr_last_visit', Date.now().toString());
+        
+        window.printToConsole(`<span class="ok">[EDR] ЯЧЕЙКА ${coord.toUpperCase()} ОЧИЩЕНА. АВТООЧИСТКА ВОЗОБНОВЛЕНА.</span>`);
+        
+        // Перезагружаем страницу, чтобы запустить автоочистку
+        setTimeout(() => location.reload(), 1000);
+    };
+
+    const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
     const gatewayPassed = localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true';
@@ -346,6 +393,7 @@
 
         const cells = [];
         const cols = 12, rows = 12;
+        let currentVirusCount = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
 
         for (let i = 0; i < cols * rows; i++) {
             const cell = document.createElement('div');
@@ -354,8 +402,8 @@
             cells.push(cell);
         }
 
-        // НЕЗАКРЫТЫЕ УГРОЗЫ ПРОШЛЫХ СЕССИЙ — рисуем их активными, автосистема добьёт
-        let carryover = Math.max(0, stats.threats - stats.cleared);
+        // РИСУЕМ ВИРУСЫ ИЗ СОХРАНЕНИЯ
+        let carryover = currentVirusCount;
         let attempts = 0;
         while (carryover > 0 && attempts < 500) {
             attempts++;
@@ -374,6 +422,13 @@
                 elCleared.innerText = formatNumber(stats.cleared);
                 saveStats();
                 addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
+                
+                let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+                if (vc > 0) {
+                    vc--;
+                    localStorage.setItem('s9_data_edr_virus_count', vc.toString());
+                }
+                
                 setTimeout(() => cell.classList.remove('cleared'), 1000);
             }, 1500 + Math.floor(Math.random() * 2000));
         }
@@ -390,6 +445,9 @@
         for(let i=0; i<25; i++) addLog("> SYS_MONITOR: BACKGROUND OK");
 
         window.edrScanInterval = setInterval(() => {
+            // Если вирусов 144 — автоочистка стопорится
+            if (parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10) >= 144) return;
+
             const idx = Math.floor(Math.random() * cells.length);
             const cell = cells[idx];
 
@@ -423,6 +481,14 @@
                         elCleared.innerText = formatNumber(stats.cleared);
                         saveStats();
                         addLog(`> PID: THREAT NEUTRALIZED.`, 'ok');
+                        
+                        // Уменьшаем счетчик вирусов, но не ниже 0
+                        let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+                        if (vc > 0) {
+                            vc--;
+                            localStorage.setItem('s9_data_edr_virus_count', vc.toString());
+                        }
+
                         setTimeout(() => threatCell.classList.remove('cleared'), 1000);
                     }, 1500);
                 }

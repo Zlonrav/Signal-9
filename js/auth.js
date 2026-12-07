@@ -41,4 +41,43 @@
     if (routeRequirements[page] && !routeRequirements[page]()) {
         window.location.replace('404.html');
     }
+
+    // --- ТЮРЬМА ВИРУСОВ EDR ---
+    const isEdrFull = localStorage.getItem('s9_flag_temp_edr_full') === 'true';
+    
+    // Если вирусов полный бак, а мы не на EDR и не на логине
+    if (isEdrFull && page !== 'edr.html' && !isLoginPage) {
+        // Создаем плашку
+        const overlay = document.createElement('div');
+        overlay.id = 'edr-lockdown-overlay';
+        overlay.style.cssText = `
+            position: fixed; inset: 0; background: rgba(15, 2, 2, 0.95); 
+            backdrop-filter: blur(5px); z-index: 9999999; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; color: #ff3333; text-align: center;
+        `;
+        overlay.innerHTML = `
+            <h1 style="font-family: 'Play', sans-serif; font-size: 32px; letter-spacing: 5px; text-shadow: 0 0 20px #ff3333; margin-bottom: 20px;">
+                СИСТЕМА ЗАБЛОКИРОВАНА
+            </h1>
+            <p style="font-size: 14px; letter-spacing: 2px; margin-bottom: 40px; opacity: 0.8;">
+                ОБНАРУЖЕНО КРИТИЧЕСКОЕ ЗАРАЖЕНИЕ СЕКТОРА EDR.<br>ТРЕБУЕТСЯ РУЧНАЯ ОЧИСТКА.
+            </p>
+            <button onclick="window.location.href='edr.html'" style="
+                background: transparent; border: 1px solid #ff3333; color: #ff3333;
+                padding: 15px 30px; font-family: inherit; font-size: 16px; font-weight: bold;
+                letter-spacing: 2px; cursor: pointer; transition: 0.3s;
+                box-shadow: 0 0 15px rgba(255,51,51,0.2);
+            " onmouseover="this.style.background='rgba(255,51,51,0.1)'" onmouseout="this.style.background='transparent'">
+                ПЕРЕЙТИ В EDR
+            </button>
+        `;
+        
+        // Добавляем плашку только после загрузки DOM
+        if (document.body) {
+            document.body.appendChild(overlay);
+        } else {
+            document.addEventListener('DOMContentLoaded', () => document.body.appendChild(overlay));
+        }
+    }
 })();
