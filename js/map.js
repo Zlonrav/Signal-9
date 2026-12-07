@@ -213,13 +213,13 @@
                         gain.gain.exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.1);
                         osc.connect(gain).connect(window.audioCtx.destination);
                         osc.start();
-                        osc.stop(window.audioCtx.currentTime + 0.1);
+                        osc.stop(window.audioCtx.currentTime + 0.05);
                     } catch(e) {}
                 }
 
                 current++;
                 if (current < flashCount) {
-                    window._faceFlashTimeout = setTimeout(doFlash, 400); 
+                    window._faceFlashTimeout = setTimeout(doFlash, 500); 
                 }
             };
             // Первая вспышка с задержкой после анимации перехода
