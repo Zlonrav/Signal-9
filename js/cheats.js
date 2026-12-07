@@ -328,6 +328,23 @@
                 return true;
             }
 
+            // --- ЧИТ: ПРОМОТКА ВРЕМЕНИ EDR (ТЕСТ ВИРУСОВ) ---
+            if (cmd.toLowerCase().startsWith('skip_edr_time')) {
+                const mins = parseInt(cmd.split(' ')[1], 10);
+                if (!isNaN(mins)) {
+                    // Отматываем время последнего визита назад
+                    const lastVisit = parseInt(localStorage.getItem('s9_data_edr_last_visit') || Date.now().toString(), 10);
+                    const newVisit = lastVisit - (mins * 60 * 1000);
+                    localStorage.setItem('s9_data_edr_last_visit', newVisit.toString());
+                    
+                    print(`<span class="ok">[ЧИТ] ВРЕМЯ EDR СДВИНУТО НАЗАД НА ${mins} МИНУТ. ВИРУСЫ ОБНОВЯТСЯ ПРИ ПЕРЕХОДЕ В EDR.</span>`);
+                    setTimeout(() => { window.location.href = 'edr.html'; }, 1000);
+                } else {
+                    print('<span class="err">[ЧИТ] УКАЖИТЕ КОЛИЧЕСТВО МИНУТ. ПРИМЕР: skip_edr_time 4320 (3 СУТОК).</span>');
+                }
+                return true;
+            }
+
             // --- ЧИТ: РАЗБЛОКИРОВКА ГРАНЕЙ КУБА ---
             if (cmd.toLowerCase().startsWith('unlock_face ')) {
                 const args = cmd.split(' ');

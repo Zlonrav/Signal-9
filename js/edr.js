@@ -47,8 +47,6 @@
         // Перезагружаем страницу, чтобы запустить автоочистку
         setTimeout(() => location.reload(), 1000);
     };
-
-    const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
     const gatewayPassed = localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true';
