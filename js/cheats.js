@@ -327,6 +327,7 @@
                 setTimeout(() => { window.location.href = 'os.html'; }, 1500);
                 return true;
             }
+
             // --- ЧИТ: РАЗБЛОКИРОВКА ГРАНЕЙ КУБА ---
             if (cmd.toLowerCase().startsWith('unlock_face ')) {
                 const args = cmd.split(' ');
@@ -339,7 +340,6 @@
                     }
                     print('<span class="ok">[ЧИТ] ВСЕ ГРАНИ (01-05) РАЗБЛОКИРОВАНЫ.</span>');
                 } else if (faceNum && !isNaN(faceNum)) {
-                    // Приводим к формату 01, 02... 05
                     faceNum = String(parseInt(faceNum, 10)).padStart(2, '0');
                     if (['01', '02', '03', '04', '05'].includes(faceNum)) {
                         localStorage.setItem('s9_flag_face_unlocked_' + faceNum, 'true');
@@ -351,14 +351,17 @@
                     print('<span class="err">[ЧИТ] УКАЖИТЕ ID ГРАНИ (1-5) ИЛИ ALL. ПРИМЕР: unlock_face 1</span>');
                 }
                 
-                // Вызываем обновление карты, если она открыта прямо сейчас
+                // Если мы сейчас на карте, принудительно обновляем её вид
                 if (typeof window.S9_MAP !== 'undefined' && typeof window.S9_MAP.unlockFace === 'function') {
-                    // Слегка костыльно, но заставит перерисоваться, если мы уже на карте
-                    if (faceNum !== 'all') window.S9_MAP.unlockFace(faceNum.padStart(2, '0'));
-                    else window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '00');
+                    if (faceNum !== 'all' && faceNum) {
+                        window.S9_MAP.unlockFace(faceNum.padStart(2, '0'));
+                    } else if (faceNum === 'all') {
+                        window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '00');
+                    }
                 }
                 return true;
             }
+
             // Очистка памяти
             if (cmd.toLowerCase() === 'clear_memory') {
                 print('<span class="warn">ВНИМАНИЕ: ВЕСЬ ПРОГРЕСС ИГРЫ БУДЕТ УДАЛЕН. ПОДТВЕРДИТЕ (Y/N)</span>');

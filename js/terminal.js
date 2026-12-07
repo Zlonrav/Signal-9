@@ -702,6 +702,7 @@
                 print(`> ${printCmd('fix_telemetry')} - Синхронизировать волны телеметрии`);
 				print(`> ${printCmd('fix_telemetry -1')} - Синхронизировать все волны, кроме RED FREQ.`);
                 print(`> ${printCmd('reset_telemetry')} - Сбросить телеметрию (новые волны)`);
+                print(`> ${printCmd('unlock_face <1-5|all>')} - Открыть грань куба по ID (1-5)`);
                 print(`> ${printCmd('clear_memory')} - Полная очистка памяти`);
             } 
             else {
