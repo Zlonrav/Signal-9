@@ -128,6 +128,15 @@
     }
 }
 
+/* Мигание диода при смене грани */
+@keyframes faceFlash {
+    0%   { color: #00f2ff; text-shadow: 0 0 10px #00f2ff; transform: scale(1.3); opacity: 1; }
+    50%  { color: #00f2ff; text-shadow: 0 0 20px #00f2ff; transform: scale(1.5); opacity: 1; }
+    100% { color: inherit; text-shadow: none; transform: scale(1); opacity: 1; }
+}
+.face-flash {
+    animation: faceFlash 0.4s ease-out;
+}
 
 .face-btn {
     position: relative;   /* включает z-index: 5 — стрелки поверх плиток */

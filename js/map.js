@@ -170,6 +170,40 @@
         MAP_DATA = MAP_FACES[CURRENT_FACE];
         buildMap();
         updateFaceTitle();
+
+        // Запускаем мигание диода (с небольшой задержкой, чтобы не совпадало с перерисовкой)
+        flashFaceDiode(CURRENT_FACE);
+    }
+
+    // Мигание диода количеством вспышек, равным номеру грани (00 = 6)
+    function flashFaceDiode(faceId) {
+        const icon = document.getElementById('audio-status-icon');
+        if (!icon) return;
+
+        let flashCount = parseInt(faceId, 10) || 0;
+        if (flashCount === 0 && faceId === '00') flashCount = 6;
+
+        // Сбрасываем предыдущие таймеры
+        if (window._faceFlashTimeout) clearTimeout(window._faceFlashTimeout);
+        if (window._faceFlashInterval) clearInterval(window._faceFlashInterval);
+
+        icon.classList.remove('face-flash');
+        void icon.offsetWidth; // Сброс анимации
+
+        if (flashCount > 0) {
+            let current = 0;
+            const doFlash = () => {
+                icon.classList.remove('face-flash');
+                void icon.offsetWidth;
+                icon.classList.add('face-flash');
+                current++;
+                if (current < flashCount) {
+                    window._faceFlashTimeout = setTimeout(doFlash, 500);
+                }
+            };
+            // Первая вспышка с задержкой, чтобы визуально отделить от анимации перехода
+            window._faceFlashTimeout = setTimeout(doFlash, 400);
+        }
     }
 
     // Триггер открытия: вызывает будущий квест (сейчас ниоткуда не вызывается).
