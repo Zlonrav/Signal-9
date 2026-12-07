@@ -132,8 +132,8 @@
 /* Мигание при включенном звуке (Зеленый + Белый) */
 @keyframes faceFlashGreen {
     0%   { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
-    50%  { color: #008822; text-shadow: 0 0 10px #008822; opacity: 0.7; }
-    100% { color: inherit; text-shadow: none; opacity: 1; }
+    30%  { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
+    100% { color: #008822; text-shadow: 0 0 10px #008822; opacity: 0; } 
 }
 .face-flash-green { animation: faceFlashGreen 0.3s ease-out forwards; }
 
