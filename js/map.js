@@ -220,7 +220,7 @@
 
                 current++;
                 if (current < flashCount) {
-                    window._faceFlashTimeout = setTimeout(doFlash, 800); // Пауза 800мс для четкости
+                    window._faceFlashTimeout = setTimeout(doFlash, 500); // Пауза 800мс для четкости
                 }
             };
             // Первая вспышка с задержкой после анимации перехода
