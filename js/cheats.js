@@ -327,7 +327,38 @@
                 setTimeout(() => { window.location.href = 'os.html'; }, 1500);
                 return true;
             }
-
+            // --- ЧИТ: РАЗБЛОКИРОВКА ГРАНЕЙ КУБА ---
+            if (cmd.toLowerCase().startsWith('unlock_face ')) {
+                const args = cmd.split(' ');
+                let faceNum = args[1];
+                
+                if (faceNum === 'all') {
+                    for (let i = 1; i <= 5; i++) {
+                        const faceId = String(i).padStart(2, '0');
+                        localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+                    }
+                    print('<span class="ok">[ЧИТ] ВСЕ ГРАНИ (01-05) РАЗБЛОКИРОВАНЫ.</span>');
+                } else if (faceNum && !isNaN(faceNum)) {
+                    // Приводим к формату 01, 02... 05
+                    faceNum = String(parseInt(faceNum, 10)).padStart(2, '0');
+                    if (['01', '02', '03', '04', '05'].includes(faceNum)) {
+                        localStorage.setItem('s9_flag_face_unlocked_' + faceNum, 'true');
+                        print(`<span class="ok">[ЧИТ] ГРАНЬ ${faceNum} РАЗБЛОКИРОВАНА.</span>`);
+                    } else {
+                        print('<span class="err">[ЧИТ] ГРАНИ С ТАКИМ ID НЕ СУЩЕСТВУЕТ (01-05).</span>');
+                    }
+                } else {
+                    print('<span class="err">[ЧИТ] УКАЖИТЕ ID ГРАНИ (1-5) ИЛИ ALL. ПРИМЕР: unlock_face 1</span>');
+                }
+                
+                // Вызываем обновление карты, если она открыта прямо сейчас
+                if (typeof window.S9_MAP !== 'undefined' && typeof window.S9_MAP.unlockFace === 'function') {
+                    // Слегка костыльно, но заставит перерисоваться, если мы уже на карте
+                    if (faceNum !== 'all') window.S9_MAP.unlockFace(faceNum.padStart(2, '0'));
+                    else window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '00');
+                }
+                return true;
+            }
             // Очистка памяти
             if (cmd.toLowerCase() === 'clear_memory') {
                 print('<span class="warn">ВНИМАНИЕ: ВЕСЬ ПРОГРЕСС ИГРЫ БУДЕТ УДАЛЕН. ПОДТВЕРДИТЕ (Y/N)</span>');
