@@ -180,28 +180,49 @@
         const icon = document.getElementById('audio-status-icon');
         if (!icon) return;
 
-        let flashCount = parseInt(faceId, 10) || 0;
-        if (flashCount === 0 && faceId === '00') flashCount = 6;
+        // 00 = 1 миг, 01 = 2 мига, ..., 05 = 6 мигов
+        let flashCount = parseInt(faceId, 10) + 1;
+        if (faceId === '00') flashCount = 1;
 
         // Сбрасываем предыдущие таймеры
         if (window._faceFlashTimeout) clearTimeout(window._faceFlashTimeout);
-        if (window._faceFlashInterval) clearInterval(window._faceFlashInterval);
 
-        icon.classList.remove('face-flash');
-        void icon.offsetWidth; // Сброс анимации
+        // Определяем класс в зависимости от состояния звука
+        // Глобальный флаг isMuted есть в audio.js. Если его нет — считаем, что звук выключен.
+        const isAudioOn = !window.isMuted && !!window.audioCtx;
+        const flashClass = isAudioOn ? 'face-flash-green' : 'face-flash-neon';
+
+        icon.classList.remove('face-flash-green', 'face-flash-neon');
+        void icon.offsetWidth;
 
         if (flashCount > 0) {
             let current = 0;
             const doFlash = () => {
-                icon.classList.remove('face-flash');
+                icon.classList.remove('face-flash-green', 'face-flash-neon');
                 void icon.offsetWidth;
-                icon.classList.add('face-flash');
+                icon.classList.add(flashClass);
+
+                // Ненавязчивый писк при каждом миге (если звук включен)
+                if (isAudioOn && window.audioCtx) {
+                    try {
+                        const osc = window.audioCtx.createOscillator();
+                        const gain = window.audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(600, window.audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.02, window.audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.1);
+                        osc.connect(gain).connect(window.audioCtx.destination);
+                        osc.start();
+                        osc.stop(window.audioCtx.currentTime + 0.1);
+                    } catch(e) {}
+                }
+
                 current++;
                 if (current < flashCount) {
-                    window._faceFlashTimeout = setTimeout(doFlash, 500);
+                    window._faceFlashTimeout = setTimeout(doFlash, 700); // Замедлили до 700мс
                 }
             };
-            // Первая вспышка с задержкой, чтобы визуально отделить от анимации перехода
+            // Первая вспышка с задержкой после анимации перехода
             window._faceFlashTimeout = setTimeout(doFlash, 400);
         }
     }

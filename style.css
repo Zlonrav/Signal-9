@@ -129,14 +129,21 @@
 }
 
 /* Мигание диода при смене грани */
-@keyframes faceFlash {
-    0%   { color: #ffffff; text-shadow: 0 0 10px #ffffff; opacity: 1; }
-    50%  { color: #ffffff; text-shadow: 0 0 20px #ffffff; opacity: 1; }
+/* Мигание при включенном звуке (Зеленый + Белый) */
+@keyframes faceFlashGreen {
+    0%   { color: #00ff44; text-shadow: 0 0 15px #00ff44; opacity: 1; }
+    50%  { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
     100% { color: inherit; text-shadow: none; opacity: 1; }
 }
-.face-flash {
-    animation: faceFlash 0.4s ease-out;
+.face-flash-green { animation: faceFlashGreen 0.6s ease-out; }
+
+/* Мигание при выключенном звуке (Неон + Белый) */
+@keyframes faceFlashNeon {
+    0%   { color: #00f2ff; text-shadow: 0 0 15px #00f2ff; opacity: 1; }
+    50%  { color: #ffffff; text-shadow: 0 0 25px #ffffff; opacity: 1; }
+    100% { color: inherit; text-shadow: none; opacity: 1; }
 }
+.face-flash-neon { animation: faceFlashNeon 0.6s ease-out; }
 
 .face-btn {
     position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
