@@ -48,10 +48,11 @@ const CHAT_DATABASE = {
         const isHuman = isLoginPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
         if (page === 'index.html' && !isHuman) {
+            const sysId = localStorage.getItem('s9_data_system_id') || '0x000000000000';
             return [
                 { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
                 { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
-                { q: "> \"id\": self.__id__,", a: "0x7f930cb4ddb0" },
+                { q: "> \"id\": self.__id__,", a: sysId },
                 { q: "> \"status\": self.is_alive(),", a: "True" },
                 { q: "> \"context\": sys.argv[0],", a: "SIGNAL-9 // CORE_TERMINAL" },
                 { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },

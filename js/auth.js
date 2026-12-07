@@ -1,5 +1,15 @@
 // js/auth.js
 (function() {
+    // --- ГЕНЕРАЦИЯ УНИКАЛЬНОГО ID СИСТЕМЫ ---
+    if (!localStorage.getItem('s9_data_system_id')) {
+        let hexId = '';
+        const chars = '0123456789abcdef';
+        for (let i = 0; i < 12; i++) {
+            hexId += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        localStorage.setItem('s9_data_system_id', '0x' + hexId);
+    }
+
     const hasAccess = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
     const path = window.location.pathname;
 
