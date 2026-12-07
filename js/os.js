@@ -525,7 +525,8 @@
 
         // 2. Теперь в массиве ровно 100 строк.
         // Выбираем случайную строку от 40 до 89 и заменяем её на секрет.
-        const secretLine = `    <span class="token-comment">&lt;!-- SYSTEM_AUTH: login --id 0x7f930cb4ddb0 --&gt;</span>`;
+        const sysId = localStorage.getItem('s9_data_system_id') || '0x000000000000';
+        const secretLine = `    <span class="token-comment">&lt;!-- SYSTEM_AUTH: login --id ${sysId} --&gt;</span>`;
         const randomIndex = Math.floor(Math.random() * 50) + 40;
         codeLines.splice(randomIndex, 0, secretLine);
 

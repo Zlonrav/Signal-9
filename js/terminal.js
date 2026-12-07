@@ -383,7 +383,9 @@
                 return;
             }
             const id = cmd.replace('login --id ', '').trim().replace('0x', '').toLowerCase();
-            if (id === '7f930cb4ddb0') {
+            const sysId = (localStorage.getItem('s9_data_system_id') || '').replace('0x', '').toLowerCase();
+            
+            if (id === sysId && sysId !== '') {
                 localStorage.setItem('s9_flag_quest_os_login_id', 'true');
                 print(`<span class="ok">[УСПЕХ] ИДЕНТИФИКАТОР ПРИНЯТ. ДОСТУП К ЯДРУ РАЗРЕШЕН.</span>`);
                 window.dispatchEvent(new Event('unlockConsole'));
