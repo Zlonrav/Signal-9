@@ -219,7 +219,7 @@
 
                 current++;
                 if (current < flashCount) {
-                    window._faceFlashTimeout = setTimeout(doFlash, 700); // Замедлили до 700мс
+                    window._faceFlashTimeout = setTimeout(doFlash, 400); 
                 }
             };
             // Первая вспышка с задержкой после анимации перехода
