@@ -36,16 +36,30 @@
             window.printToConsole(`<span class="err">ОШИБКА: СЕКТОР НЕ ПЕРЕПОЛНЕН. АВТООЧИСТКА РАБОТАЕТ.</span>`);
             return;
         }
-        
+
+        // --- ВИЗУАЛЬНАЯ ОЧИСТКА КОНКРЕТНОЙ ЯЧЕЙКИ ---
+        const shieldGrid = document.getElementById('shieldGrid');
+        const m = coord.match(/r(\d+)c(\d+)/i);
+
+        if (shieldGrid && m) {
+            const r = parseInt(m[1], 10) - 1;
+            const c = parseInt(m[2], 10) - 1;
+            const idx = r * 12 + c;
+            const targetCell = shieldGrid.children[idx];
+
+            if (targetCell) {
+                targetCell.classList.remove('threat');
+                targetCell.classList.add('cleared');
+            }
+        }
+        // ---------------------------------------------
+
         // Снимаем 1 вирус
         localStorage.setItem('s9_data_edr_virus_count', '143');
         localStorage.removeItem('s9_flag_temp_edr_full');
         localStorage.setItem('s9_data_edr_last_visit', Date.now().toString());
         
         window.printToConsole(`<span class="ok">[EDR] ЯЧЕЙКА ${coord.toUpperCase()} ОЧИЩЕНА. АВТООЧИСТКА ВОЗОБНОВЛЕНА.</span>`);
-        
-        // Перезагружаем страницу, чтобы запустить автоочистку
-        setTimeout(() => location.reload(), 1000);
     };
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
@@ -461,7 +475,8 @@
         for(let i=0; i<25; i++) addLog("> SYS_MONITOR: BACKGROUND OK");
 
         window.edrScanInterval = setInterval(() => {
-            // Если вирусов 144 — автоочистка стопорится
+            // Если вирусов 144 или включена пауза — автоочистка стопорится
+            if (window.s9_edr_paused) return;
             if (parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10) >= 144) return;
 
             const idx = Math.floor(Math.random() * cells.length);
