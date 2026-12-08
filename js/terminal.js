@@ -446,13 +446,17 @@
 
                         // 1.5 сек ждем (игрок видит сообщение в консоли)
                         setTimeout(() => {
-                            if (window.toggleConsole) window.toggleConsole(false);
-                            
-                            // +0.5 сек после закрытия консоли запускаем антивирус
-                            setTimeout(() => {
-                                window.s9_edr_paused = false;
-                            }, 500);
+                            // Прямое закрытие консоли (не через toggleConsole, чтобы не зависеть от него)
+                            const tildeConsole = document.getElementById('tilde-console');
+                            const bgOverlay = document.getElementById('tilde-overlay-bg');
+                            if (tildeConsole) tildeConsole.classList.remove('active');
+                            if (bgOverlay) bgOverlay.classList.remove('active');
                         }, 1500);
+                        
+                        // Снимаем паузу гарантированно через 2 секунды (независимо от того, закрылась консоль или нет)
+                        setTimeout(() => {
+                            window.s9_edr_paused = false;
+                        }, 2000);
                     } else {
                         print(`<span class="err">ОШИБКА: МОДУЛЬ EDR НЕ АКТИВЕН.</span>`);
                     }
