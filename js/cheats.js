@@ -320,6 +320,7 @@
             if (cmd.toLowerCase() === 'fix_edr') {
                 ensureStagesDone('edr');
                 localStorage.removeItem('s9_flag_temp_edr_os_trigger');
+                localStorage.setItem('s9_flag_quest_os_fixed', 'true'); // <--- ДОБАВЛЕНА ЭТА СТРОКА
                 
                 healQubitsIfExist(); // Лечим кубиты, сохраняя позиции серых
 

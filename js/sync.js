@@ -64,22 +64,5 @@
         }
     }, 1000); 
 
-	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА (только проверка окончания)
-	// Старт таймера выполняет journal.js в момент показа строки
-	// "ОСТАЛОСЬ ВРЕМЕНИ" (после дочитывания журнала на карте).
-	// Здесь мы лишь фиксируем истечение, где бы игрок ни находился.
-	setInterval(() => {
-		const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
-		const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-		const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-
-		if (timerStart && !coreOverheated && !coreFixed) {
-			const elapsed = Date.now() - parseInt(timerStart, 10);
-			if (elapsed >= 64000) {
-				localStorage.setItem('s9_flag_temp_core_overheated', 'true');
-				localStorage.removeItem('s9_flag_temp_core_timer_start');
-				console.log("SYSTEM: CORE OVERHEATED!");
-			}
-		}
-	}, 1000);
+	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА ПЕРЕНЕСЕН В journal.js
 })();

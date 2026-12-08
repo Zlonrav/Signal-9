@@ -520,16 +520,25 @@ const CHAT_DATABASE = {
         const elapsedMs = Date.now() - parseInt(timerStart, 10);
 
         if (elapsedMs >= 64000) {
+            // Защита от множественных срабатываний
+            if (window._coreOverheatReloading) return;
+            window._coreOverheatReloading = true;
+
             if (page === 'index.html') {
-                // Сначала честно показываем ноль, потом перезагружаемся
+                // Сначала честно показываем ноль
                 const timerEl = document.getElementById('cooling-timer');
                 if (timerEl) {
                     timerEl.innerText = 'ОСТАЛОСЬ ВРЕМЕНИ: 0.0000 БЕЛЛ';
                 }
+                // Ставим флаг перегрева и удаляем таймер
                 localStorage.setItem('s9_flag_temp_core_overheated', 'true');
                 localStorage.removeItem('s9_flag_temp_core_timer_start');
                 // Небольшая пауза, чтобы игрок увидел 0.0000 до перезагрузки
                 setTimeout(() => location.reload(), 600);
+            } else {
+                // Если мы не на карте, просто ставим флаг
+                localStorage.setItem('s9_flag_temp_core_overheated', 'true');
+                localStorage.removeItem('s9_flag_temp_core_timer_start');
             }
             return;
         }

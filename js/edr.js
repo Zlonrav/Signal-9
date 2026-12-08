@@ -532,7 +532,41 @@
             if (logBox.children.length > 35) logBox.removeChild(logBox.firstChild);
         }
 
-        for(let i=0; i<25; i++) addLog("> SYS_MONITOR: BACKGROUND OK");
+        // Стартовый журнал: правдоподобная загрузка модуля безопасности
+        const bootLog = [
+            { text: "> BOOTING EDR KERNEL v2.1.4...", type: "" },
+            { text: "> MOUNTING SIGNATURE DATABASE... OK", type: "" },
+            { text: "> INITIALIZING HEURISTIC ENGINE... OK", type: "" },
+            { text: "> SCANNING BOOT SECTORS... CLEAN", type: "ok" },
+            { text: "> QUARANTINE PROTOCOL: STANDBY", type: "" },
+            { text: "> REAL-TIME PROTECTION: ACTIVE", type: "ok" },
+            { text: "> FIREWALL RULES: LOADED", type: "" },
+            { text: "> SANDBOXING READY", type: "ok" },
+            { text: "> NETWORK GATEWAY: PING OK", type: "" },
+            { text: "> MEMORY BLOCK 0x4F2A: CLEAN", type: "ok" },
+            { text: "> CHECKING INTEGRITY: SYS_CORE.DLL", type: "" },
+            { text: "> CHECKING HASH SIGNATURES...", type: "" },
+            { text: "> ALL SYSTEMS SECURE", type: "ok" },
+            { text: "> SYS_MONITOR: BACKGROUND OK", type: "" },
+            { text: "> SYS_MONITOR: BACKGROUND OK", type: "" },
+            { text: "> SCANNING KERNEL SPACE... 100%", type: "ok" },
+            { text: "> VERIFYING THREAT INTELLIGENCE... OK", type: "" },
+            { text: "> EDR AGENT: ONLINE", type: "ok" },
+            { text: "> AWAITING OPERATOR INPUT...", type: "" },
+            { text: "> SYS_MONITOR: BACKGROUND OK", type: "" },
+            { text: "> DATA STREAM RECEIVED", type: "ok" },
+            { text: "> KERNEL INTEGRITY OK", type: "ok" },
+            { text: "> SCANNING KERNEL SPACE... 100%", type: "ok" },
+            { text: "> ALL SYSTEMS SECURE", type: "ok" },
+            { text: "> SYS_MONITOR: BACKGROUND OK", type: "" }
+        ];
+
+        // Перемешиваем журнал при каждом открытии, чтобы лента была живой
+        for (let i = bootLog.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [bootLog[i], bootLog[j]] = [bootLog[j], bootLog[i]];
+        }
+        bootLog.forEach(msg => addLog(msg.text, msg.type));
 
         window.edrScanInterval = setInterval(() => {
             const currentVirusCount = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
