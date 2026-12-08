@@ -39,17 +39,20 @@
 
         const shieldGrid = document.getElementById('shieldGrid');
         const m = coord.match(/r(\d+)c(\d+)/i);
+        let targetCell = null;
 
         // 1. Мгновенно чистим указанную ячейку
         if (shieldGrid && m) {
             const r = parseInt(m[1], 10) - 1;
             const c = parseInt(m[2], 10) - 1;
             const idx = r * 12 + c;
-            const targetCell = shieldGrid.children[idx];
+            targetCell = shieldGrid.children[idx];
 
             if (targetCell) {
                 targetCell.classList.remove('threat');
                 targetCell.classList.add('cleared');
+                // Возвращаем в нормальное состояние через 1.5 сек
+                setTimeout(() => targetCell.classList.remove('cleared'), 1500);
             }
         }
 
@@ -60,29 +63,20 @@
         
         window.printToConsole(`<span class="ok">[EDR] ЯЧЕЙКА ${coord.toUpperCase()} ОЧИЩЕНА. АВТООЧИСТКА ВОЗОБНОВЛЕНА.</span>`);
 
-        // 3. Запускаем каскадную очистку остальных вирусов через 2 секунды (когда консоль закроется)
+        // 3. Запускаем плавное уничтожение остальных вирусов (с рандомной задержкой)
         setTimeout(() => {
-            const gridElement = document.getElementById('shieldGrid');
-            if (!gridElement) return;
+            if (!shieldGrid) return;
+            const remainingThreats = shieldGrid.querySelectorAll('.shield-cell.threat');
             
-            const remainingThreats = gridElement.querySelectorAll('.threat');
-            
-            remainingThreats.forEach((cell, index) => {
-                // Делаем задержку для каждой ячейки, чтобы это выглядело как "волна" антивируса
+            remainingThreats.forEach((cell) => {
+                const delay = 1500 + Math.floor(Math.random() * 2000);
                 setTimeout(() => {
                     cell.classList.remove('threat');
                     cell.classList.add('cleared');
                     setTimeout(() => cell.classList.remove('cleared'), 1000);
-                    
-                    // Плавно уменьшаем глобальный счетчик
-                    let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
-                    if (vc > 0) {
-                        vc--;
-                        localStorage.setItem('s9_data_edr_virus_count', vc.toString());
-                    }
-                }, index * 30); // 30мс между ячейками
+                }, delay);
             });
-        }, 2000);
+        }, 2000); // Ждем, пока консоль закроется
     };
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
@@ -498,8 +492,10 @@
         for(let i=0; i<25; i++) addLog("> SYS_MONITOR: BACKGROUND OK");
 
         window.edrScanInterval = setInterval(() => {
+            const currentVirusCount = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+
             // Если вирусов 144 — автоочистка стопорится
-            if (parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10) >= 144) return;
+            if (currentVirusCount >= 144) return;
 
             const idx = Math.floor(Math.random() * cells.length);
             const cell = cells[idx];
