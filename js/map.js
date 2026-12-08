@@ -28,8 +28,9 @@
     // от неё зависят боковые соседи. У куба 24 ориентации, статичной
     // таблицей на 6 граней они не покрываются.
     function defaultTopFor(face) {
-        // Жесткая привязка: для грани 00 верх всегда 01 (Формальхаут)
-        return '01'; 
+        // Для каждой грани свой корректный верх
+        // (для 00 — 01, для 04 — 00, для 05 — 04 и т.д.)
+        return { '01': '05', '04': '00', '05': '04' }[face] || '01';
     }
     let CURRENT_TOP = defaultTopFor(CURRENT_FACE); // Принудительно ставим эталонный верх
     localStorage.setItem('s9_data_current_top', CURRENT_TOP); // И сохраняем его
@@ -171,6 +172,12 @@
         if (dir === 'left')  CURRENT_FACE = faceNav().left;    // верх не меняется
         if (dir === 'up')    { const old = CURRENT_FACE; CURRENT_FACE = CURRENT_TOP; CURRENT_TOP = OPP_FACE[old]; }
         if (dir === 'down')  { const old = CURRENT_TOP; CURRENT_TOP = CURRENT_FACE; CURRENT_FACE = OPP_FACE[old]; }
+        
+        // Защита от "застревания": если верх стал некорректным, сбрасываем его
+        if (CURRENT_TOP === CURRENT_FACE || OPP_FACE[CURRENT_TOP] === CURRENT_FACE || !S9_FACE_VEC[CURRENT_TOP]) {
+            CURRENT_TOP = defaultTopFor(CURRENT_FACE);
+        }
+
         localStorage.setItem('s9_data_current_face', CURRENT_FACE);
         localStorage.setItem('s9_data_current_top', CURRENT_TOP);
         MAP_DATA = MAP_FACES[CURRENT_FACE];

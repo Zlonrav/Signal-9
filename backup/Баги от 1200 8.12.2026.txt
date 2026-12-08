@@ -1,0 +1,37 @@
+
+1. Критические и логические баги (блокеры / поломка механик)
+
+1. Гонка в старте таймера охлаждения ядра (js/journal.js vs js/sync.js)
+	• В journal.js строка 363 запускает таймер s9_flag_temp_core_timer_start при отрисовке страницы после дочитывания журнала на index.html.
+	• При этом в journal.js (строки 414–431) и sync.js (строки 67–81) дублируются два независимых setInterval проверки истечения 64 секунд, причём sync.js срабатывает раз в секунду без учёта активного отображения 0.0000 БЕЛЛ на экране.
+2. Пропуск этапа EDR в js/cheats.js (fix_edr)
+	• Команда fix_edr вызывает ensureStagesDone('edr'), но не выставляет s9_flag_quest_os_fixed = 'true', из-за чего при возврате в os.html кубиты остаются в статусе, требующем повторного триггера EDR (checkAllFixed сработает заново при любом действии, либо карта не увидит починку ОС).
+3. Утечка таймеров и дублирование интервалов при кликах (js/edr.js)
+	• В initShieldVisual при отрисовке начальных вирусов (carryover) запускается setTimeout на каждый вирус, но при вызове processEdrClean (команда edr --clean) счётчик s9_data_edr_virus_count декрементируется в двух местах без защиты от ухода в отрицательные значения или рассинхрона с stats.threats.
+4. Невозможность открыть грань куба 00 через flashFaceDiode (js/map.js)
+	• В map.js строка 180: let flashCount = parseInt(faceId, 10) + 1; if (faceId === '00') flashCount = 1; — дублирование условия (0 + 1 уже равно 1).
+	• В map.js строка 33: defaultTopFor(face) всегда возвращает '01' и перезаписывает s9_data_current_top при каждой загрузке страницы, ломая сохранение ориентации куба, если грань была повернута вверх/вниз (up/down).
+5. Блокировка кликов в tools.html при сбое обучения
+	• В tools.html строка 279: если игрок в режиме обучения рисует слово, которое не входит в TRAINING_WORDS, но есть в словаре (dictionary[key]), срабатывает ветка else if (readIndices.length >= 5) — слово из 5 точек, которого нет в словаре, выдаёт «НЕ РАСПОЗНАНО», а слово из словаря (не из списка 5 слов) молча игнорируется и не сбрасывает статус.
+6. Потеря ссылки на модули в js/terminal.js (isModuleOnline)
+	• В isModuleOnline: для archive проверяется s9_flag_quest_map_visited, но не проверяется s9_flag_quest_lang_human (хотя в map.js и auth.js требуются оба).
+	• Для telemetry нет перехода/отображения на карте (MAP_FACES в js/map.js не содержит узел telemetry, хотя map.js проверяет node.id === 'telemetry' и gateway в getNodeStatus и buildMap).
+
+2. Баги UI, вёрстки и консольных команд
+
+7. Несоответствие селекторов в id/os_core.html и js/ui.js
+	• В id/os_core.html (строка 65) есть <span id="audio-status">АУДИОДАТЧИКИ: ВЫКЛ</span>, тогда как во всех остальных HTML-файлах этот span убран, а в ui.js строка 186 при isHuman перезаписывает его пробелом " " или "■", ломая вёрстку кнопки.
+8. Опечатка и дублирование правил в style.css
+	• Строки 1–314 дублируются в строках 315–560 (повторный @import, повторные блоки body, .glyph-row, .switch-container, .main-frame, .dots-grid, .ui-footer, .audio-control-fixed, .telemetry-panel, #nav-console-fixed, .chat-system).
+	• В начале style.css (строки 86–128) блок #journal-toggle-btn объявлен дважды подряд (сначала display: block, затем перезаписан на display: none).
+9. Мёртвый код / неиспользуемые элементы
+	• js/calibration.js не подключён ни в одном HTML и ни в loader.js.
+	• В style.css остались стили #nav-console-fixed и .nav-internal-box от старой консоли.
+	• В archive.html строка 49: лишняя закрывающая скобка/комментарий /*padding: ...*/, а также класс .pagination не используется.
+10. Потенциальный XSS / поломка вывода в js/terminal.js
+	• В processCommand (строка 258): print('> ' + printCmd(rawCmd)) вставляет rawCmd через innerHTML без экранирования < и > (функция escAttr экранирует только кавычки "). Ввод <img src=x onerror=...> или <tag> ломает разметку консоли.
+11. Хронометр: ошибка в расчёте орбитальных секунд (chronometer.html)
+	• Строка 453: const totalArcSeconds = Math.floor((yearInstants / INS_PER_DAY) * 3600); — корректно, но arcDeg при yearInstants в конце года может дать 360° только при переполнении; при этом в HUD_NOTES (строка 599) указано «Децимал», а в массиве MONTHS_S9 (строка 414) — 'Децимал' (расхождение с комментарием 'Децимара').
+	• В chronometer.html кнопка [ ? ] (s9-guide-btn) не имеет z-index выше .chrono-panel::before, а в HUD-оверлее getBoundingClientRect() вызывается до отрисовки шрифтов/стилей при первом клике, что может смещать выносные линии.
+12. Опечатка в js/easter.js
+	• Строка 45: при клике на console chrono --bttf id 3373 в локальном дампе (file://) выполняется редирект на ../index.html?cmd=..., но если os_core.html лежит в папке загрузок пользователя (Downloads/os_core.html), относительный путь ../index.html ведёт в корень диска/папку выше загрузок и выдаёт ERR_FILE_NOT_FOUND вместо перехода на https://signal-9.ru....
