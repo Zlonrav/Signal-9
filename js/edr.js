@@ -62,8 +62,10 @@
 
         // 3. Запускаем каскадную очистку остальных вирусов через 2 секунды (когда консоль закроется)
         setTimeout(() => {
-            if (!shieldGrid) return;
-            const remainingThreats = shieldGrid.querySelectorAll('.threat');
+            const gridElement = document.getElementById('shieldGrid');
+            if (!gridElement) return;
+            
+            const remainingThreats = gridElement.querySelectorAll('.threat');
             
             remainingThreats.forEach((cell, index) => {
                 // Делаем задержку для каждой ячейки, чтобы это выглядело как "волна" антивируса
