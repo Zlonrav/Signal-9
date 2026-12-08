@@ -30,6 +30,31 @@
     
     updateVirusCount();
 
+    // --- ГЛОБАЛЬНАЯ СТАТИСТИКА (ДЛЯ СИНХРОНИЗАЦИИ) ---
+    let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
+    let lastSave = 0;
+    
+    function saveStats() {
+        const now = Date.now();
+        if (now - lastSave < 5000) return;
+        lastSave = now;
+        stats.last_seen = now;
+        localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
+    }
+    
+    function formatNumber(num) {
+        if (num < 1000) return String(num);
+        if (num < 10000) return (num / 1000).toFixed(1).replace('.', ',') + 'k';
+        const k = Math.round(num / 1000);
+        if (k < 1000) return k + 'k';
+        if (num < 10000000) return (num / 1000000).toFixed(1).replace('.', ',') + 'm';
+        const m = Math.round(num / 1000000);
+        if (m < 1000) return m + 'm';
+        const b = num / 1000000000;
+        if (b < 10) return b.toFixed(1).replace('.', ',') + 'b';
+        return Math.round(b) + 'b';
+    }
+
     window.processEdrClean = function(coord) {
         let count = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
         if (count < 144) {
@@ -61,6 +86,21 @@
         localStorage.removeItem('s9_flag_temp_edr_full');
         localStorage.setItem('s9_data_edr_last_visit', Date.now().toString());
         
+        // Загружаем глобальную статистику
+        try {
+            const saved = JSON.parse(localStorage.getItem('s9_data_edr_stats') || 'null');
+            if (saved && typeof saved.scanned === 'number') stats = saved;
+        } catch (e) {}
+
+        stats.cleared++;
+        stats.threats = stats.cleared + 143;
+        saveStats();
+        
+        const elCleared = document.getElementById('cnt-cleared');
+        const elThreats = document.getElementById('cnt-threats');
+        if (elCleared) elCleared.innerText = formatNumber(stats.cleared);
+        if (elThreats) elThreats.innerText = formatNumber(stats.threats);
+
         window.printToConsole(`<span class="ok">[EDR] ЯЧЕЙКА ${coord.toUpperCase()} ОЧИЩЕНА. АВТООЧИСТКА ВОЗОБНОВЛЕНА.</span>`);
 
         // 3. Запускаем плавное уничтожение остальных вирусов (с рандомной задержкой)
@@ -71,12 +111,38 @@
             remainingThreats.forEach((cell) => {
                 const delay = 1500 + Math.floor(Math.random() * 2000);
                 setTimeout(() => {
+                    // Визуальная очистка
                     cell.classList.remove('threat');
                     cell.classList.add('cleared');
                     setTimeout(() => cell.classList.remove('cleared'), 1000);
+
+                    // Уменьшаем счетчик вирусов в памяти
+                    let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
+                    if (vc > 0) {
+                        vc--;
+                        localStorage.setItem('s9_data_edr_virus_count', vc.toString());
+                    }
+
+                    // Обновляем глобальную статистику
+                    stats.cleared++;
+                    stats.threats = stats.cleared + vc; 
+                    saveStats();
+
+                    if (elCleared) elCleared.innerText = formatNumber(stats.cleared);
+                    if (elThreats) elThreats.innerText = formatNumber(stats.threats);
+
+                    // Добавляем лог
+                    const logBox = document.getElementById('logBox');
+                    if (logBox) {
+                        const line = document.createElement('div');
+                        line.className = 'log-line ok';
+                        line.innerText = `> PID: THREAT NEUTRALIZED.`;
+                        logBox.appendChild(line);
+                        if (logBox.children.length > 35) logBox.removeChild(logBox.firstChild);
+                    }
                 }, delay);
             });
-        }, 2000); // Ждем, пока консоль закроется
+        }, 2000);
     };
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
@@ -361,7 +427,6 @@
         const elCleared = document.getElementById('cnt-cleared');
 
         // --- СЧЁТЧИКИ С СОХРАНЕНИЕМ: НЕ СБРАСЫВАЮТСЯ ПРИ ПОВТОРНОМ ВИЗИТЕ ---
-        let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
         try {
             const saved = JSON.parse(localStorage.getItem('s9_data_edr_stats') || 'null');
             if (saved && typeof saved.scanned === 'number') {
@@ -387,32 +452,10 @@
             localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats)); // флаг первого посещения
         }
 
-        let lastSave = 0;
-        function saveStats() {
-            const now = Date.now();
-            if (now - lastSave < 5000) return;
-            lastSave = now;
-            stats.last_seen = now;
-            localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
-        }
         window.addEventListener('beforeunload', () => {
             stats.last_seen = Date.now();
             localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
         });
-
-        // --- ФОРМАТ: МАКСИМУМ 4 СИМВОЛА ---
-        function formatNumber(num) {
-            if (num < 1000) return String(num);                                        // 0, 123, 999
-            if (num < 10000) return (num / 1000).toFixed(1).replace('.', ',') + 'k';   // 1,0k ... 9,9k
-            const k = Math.round(num / 1000);
-            if (k < 1000) return k + 'k';                                              // 10k ... 999k
-            if (num < 10000000) return (num / 1000000).toFixed(1).replace('.', ',') + 'm'; // 1,0m ... 9,9m
-            const m = Math.round(num / 1000000);
-            if (m < 1000) return m + 'm';                                              // 10m ... 999m
-            const b = num / 1000000000;
-            if (b < 10) return b.toFixed(1).replace('.', ',') + 'b';                   // 1,0b ... 9,9b
-            return Math.round(b) + 'b';                                                // 10b, 100b, 999b
-        }
 		
 
         // Восстанавливаем значения на экране

@@ -1,0 +1,4380 @@
+====================================== start 404.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\404.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // ОШИБКА ДОСТУПА</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        /* Специфичные стили для 404 */
+        body.tools-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #010306;
+            overflow: hidden;
+        }
+
+        /* Контейнер галактики */
+        .galaxy-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        /* Ядро галактики */
+        .galaxy-core {
+            width: 20px;
+            height: 20px;
+            background: var(--neon);
+            border-radius: 50%;
+            box-shadow: 0 0 40px var(--neon), 0 0 80px var(--neon);
+            z-index: 10;
+        }
+
+        /* Спиральные рукава */
+        .galaxy-arm {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 242, 255, 0.2);
+            border-top-color: var(--neon);
+            animation: spin 10s linear infinite;
+        }
+        
+        .galaxy-arm:nth-child(2) {
+            width: 70%;
+            height: 70%;
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            border-bottom-color: var(--neon);
+            animation: spin-reverse 7s linear infinite;
+        }
+
+        /* Орбитальная станция (наша точка) */
+        .station-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #fff;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: orbit 4s linear infinite;
+            transform-origin: 0 200px; /* Центр круга */
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes spin-reverse { 100% { transform: rotate(-360deg); } }
+        @keyframes orbit {
+            0% { transform: translateX(-50%) rotate(0deg); }
+            100% { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        /* Текст ошибки */
+        .error-code {
+            font-family: 'Michroma', sans-serif;
+            font-size: 60px;
+            color: #ff3333;
+            text-shadow: 0 0 20px #ff3333, 0 0 50px rgba(255, 51, 51, 0.5);
+            margin: 0;
+            letter-spacing: 10px;
+            animation: glitch 2s infinite;
+        }
+
+        .error-message {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #ff3333;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .error-subtext {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: #888;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        /* Кнопка возврата */
+        .return-btn {
+            margin-top: 40px;
+            padding: 10px 20px;
+            background: transparent;
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .return-btn:hover {
+            background: rgba(0, 242, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-1px, 1px); }
+        }
+    </style>
+</head>
+<body class="tools-page">
+
+    <!-- 1. СИСТЕМНЫЙ ЖУРНАЛ (Скрыт на странице ошибки, чтобы не мешать) -->
+    <div class="chat-system" style="display: none;"></div>
+
+    <!-- 2. ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <!-- 3. КОНТЕНТ ОШИБКИ -->
+    <div class="galaxy-container">
+        <div class="galaxy-core"></div>
+        <div class="galaxy-arm"></div>
+        <div class="galaxy-arm"></div>
+        <div class="station-dot"></div>
+    </div>
+
+    <div class="error-code">404</div>
+    <div class="error-message">
+        ДОСТУП ЗАПРЕЩЕН<br>
+        МОДУЛЬ НЕ ИНИЦИАЛИЗИРОВАН
+    </div>
+    <div class="error-subtext">
+        СЕКТОР НЕ ОТМЕЧЕН НА НАВИГАЦИОННОЙ КАРТЕ.<br>
+    </div>
+
+    <a href="/" class="return-btn">ВЕРНУТЬСЯ</a>
+
+    <!-- 4. ПОДКЛЮЧЕНИЕ РЕСУРСОВ -->
+    <script src="js/loader.js"></script>
+</body>
+</html>
+
+====================================== end 404.html ====================================== 
+
+====================================== start archive.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\archive.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script> 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // АРХИВ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        /* Стили для Архива */
+        body.tools-page { overflow-y: auto !important; height: auto !important; min-height: 100vh; }
+        #display_archive { display: flex !important; flex-direction: column; align-items: center; /*padding: 80px 0 40px 0;*/ height: auto; }
+        
+        .archive-header {
+            display: flex; gap: 20px; margin-bottom: 30px; z-index: 100;
+        }
+        .page-tab {
+            background: transparent; border: 1px solid rgba(0, 242, 255, 0.3);
+            color: var(--neon); padding: 10px 20px; cursor: pointer;
+            font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 2px;
+            text-transform: uppercase; transition: 0.3s;
+            border-radius: 5px;
+        }
+        .page-tab.active { background: rgba(0, 242, 255, 0.1); border-color: var(--neon); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); }
+
+        .archive-grid {
+            display: grid; 
+            grid-template-columns: repeat(5, 110px); /* Увеличили ширину ячейки до 110px */
+            gap: 20px; /* Чуть больше отступа */
+            justify-content: center; 
+            width: 100%; 
+            max-width: 700px; /* Увеличили общую ширину сетки */
+            margin-bottom: 30px;
+            position: relative; 
+            min-height: 400px;
+        }
+
+        .glyph-cell {
+            width: 110px; /* Размер плитки */
+            height: 110px; 
+            background: rgba(2, 10, 15, 0.85);
+            border: 1px solid rgba(0, 242, 255, 0.2); 
+            border-radius: 8px;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            position: relative; 
+            transition: all 0.5s ease;
+            padding-bottom: 20px; /* Оставляем место для текста */
+            box-sizing: border-box;
+        }
+        
+        /* Анимация исчезновения для верификации */
+        .glyph-cell.dissolving { opacity: 0; transform: scale(0.5) rotate(45deg); filter: blur(5px); }
+
+        .glyph-svg { 
+            width: 55px; /* Увеличили сам глиф */
+            height: 55px; 
+            filter: drop-shadow(0 0 5px var(--neon)); 
+        }
+        .glyph-label { 
+            font-size: 8px; /* Увеличили шрифт */
+            color: var(--neon); 
+            font-family: 'JetBrains Mono', monospace; 
+            letter-spacing: 1px; 
+            position: absolute;
+            bottom: 8px; /* Прижали к низу */
+            width: 90%;
+            text-align: center;
+            white-space: nowrap; /* Запрещаем перенос строк */
+            overflow: hidden; /* Если слово слишком длинное — обрежем */
+            text-overflow: ellipsis; /* Добавим троеточие */
+            text-transform: uppercase;
+            text-shadow: 0 0 5px rgba(0, 242, 255, 0.5);
+        }
+
+        .empty-slot { border: 1px dashed rgba(255, 255, 255, 0.05); background: transparent; }
+        .empty-slot::after { content: 'EMPTY'; font-size: 6px; color: rgba(255,255,255,0.1); }
+
+        /* Пагинация (для будущего, если понадобится > 25 глифов на странице) */
+        .pagination { display: flex; gap: 20px; z-index: 100; margin-top: 20px; }
+        .pagination button {
+            background: transparent; border: 1px solid rgba(0,242,255,0.3); color: var(--neon);
+            padding: 5px 15px; font-family: monospace; cursor: pointer; transition: 0.3s;
+        }
+        .pagination button:hover { background: rgba(0,242,255,0.1); border-color: var(--neon); }
+        .pagination button:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        /* Ошибка в архиве */
+        .error-screen {
+            position: absolute; inset: 0; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; background: rgba(0,0,0,0.8);
+            border: 1px solid #ff3333; z-index: 50; box-shadow: 0 0 30px rgba(255,51,51,0.3);
+        }
+        .error-text { color: #ff3333; font-family: 'JetBrains Mono', monospace; font-size: 14px; letter-spacing: 2px; text-align: center; line-height: 1.5; }
+        
+        @keyframes pulseRed { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .error-text { animation: pulseRed 2s infinite; }
+		
+        /* --- ЗАМОК ВЕРИФИКАЦИИ (ИДЕНТИЧЕН ОС) --- */
+        .shield-container { cursor: default; width: 320px; height: 320px; }
+        .shield-base {
+            position: relative; width: 100%; height: 100%;
+            border-radius: 50%; border: 1px solid rgba(255, 51, 51, 0.4);
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.2), inset 0 0 30px rgba(255, 51, 51, 0.15);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out; transform: translateZ(0); 
+        }
+        .grid-bg {
+            position: absolute; inset: -50%;
+            background-image: linear-gradient(rgba(255, 51, 51, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 51, 51, 0.2) 1px, transparent 1px);
+            background-size: 30px 30px; transform: perspective(300px) rotateX(45deg) rotateZ(45deg);
+            animation: grid-move 5s linear infinite; z-index: 1;
+        }
+        .rotator { position: absolute; width: 280px; height: 280px; z-index: 3; animation: spin 10s linear infinite; }
+        .bracket { 
+            position: absolute; width: 100%; height: 100%; border: 2px solid #ff3333; border-radius: 50%; 
+            clip-path: polygon(0 0, 14% 0, 14% 100%, 0 100%); filter: drop-shadow(0 0 8px #ff3333); 
+            box-shadow: inset 0 0 10px rgba(255, 51, 51, 0.5); 
+        }
+        .b2 { transform: rotate(90deg); }
+        .b4 { transform: rotate(270deg); }
+
+        .shield-text { 
+            position: absolute; z-index: 30; text-align: center; pointer-events: none; 
+            background: rgba(20, 0, 0, 0.85); padding: 15px 30px; border-radius: 4px; 
+            border: 1px solid rgba(255, 51, 51, 0.4); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); 
+            backdrop-filter: blur(2px); width: 260px; 
+        }
+        .shield-text h2 { margin: 0; font-family: 'Play', sans-serif; font-size: 20px; letter-spacing: 3px; color: #ff3333; text-shadow: 0 0 15px #ff3333; }
+        .shield-text p { margin: 8px 0 0 0; font-size: 11px; color: #ff8888; letter-spacing: 2px; line-height: 18px;}
+
+        @keyframes grid-move {
+            0% { transform: perspective(300px) rotateX(45deg) rotateZ(45deg) translateY(0); }
+            100% { transform: perspective(300px) rotateX(45deg) rotateZ(45deg) translateY(30px); }
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+    </style>
+</head>
+<body class="tools-page">
+    <!-- ТЕЛЕМЕТРИЯ (Идентична главной) -->
+    <div class="telemetry-panel">
+        <div class="telemetry-row">
+            <svg width="25" height="25" viewBox="0 0 100 100" style="stroke: var(--neon); fill: none; margin-right: 10px; position: static !important;">
+                <path d="M10 10 L30 10 M10 10 L10 30 M90 90 L70 90 M90 90 L90 70 M50 10 L50 90 M10 50 L90 50" stroke-width="4"></path>
+            </svg>
+            <span id="timer">ПРИЁМ СИГНАЛА: ...</span>
+        </div>
+    </div>
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">БАЗА ДАННЫХ // СЕКТОР 05</div>
+
+    
+    <div id="display_archive">
+        <!-- Вкладки -->
+        <div class="archive-header" id="archiveTabs" style="display: none;">
+            <button class="page-tab active" onclick="switchArchivePage(1)">НАКОПИТЕЛЬНЫЙ БУФЕР</button>
+            <button class="page-tab" onclick="switchArchivePage(2)">СЕКТОР ВЕРИФИКАЦИИ</button>
+        </div>
+
+        <!-- Сетка -->
+        <div class="archive-grid" id="archiveGrid">
+            <!-- Сюда JS вставит ячейки -->
+        </div>
+        
+        <!-- Ошибка буфера (если Архив не починен): щит как в ОС -->
+        <div id="archiveErrorScreen" class="error-screen" style="display: none; background: transparent; border: none; box-shadow: none; z-index: 60;">
+            <div class="shield-container">
+                <div class="shield-base">
+                    <div class="grid-bg"></div>
+                    <div class="rotator">
+                        <div class="bracket b2"></div>
+                        <div class="bracket b4"></div>
+                    </div>
+                    <div class="shield-text">
+                        <h2>ОШИБКА БУФЕРА</h2>
+                        <p>АВТОСОХРАНЕНИЕ ОТКЛЮЧЕНО</p>
+                        <p style="font-size: 10px; opacity: 0.7;">ТРЕБУЕТСЯ РУЧНАЯ КАЛИБРОВКА</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+<button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+    <script src="js/archive.js"></script>
+	<div id="mq-debug"></div>
+
+</body>
+</html>
+
+====================================== end archive.html ====================================== 
+
+====================================== start chronometer.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\chronometer.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+	<script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // ХРОНОМЕТР СИСТЕМЫ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+<style>
+:root {
+    --neon: #00f2ff;
+    --neon-dim: rgba(0, 242, 255, 0.25);
+    --neon-bg: rgba(0, 18, 28, 0.84);
+    --ok: #00ff44;
+    --warn: #ffaa00;
+    --ent: #a200ff;
+}
+
+body.tools-page {
+    overflow-x: hidden;
+    min-height: 100vh;
+    margin: 0;
+    padding: 16px 0 44px 0;
+    box-sizing: border-box;
+    background-color: #010306;
+    background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    color: #fff;
+}
+
+.chrono-wrapper {
+    position: relative;
+    z-index: 10;
+    width: 640px;
+    max-width: 94vw;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.chrono-panel {
+   /* background: var(--neon-bg);
+    border: 1px solid rgba(0, 242, 255, 0.35);
+    box-shadow: 0 0 25px rgba(0, 242, 255, 0.1), inset 0 0 20px rgba(0, 10, 18, 0.85);
+    padding: 16px 20px; */
+    position: relative;
+    /*backdrop-filter: blur(4px);*/
+}
+
+.chrono-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 2px;
+    pointer-events: none;
+}
+
+/* --- МЯГКИЕ УГЛЫ --- */
+.chrono-panel,
+.guide-trigger-btn,
+.sct-progress-bar,
+.sct-progress-fill,
+.tact-item,
+.cal-day {
+    border-radius: 5px;
+}
+
+/* --- ВЕРХНЯЯ ПАНЕЛЬ: СЕКСТАНС / КВАНТ / ИНСТАНТ --- */
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    border-bottom: 1px solid rgba(0, 242, 255, 0.2);
+    padding-bottom: 9px;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+
+.badge-quadrant {
+    color: var(--neon);
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(0, 242, 255, 0.5);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sys-cycle-tag {
+    color: var(--ok);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+	cursor: pointer;
+    user-select: none;
+}
+
+.pulsar-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+    opacity: 0.25;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.pulsar-dot.pulse {
+    opacity: 1;
+    transform: scale(1.35);
+}
+
+.guide-trigger-btn {
+    background: rgba(0, 242, 255, 0.12);
+    border: 1px solid rgba(0, 242, 255, 0.45);
+    color: var(--neon);
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.guide-trigger-btn:hover, .guide-trigger-btn.active {
+    background: var(--neon);
+    color: #01050a;
+    box-shadow: 0 0 12px var(--neon);
+}
+
+.main-time-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 6px 0 14px 0;
+}
+
+.time-segment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 8px;
+}
+
+.seg-value {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #e6fbff;
+    text-shadow: 0 0 12px rgba(0, 242, 255, 0.45);
+}
+
+.seg-value.highlight {
+    color: var(--neon);
+    text-shadow: 0 0 16px var(--neon);
+}
+
+.seg-label {
+    font-size: 9px;
+    color: rgba(0, 242, 255, 0.65);
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+}
+
+.time-divider {
+    font-size: 26px;
+    color: rgba(0, 242, 255, 0.4);
+    margin-bottom: 14px;
+}
+
+.sct-progress-wrap {
+    margin-bottom: 12px;
+}
+
+.sct-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #9ad8e0;
+    margin-bottom: 5px;
+}
+
+.sct-progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(0, 242, 255, 0.1);
+    border: 1px solid rgba(0, 242, 255, 0.25);
+}
+
+.sct-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+    transition: width 0.25s linear;
+}
+
+/* --- БАР АНАХРОНИЗМА (ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО) --- */
+.deviation-wrap {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+	margin: 0 0 10px 0;
+}
+.deviation-wrap.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.deviation-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--warn);
+    letter-spacing: 1px;
+    margin-bottom: 5px;
+}
+
+.deviation-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 170, 0, 0.1);
+    border: 1px solid rgba(255, 170, 0, 0.35);
+    border-radius: 5px;
+}
+
+.deviation-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+    transition: width 0.25s linear;
+}
+
+.deviation-fill.critical {
+    background: #ff3333;
+    box-shadow: 0 0 10px #ff3333;
+}
+
+.deviation-wrap.returned .deviation-info { color: var(--ok); }
+.deviation-wrap.returned .deviation-bar { border-color: rgba(0, 255, 68, 0.35); background: rgba(0, 255, 68, 0.1); }
+.deviation-wrap.returned .deviation-fill { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+/* --- 6 ТАКТОВ СЕКСТИДИУМА (НЕДЕЛИ) --- */
+.tacts-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+.tact-item {
+    border: 1px solid rgba(0, 242, 255, 0.2);
+    background: rgba(0, 12, 20, 0.7);
+    padding: 6px 4px;
+    text-align: center;
+    transition: 0.25s;
+}
+
+.tact-code {
+    display: block;
+    font-size: 10px;
+    font-weight: bold;
+    color: rgba(0, 242, 255, 0.65);
+}
+
+.tact-name {
+    display: block;
+    font-size: 8px;
+    color: #7799a1;
+    margin-top: 2px;
+}
+
+.tact-item.active {
+    border-color: var(--neon);
+    background: rgba(0, 242, 255, 0.18);
+    box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
+}
+
+.tact-item.active .tact-code {
+    color: var(--neon);
+    text-shadow: 0 0 8px var(--neon);
+}
+
+.tact-item.active .tact-name {
+    color: #fff;
+}
+
+/* --- КАЛЕНДАРЬ: МАТРИЦА 6 x 6 (36 ДНЕЙ МЕСЯЦА = 36°) --- */
+.cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+}
+
+.month-code {
+    color: var(--neon);
+    font-size: 14px;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+.month-name {
+    font-size: 12px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(168, 207, 214, 0.75);
+}
+
+.cal-year-code {
+    font-size: 11px;
+    color: rgba(0, 242, 255, 0.85);
+    letter-spacing: 1px;
+}
+
+.cal-weekdays, .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+.cal-weekdays {
+    margin-bottom: 6px;
+}
+
+.cal-wday {
+    text-align: center;
+    font-size: 9px;
+    color: rgba(0, 242, 255, 0.65);
+    padding: 3px 0;
+    border-bottom: 1px solid rgba(0, 242, 255, 0.15);
+}
+
+.cal-day {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    border: 1px solid rgba(0, 242, 255, 0.14);
+    background: rgba(0, 10, 16, 0.6);
+    color: #a8cfd6;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.cal-day:hover {
+    border-color: var(--neon);
+    background: rgba(0, 242, 255, 0.14);
+    color: #fff;
+}
+
+.cal-day.passed {
+    color: rgba(168, 207, 214, 0.35);
+    border-color: rgba(0, 242, 255, 0.08);
+}
+
+.cal-day.today {
+    border-color: var(--ok);
+    background: rgba(0, 255, 68, 0.18);
+    color: var(--ok);
+    font-weight: bold;
+    box-shadow: 0 0 12px rgba(0, 255, 68, 0.35);
+}
+
+.cal-footer {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 242, 255, 0.18);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #7eaab3;
+    gap: 10px;
+}
+
+/* --- HUD-ГАЙД (BLUEPRINT OVERLAY С ВЫНОСНЫМИ ЛИНИЯМИ) --- */
+.hud-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: rgba(1, 4, 8, 0.72);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.hud-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#hud-canvas-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 99994;
+}
+
+#hud-callouts-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99993;
+}
+
+.hud-callout {
+    position: absolute;
+    width: 245px;
+    background: rgba(2, 18, 28, 0.96);
+    border: 1px solid var(--neon);
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.22), inset 0 0 12px rgba(0, 242, 255, 0.08);
+    padding: 10px 12px;
+    font-size: 10px;
+    line-height: 1.45;
+    color: #d6f4fa;
+    pointer-events: auto;
+}
+
+.hud-callout-title {
+    color: var(--neon);
+    font-weight: bold;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+.hud-callout-formula {
+    color: var(--ok);
+    font-size: 9px;
+    margin-top: 5px;
+    border-top: 1px dashed rgba(0, 242, 255, 0.28);
+    padding-top: 4px;
+}
+
+.hud-target-highlight {
+    position: relative;
+    z-index: 99991 !important;
+    outline: 1px solid var(--neon);
+    outline-offset: 4px;
+    box-shadow: 0 0 16px rgba(0, 242, 255, 0.45);
+    background: rgba(0, 24, 38, 0.95) !important;
+}
+
+.hud-close-banner {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 20, 32, 0.95);
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 6px 16px;
+    font-family: inherit;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    z-index: 99995;
+}
+
+#console-toggle-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 100000;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+</style>
+</head>
+<body class="tools-page">
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">ХРОНОМЕТР СИСТЕМЫ // PSR B1919+21</div>
+
+    <div class="chrono-wrapper">
+        <!-- Верхняя панель: Секстанс / Квант / Инстант -->
+        <div class="chrono-panel clock-panel">
+		
+            <!-- АНАХРОНИЗМ: бар остатка задержки вне настоящего -->
+            <div class="deviation-wrap" id="deviation-wrap">
+                <div class="deviation-info">
+                    <span id="deviation-label">АНАХРОНИЗМ</span>
+                    <span id="deviation-remaining">АНКЕР: 33 БЕЛЛ</span>
+                </div>
+                <div class="deviation-bar">
+                    <div class="deviation-fill" id="deviation-fill"></div>
+                </div>
+            </div>
+			
+            <div class="panel-header">
+                <span class="badge-quadrant" id="s9-orbit-coord">ORBIT // 000° 00' 00"</span>
+                <div class="header-right">
+                    <span class="sys-cycle-tag">
+                        <span class="pulsar-dot" id="s9-pulsar-dot"></span>
+                        <span id="s9-cycle-status">1b</span>
+                    </span>
+                    <button class="guide-trigger-btn" id="s9-guide-btn">[ ? ]</button>
+                </div>
+            </div>
+
+            <div class="main-time-display">
+                <div class="time-segment" id="target-sct">
+                    <span class="seg-value" id="s9-sct">SXT-1</span>
+                    <span class="seg-label">СЕКСТАНС (SXT)</span>
+                </div>
+                <span class="time-divider">//</span>
+                <div class="time-segment" id="target-qnt">
+                    <span class="seg-value highlight" id="s9-qnt">00</span>
+                    <span class="seg-label">КВАНТ (QNT)</span>
+                </div>
+                <span class="time-divider">:</span>
+                <div class="time-segment" id="target-ins">
+                    <span class="seg-value" id="s9-ins">00</span>
+                    <span class="seg-label">ИНСТАНТ (INS)</span>
+                </div>
+            </div>
+
+            <div class="sct-progress-wrap" id="target-progress">
+                <div class="sct-progress-info">
+                    <span id="s9-sct-title">СЕКСТАНС 01 // ДУГА 00'–10'</span>
+                    <span id="s9-sct-percent">00.0% ДУГИ</span>
+                </div>
+                <div class="sct-progress-bar">
+                    <div class="sct-progress-fill" id="s9-sct-bar"></div>
+                </div>
+            </div>
+
+            <!-- Полоса 6 тактов Секстидиума -->
+            <div class="tacts-bar" id="s9-tacts-bar"></div>
+        </div>
+
+        <!-- Нижняя панель: Матрица 6x6 (36 дней месяца = 36°) -->
+        <div class="chrono-panel calendar-panel">
+            <div class="cal-header">
+                <div class="cal-month-title" id="target-month">
+                    <span class="month-code" id="s9-month-code">01 // UNI</span>
+                    <span class="month-name" id="s9-month-name">УНИС [000°–036°]</span>
+                </div>
+                <div class="cal-year-code" id="s9-year-code">Ω-2858 // ORB</div>
+            </div>
+
+            <div class="cal-weekdays" id="s9-cal-weekdays"></div>
+            <div class="cal-grid" id="s9-cal-grid"></div>
+
+            <div class="cal-footer">
+                <span id="s9-full-stamp">STAMP: ORB // Ω-----.---.-- :: --- // SXT--.QNT---.INS--</span>
+                <span class="cal-hint" id="s9-day-info">УЗЕЛ ОРБИТЫ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD-оверлей с выносными SVG-линиями -->
+    <div class="hud-overlay" id="s9-hud-overlay">
+        <button class="hud-close-banner" id="s9-hud-close">[ РЕЖИМ СКАНИРОВАНИЯ СХЕМЫ — КЛИКНИТЕ ПО ЭКРАНУ ДЛЯ ВЫХОДА ]</button>
+        <canvas id="hud-canvas-layer"></canvas>
+        <div id="hud-callouts-layer"></div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+	
+	<script src="js/loader.js"></script>
+    <script>
+        (function () {
+            // Константы навигационно-пульсарной системы (1 День = 1° орбиты)
+            const PULSAR_PERIOD_MS = 1337.3; // 1 Инстант = 1 импульс пульсара PSR B1919+21
+            const INS_PER_QNT = 60;          // 1 Квант = 60 Инстантов (10" орбиты)
+            const QNT_PER_SXT = 60;          // 1 Секстанс = 60 Квантов (10' орбиты)
+            const SXT_PER_DAY = 6;           // 1 Диес (День) = 6 Секстансов (ровно 1° орбиты)
+            const DAYS_PER_WEEK = 6;         // 1 Секстидиум (Неделя) = 6 Дней (6° орбиты)
+            const DAYS_PER_MONTH = 36;       // 1 Менсис (Месяц) = 6x6 = 36 Дней (36° орбиты)
+            const MONTHS_PER_YEAR = 10;      // 1 Орбис (Год) = 10 Месяцев = 360 Дней (360° орбиты)
+
+            const INS_PER_SXT = INS_PER_QNT * QNT_PER_SXT;       // 3 600 INS
+            const INS_PER_DAY = INS_PER_SXT * SXT_PER_DAY;       // 21 600 INS
+            const INS_PER_MONTH = INS_PER_DAY * DAYS_PER_MONTH;  // 777 600 INS
+            const INS_PER_YEAR = INS_PER_MONTH * MONTHS_PER_YEAR;// 7 776 000 INS
+
+            // Точка привязки: Азимут Луча 000°00'00" (начало 1970 года) и отсчет Ω-3030
+			const EPOCH_ZERO_MS = 0;
+			const START_OMEGA_CYCLES = 3030; // 5000 - 1970 (сейчас покажет ~Ω-2860)
+
+			const MONTHS_S9 = [
+				{ num: '01', code: 'UNI', name: 'Унис',      arc: '000°–036°' },
+				{ num: '02', code: 'DUO', name: 'Дуолис',    arc: '036°–072°' },
+				{ num: '03', code: 'TRI', name: 'Триор',	 arc: '072°–108°' },
+				{ num: '04', code: 'QUA', name: 'Квартор',   arc: '108°–144°' },
+				{ num: '05', code: 'QUI', name: 'Квинтон',   arc: '144°–180°' },
+				{ num: '06', code: 'SXT', name: 'Секстон',   arc: '180°–216°' },
+				{ num: '07', code: 'SEP', name: 'Септар',    arc: '216°–252°' },
+				{ num: '08', code: 'OCT', name: 'Октар',     arc: '252°–288°' },
+				{ num: '09', code: 'NON', name: 'Нонал',     arc: '288°–324°' },
+				{ num: '10', code: 'DEC', name: 'Децимал',   arc: '324°–360°' }
+			];
+
+            const TACTS_S9 = [
+                { num: '01', code: 'PRM', name: 'Примум' },
+                { num: '02', code: 'BIN', name: 'Бинум' },
+                { num: '03', code: 'TRC', name: 'Терциум' },
+                { num: '04', code: 'QRT', name: 'Квартум' },
+                { num: '05', code: 'QNT', name: 'Квинтум' },
+                { num: '06', code: 'SXT', name: 'Секстум' }
+            ];
+
+            function pad(num, size) {
+                return String(num).padStart(size, '0');
+            }
+
+			function playPulsarBeep() {
+				if (!window.audioCtx || window.isMuted) return;
+				if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+				const osc = window.audioCtx.createOscillator();
+				const gain = window.audioCtx.createGain();
+				osc.type = 'sine';
+				osc.frequency.setValueAtTime(880, window.audioCtx.currentTime);
+				osc.frequency.exponentialRampToValueAtTime(220, window.audioCtx.currentTime + 0.045);
+				gain.gain.setValueAtTime(0.06, window.audioCtx.currentTime);
+				gain.gain.exponentialRampToValueAtTime(0.0001, window.audioCtx.currentTime + 0.045);
+				osc.connect(gain);
+				gain.connect(window.audioCtx.destination);
+				osc.start();
+				osc.stop(window.audioCtx.currentTime + 0.05);
+			}
+
+            function getPulsarDateTime(nowMs = Date.now()) {
+                const elapsedMs = Math.max(0, nowMs - EPOCH_ZERO_MS);
+                const totalInstants = Math.floor(elapsedMs / PULSAR_PERIOD_MS);
+
+                const completedYears = Math.floor(totalInstants / INS_PER_YEAR);
+                const omegaLeft = Math.max(0, START_OMEGA_CYCLES - completedYears);
+                const omegaCode = `Ω-${pad(omegaLeft, 4)}`;
+
+                const yearInstants = totalInstants % INS_PER_YEAR;
+
+                // Точная координата орбиты в градусах, минутах и секундах (1 День = 1°)
+                const totalArcSeconds = Math.floor((yearInstants / INS_PER_DAY) * 3600);
+                const arcDeg = Math.floor(totalArcSeconds / 3600);
+                const arcMin = Math.floor((totalArcSeconds % 3600) / 60);
+                const arcSec = totalArcSeconds % 60;
+                const orbitString = `${pad(arcDeg, 3)}° ${pad(arcMin, 2)}' ${pad(arcSec, 2)}"`;
+
+                const monthIndex = Math.floor(yearInstants / INS_PER_MONTH);
+                const month = MONTHS_S9[monthIndex];
+
+                const monthInstants = yearInstants % INS_PER_MONTH;
+                const dayIndex = Math.floor(monthInstants / INS_PER_DAY);
+                const dayNum = dayIndex + 1;
+
+                const tactIndex = dayIndex % DAYS_PER_WEEK;
+                const tact = TACTS_S9[tactIndex];
+
+                const dayInstants = monthInstants % INS_PER_DAY;
+                const sxtIndex = Math.floor(dayInstants / INS_PER_SXT);
+                const sxtNum = sxtIndex + 1;
+
+                const sxtInstants = dayInstants % INS_PER_SXT;
+                const qnt = Math.floor(sxtInstants / INS_PER_QNT);
+                const ins = sxtInstants % INS_PER_QNT;
+
+                const sxtProgress = ((sxtInstants / INS_PER_SXT) * 100).toFixed(1);
+                const arcStartMin = sxtIndex * 10;
+                const arcEndMin = arcStartMin + 10;
+
+                return {
+                    totalInstants,
+                    omegaCode,
+                    orbitString,
+                    month,
+                    dayIndex,
+                    dayNum,
+                    tact,
+                    tactIndex,
+                    sxtNum,
+                    arcRange: `${pad(arcStartMin, 2)}'–${pad(arcEndMin, 2)}'`,
+                    qnt: pad(qnt, 2),
+                    ins: pad(ins, 2),
+                    sxtProgress
+                };
+            }
+            let renderedMonthKey = '';
+            let lastInstant = -1;
+
+            function renderTacts(activeIndex) {
+                const container = document.getElementById('s9-tacts-bar');
+                if (!container) return;
+                container.innerHTML = TACTS_S9.map((t, idx) => `
+                    <div class="tact-item ${idx === activeIndex ? 'active' : ''}">
+                        <span class="tact-code">${t.num} // ${t.code}</span>
+                        <span class="tact-name">${t.name}</span>
+                    </div>
+                `).join('');
+            }
+
+            function renderCalendar(p) {
+                const key = `${p.omegaCode}-${p.month.code}-${p.dayNum}`;
+                if (renderedMonthKey === key) return;
+                renderedMonthKey = key;
+
+                const weekdaysEl = document.getElementById('s9-cal-weekdays');
+                const gridEl = document.getElementById('s9-cal-grid');
+                const infoEl = document.getElementById('s9-day-info');
+
+                weekdaysEl.innerHTML = TACTS_S9.map(t => `<div class="cal-wday">${t.code}</div>`).join('');
+
+                let cellsHtml = '';
+                for (let d = 1; d <= DAYS_PER_MONTH; d++) {
+                    const idx = d - 1;
+                    const cellTact = TACTS_S9[idx % DAYS_PER_WEEK];
+                    const isToday = d === p.dayNum;
+                    const isPassed = d < p.dayNum;
+                    const cellAngle = (MONTHS_S9.indexOf(p.month) * 36) + idx;
+
+                    cellsHtml += `
+                        <div class="cal-day ${isToday ? 'today' : ''} ${isPassed ? 'passed' : ''}"
+                             data-day="${pad(d, 2)}"
+                             data-tact="${cellTact.code} (${cellTact.name})"
+                             data-angle="${pad(cellAngle, 3)}°">
+                            ${pad(d, 2)}
+                        </div>
+                    `;
+                }
+
+                gridEl.innerHTML = cellsHtml;
+
+                const defaultInfo = `УЗЕЛ: ${pad(p.dayNum, 2)}.${p.month.code} // ${p.tact.name.toUpperCase()}`;
+
+                gridEl.querySelectorAll('.cal-day').forEach(cell => {
+                    cell.addEventListener('mouseenter', () => {
+                        infoEl.textContent = `УЗЕЛ ${cell.dataset.day}.${p.month.code} [${cell.dataset.angle}] // ${cell.dataset.tact.toUpperCase()}`;
+                    });
+                    cell.addEventListener('mouseleave', () => {
+                        infoEl.textContent = defaultInfo;
+                    });
+                });
+
+                infoEl.textContent = defaultInfo;
+            }
+
+            function updateChronometer() {
+                // --- МАШИНА ВРЕМЕНИ: СДВИГ АГЕНТА ---
+                const offsetBells = getOffsetBells();
+                const p = getPulsarDateTime(Date.now() + offsetBells * BELL_MS);
+
+                // --- БАР АНАХРОНИЗМА ---
+                const devWrap = document.getElementById('deviation-wrap');
+                const devFill = document.getElementById('deviation-fill');
+                const devLabel = document.getElementById('deviation-label');
+                const devRemain = document.getElementById('deviation-remaining');
+                const devBells = getOffsetBells();
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (devWrap) {
+                    if (devBells !== 0 && retAt) {
+                        const totalMs = DWELL_LIMIT_BELLS * BELL_MS;
+                        const remainMs = Math.max(0, retAt - Date.now());
+                        const remainBells = Math.ceil(remainMs / BELL_MS);
+                        const pct = (remainMs / totalMs) * 100;
+                        devWrap.classList.add('visible');
+                        devWrap.classList.remove('returned');
+                        devLabel.textContent = `АНАХРОНИЗМ: ${fmtShift(devBells)}`;
+                        devRemain.textContent = remainMs <= BELL_MS ? 'ВОЗВРАТ В НАСТОЯЩЕЕ' : `АНКЕР: ${remainBells} БЕЛЛ`;
+                        devFill.style.width = pct.toFixed(1) + '%';
+                        devFill.classList.toggle('critical', pct <= 25);
+                    } else if (window.s9ReturnFlashUntil && Date.now() < window.s9ReturnFlashUntil) {
+                        devWrap.classList.add('visible', 'returned');
+                        devLabel.textContent = 'АНАХРОНИЗМ';
+                        devRemain.textContent = 'ВОЗВРАТ В НАСТОЯЩЕЕ';
+                        devFill.classList.remove('critical');
+                        devFill.style.width = '100%';
+                    } else {
+                        devWrap.classList.remove('visible', 'returned');
+                    }
+                }
+
+                if (p.totalInstants !== lastInstant) {
+                    lastInstant = p.totalInstants;
+                    const dot = document.getElementById('s9-pulsar-dot');
+                    if (dot) {
+                        dot.classList.add('pulse');
+                        setTimeout(() => dot.classList.remove('pulse'), 180);
+                    }
+                    playPulsarBeep();
+                }
+
+                document.getElementById('s9-orbit-coord').textContent = `ORBIT // ${p.orbitString}`;
+                document.getElementById('s9-sct').textContent = `SXT-${p.sxtNum}`;
+                document.getElementById('s9-qnt').textContent = p.qnt;
+                document.getElementById('s9-ins').textContent = p.ins;
+
+                document.getElementById('s9-sct-title').textContent =
+                    `СЕКСТАНС 0${p.sxtNum} // ДУГА ${p.arcRange}`;
+                document.getElementById('s9-sct-percent').textContent = `${p.sxtProgress}% ДУГИ`;
+                document.getElementById('s9-sct-bar').style.width = `${p.sxtProgress}%`;
+
+                document.getElementById('s9-month-code').textContent = `${p.month.num} // ${p.month.code}`;
+                document.getElementById('s9-month-name').textContent = `${p.month.name} [${p.month.arc}]`;
+                document.getElementById('s9-year-code').textContent = `${p.omegaCode} // ORB`;
+
+                document.getElementById('s9-full-stamp').textContent =
+					`STAMP: ORB // ${p.omegaCode}.${p.month.code}.${pad(p.dayNum, 2)} :: ${p.tact.code} // SXT-${p.sxtNum}.QNT-${p.qnt}.INS-${p.ins}`;
+
+                renderTacts(p.tactIndex);
+                renderCalendar(p);
+            }
+
+            // --- HUD-ГАЙД С ВЫНОСНЫМИ ЛИНИЯМИ НА CANVAS ---
+            const hudOverlay = document.getElementById('s9-hud-overlay');
+            const hudBtn = document.getElementById('s9-guide-btn');
+            const hudCloseBtn = document.getElementById('s9-hud-close');
+            const canvasLayer = document.getElementById('hud-canvas-layer');
+            const ctxHud = canvasLayer.getContext('2d');
+            const calloutsLayer = document.getElementById('hud-callouts-layer');
+
+            const HUD_NOTES = [
+                {
+                    targetId: 's9-orbit-coord',
+                    side: 'left',
+                    slot: 0,
+                    title: '01 // КООРДИНАТА ОРБИТЫ',
+                    desc: 'Угол поворота вокруг пульсара PSR B1919+21. Полный виток = 360°.',
+                    formula: '1 ДЕНЬ = 1° 00\' 00"'
+                },
+                {
+                    targetId: 'target-sct',
+                    side: 'left',
+                    slot: 1,
+                    title: '02 // СЕКСТАНС (SXT-1..6)',
+                    desc: '1/6 часть суток (аналог часа). Делит 1° суток на 6 равных дуг.',
+                    formula: '1 SXT = 10\' ДУГИ = 60 QNT'
+                },
+                {
+                    targetId: 's9-cal-grid',
+                    side: 'left',
+                    slot: 2,
+                    title: '03 // МАТРИЦА МЕНСИСА (6×6)',
+                    desc: '36 дней месяца. В году 10 месяцев (от Униса до Децимара).',
+                    formula: '10 МЕСЯЦЕВ × 36 ДНЕЙ = 360°'
+                },
+                {
+                    targetId: 'target-ins',
+                    side: 'right',
+                    slot: 0,
+                    title: '04 // КВАНТ И ИНСТАНТ',
+                    desc: '1 Инстант = 1 Белл (1.3373с). <br> 60 Инстантов = 1 Квант.',
+                    formula: '1 QNT = 10" | 6 INS = 1" ОРБИТЫ'
+                },
+                {
+                    targetId: 's9-tacts-bar',
+                    side: 'right',
+                    slot: 1,
+                    title: '05 // СЕКСТИДИУМ (6 ТАКТОВ)',
+                    desc: '6-дневная неделя от Примума до Секстума (6° орбиты).',
+                    formula: '6 НЕДЕЛЬ × 6 ДНЕЙ = 36° МЕСЯЦА'
+                },
+                {
+                    targetId: 's9-year-code',
+                    side: 'right',
+                    slot: 2,
+                    title: '06 // ОБРАТНЫЙ ОТСЧЕТ ОМЕГА',
+                    desc: 'Счетчик оставшихся витков (Орбисов) до финальной Точки Омега. 1 Орбис ≈ 120 земных суток.',
+                    formula: 'СТАРТ ЭПОХИ: Ω-3030 → Ω-0000'
+                }
+            ];
+            function buildHudCallouts() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                canvasLayer.width = vw;
+                canvasLayer.height = vh;
+                ctxHud.clearRect(0, 0, vw, vh);
+                calloutsLayer.innerHTML = '';
+
+                document.querySelectorAll('.hud-target-highlight').forEach(el => el.classList.remove('hud-target-highlight'));
+
+                const wrapper = document.querySelector('.chrono-wrapper');
+                if (!wrapper) return;
+                const wrapRect = wrapper.getBoundingClientRect();
+
+                const isMobile = vw < 1180;
+                const topMargin = 72;
+                const bottomMargin = 56;
+                const usableH = Math.max(360, vh - topMargin - bottomMargin);
+                const slotStep = usableH / 3;
+
+                HUD_NOTES.forEach((note, idx) => {
+                    const target = document.getElementById(note.targetId);
+                    if (!target) return;
+
+                    target.classList.add('hud-target-highlight');
+                    const rect = target.getBoundingClientRect();
+
+                    const box = document.createElement('div');
+                    box.className = 'hud-callout';
+                    box.innerHTML = `
+                        <div class="hud-callout-title">${note.title}</div>
+                        <div>${note.desc}</div>
+                        <div class="hud-callout-formula">${note.formula}</div>
+                    `;
+                    calloutsLayer.appendChild(box);
+
+                    const boxRect = box.getBoundingClientRect();
+                    let startX, startY, elbowX, boxX, boxY;
+
+                    if (isMobile) {
+                        boxX = Math.max(10, Math.min(vw - boxRect.width - 10, (idx % 2 === 0 ? 12 : vw - boxRect.width - 12)));
+                        boxY = 58 + idx * 88;
+                        startX = rect.left + rect.width / 2;
+                        startY = rect.top + rect.height / 2;
+                        elbowX = boxX + boxRect.width / 2;
+                    } else if (note.side === 'left') {
+                        startX = rect.left;
+                        startY = rect.top + rect.height / 2;
+                        boxX = Math.max(16, wrapRect.left - boxRect.width - 54);
+                        boxY = topMargin + note.slot * slotStep + (slotStep - boxRect.height) / 2;
+                        elbowX = boxX + boxRect.width + 24;
+                    } else {
+                        startX = rect.right;
+                        startY = rect.top + rect.height / 2;
+                        boxX = Math.min(vw - boxRect.width - 16, wrapRect.right + 54);
+                        boxY = topMargin + note.slot * slotStep + (slotStep - boxRect.height) / 2;
+                        elbowX = boxX - 24;
+                    }
+
+                    box.style.left = `${boxX}px`;
+                    box.style.top = `${boxY}px`;
+
+                    const endX = isMobile ? (boxX + boxRect.width / 2) : (note.side === 'left' ? boxX + boxRect.width : boxX);
+                    const endY = boxY + boxRect.height / 2;
+
+                    // Неоновая ломаная выносная линия на Canvas
+                    ctxHud.beginPath();
+                    ctxHud.moveTo(startX, startY);
+                    ctxHud.lineTo(elbowX, endY);
+                    ctxHud.lineTo(endX, endY);
+                    ctxHud.strokeStyle = '#00f2ff';
+                    ctxHud.lineWidth = 1.4;
+                    ctxHud.setLineDash([4, 3]);
+                    ctxHud.stroke();
+                    ctxHud.setLineDash([]);
+
+                    // Зелёная точка-якорь на целевом блоке
+                    ctxHud.beginPath();
+                    ctxHud.arc(startX, startY, 4, 0, Math.PI * 2);
+                    ctxHud.fillStyle = '#00ff44';
+                    ctxHud.fill();
+
+                    // Голубая точка стыковки на карточке
+                    ctxHud.beginPath();
+                    ctxHud.arc(endX, endY, 3, 0, Math.PI * 2);
+                    ctxHud.fillStyle = '#00f2ff';
+                    ctxHud.fill();
+                });
+            }
+
+            function toggleHud(forceState) {
+                const nextState = typeof forceState === 'boolean' ? forceState : !hudOverlay.classList.contains('active');
+                hudOverlay.classList.toggle('active', nextState);
+                hudBtn.classList.toggle('active', nextState);
+                if (nextState) {
+                    buildHudCallouts();
+                } else {
+                    ctxHud.clearRect(0, 0, canvasLayer.width, canvasLayer.height);
+                    document.querySelectorAll('.hud-target-highlight').forEach(el => el.classList.remove('hud-target-highlight'));
+                }
+            }
+
+            hudBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleHud();
+            });
+            hudCloseBtn.addEventListener('click', () => toggleHud(false));
+            hudOverlay.addEventListener('click', (e) => {
+                if (e.target === hudOverlay || e.target === calloutsLayer) toggleHud(false);
+            });
+            window.addEventListener('resize', () => {
+                if (hudOverlay.classList.contains('active')) buildHudCallouts();
+            });
+			
+			// --- БЕЙДЖ «1b» (БЕЛЛ): КЛИК ПЕРЕКЛЮЧАЕТ 1b ↔ 1.3373s ---
+			const cycleStatus = document.getElementById('s9-cycle-status');
+			if (cycleStatus) {
+				cycleStatus.addEventListener('click', () => {
+					cycleStatus.textContent = cycleStatus.textContent === '1b' ? '1.3373s' : '1b';
+				});
+			}
+
+            window.Signal9Time = { getNow: getPulsarDateTime };
+
+            // ═══ CHRONO // ПРОТОКОЛ BTTF: КОМАНДЫ СДВИГА ═══
+            const BELL_MS = 1337.3;               // 1 БЕЛЛ = 1 ИНСТАНТ = 1 ИМПУЛЬС ПУЛЬСАРА
+            const MAX_DEVIATION_BELLS = 777600;   // окно сдвига: ±1 МЕНСИС (216 SXT / 36° дуги)
+            const DWELL_LIMIT_BELLS = 33;         // задержка вне настоящего
+            const OFFSET_KEY = 's9_data_chrono_offset';
+            const RETURN_KEY = 's9_data_chrono_return_at';
+
+            function getOffsetBells() {
+                const v = parseInt(localStorage.getItem(OFFSET_KEY) || '0', 10);
+                return isNaN(v) ? 0 : Math.round(v / BELL_MS);
+            }
+			
+			function setOffsetBells(bells) {
+				localStorage.setItem(OFFSET_KEY, String(Math.round(bells * BELL_MS)));
+				if (bells === 0) {
+					// Возврат в настоящее — анкер снимается, бюджет обнуляется
+					localStorage.removeItem(RETURN_KEY);
+				} else if (!localStorage.getItem(RETURN_KEY)) {
+					// Бюджет на 33 белла выдаётся один раз при выходе из настоящего;
+					// последующие сдвиги его НЕ перезапускают
+					localStorage.setItem(RETURN_KEY, String(Date.now() + 1500 + DWELL_LIMIT_BELLS * BELL_MS));
+				}
+			}
+
+            // Автовозврат: анкер тянет агента обратно в настоящее
+            setInterval(() => {
+                const bells = getOffsetBells();
+                const retAt = parseInt(localStorage.getItem(RETURN_KEY) || '0', 10);
+                if (bells !== 0 && retAt && Date.now() >= retAt) {
+                    setOffsetBells(0);
+                    window.s9ReturnFlashUntil = Date.now() + 1000;
+                    const out = document.getElementById('terminal-output');
+                    if (out) {
+                        const line = document.createElement('div');
+                        line.innerHTML = '<span class="ok">[АНКЕР] ЗАДЕРЖКА ВНЕ НАСТОЯЩЕГО ИСТЕКЛА. ВОЗВРАТ В НАСТОЯЩЕЕ.</span>';
+                        out.appendChild(line);
+                        out.scrollTop = out.scrollHeight;
+                    }
+                }
+            }, 500);
+
+            updateChronometer();
+            setInterval(updateChronometer, 100);
+
+            function fmtShift(bells) {
+                if (bells === 0) return 'НАСТОЯЩЕЕ (0 БЕЛЛ)';
+                const dir = bells < 0 ? 'НАЗАД' : 'ВПЕРЁД';
+                const abs = Math.abs(bells);
+                const sxt = Math.floor(abs / 3600), qnt = Math.floor((abs % 3600) / 60), ins = abs % 60;
+                const parts = [];
+                if (sxt) parts.push(sxt + ' SXT');
+                if (qnt) parts.push(qnt + ' QNT');
+                if (ins) parts.push(ins + ' INS');
+                return dir + ' НА ' + parts.join(' ') + ' (' + abs + ' БЕЛЛ)';
+            }
+
+            function currentStamp(bells) {
+                if (!window.Signal9Time) return '';
+                const p = Signal9Time.getNow(Date.now() + bells * BELL_MS);
+                return `ORB // ${p.omegaCode}.${p.month.code}.${String(p.dayNum).padStart(2, '0')} :: ${p.tact.code} // SXT-${p.sxtNum}.QNT-${p.qnt}.INS-${p.ins}`;
+            }
+			
+			function showBttfHelp() {
+				window.printToConsole('<span class="ok">[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</span>');
+				window.printToConsole('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
+				window.printToConsole('<span class="cmd-text">chrono --back ins100</span>            — назад на 100 инстантов');
+				window.printToConsole('<span class="cmd-text">chrono --forward ins100</span>         — вперёд на 100 инстантов');
+				window.printToConsole('<span class="cmd-text">chrono --back sxt100 qnt100 ins100</span>    — комбинированный сдвиг назад');
+				window.printToConsole('<span class="cmd-text">chrono --forward sxt100 qnt100 ins100</span> — комбинированный сдвиг вперёд');
+				window.printToConsole('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
+				window.printToConsole('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
+			}
+
+            window.processChronoCommand = function (args) {
+                // Голый chrono: статус, help или требование кода
+                if (args.length === 0) {
+                    if (localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true') {
+                        window.printToConsole(`[CHRONO] МАШИНА ВРЕМЕНИ АКТИВНА. СДВИГ: ${fmtShift(getOffsetBells())}`);
+                    } else {
+                        window.printToConsole('ТРЕБУЕТСЯ ОПОРНЫЙ КОД ВЕРИФИКАЦИИ. ФОРМАТ: chrono --bttf id XXXX');
+                    }
+                    return;
+                }
+
+                // Разблокировка + help
+                if (args[0] === '--bttf') {
+                    if (args[1] !== 'id' || args[2] !== '3373' || args.length !== 3) {
+                        window.printToConsole('<span class="err">ОПОРНЫЙ ИМПУЛЬС НЕ РАСПОЗНАН.</span>');
+                        return;
+                    }
+                    const wasUnlocked = localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true';
+                    localStorage.setItem('s9_flag_quest_chrono_bttf', 'true');
+                    if (!wasUnlocked) {
+                        window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
+                    }
+                    showBttfHelp();
+                    return;
+                }
+
+                // Сдвиги
+                if (args[0] === '--back' || args[0] === '--forward') {
+                    if (localStorage.getItem('s9_flag_quest_chrono_bttf') !== 'true') {
+                        window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ФОРМАТ: chrono --bttf id XXXX</span>');
+                        return;
+                    }
+                    if (args.length < 2) {
+                        window.printToConsole('<span class="err">ОШИБКА: НЕВЕРНЫЙ ФОРМАТ. ПРИМЕР: chrono --back ins100</span>');
+                        return;
+                    }
+                    let delta = 0, ok = true;
+                    for (let i = 1; i < args.length; i++) {
+                        const m = args[i].match(/^(sxt|qnt|ins)(\d+)$/i);
+                        if (!m) { ok = false; break; }
+                        const unit = m[1].toLowerCase() === 'sxt' ? 3600 : m[1].toLowerCase() === 'qnt' ? 60 : 1;
+                        delta += unit * parseInt(m[2], 10);
+                    }
+                    if (!ok) {
+                        window.printToConsole('<span class="err">ОШИБКА: НЕВЕРНЫЙ ФОРМАТ СДВИГА. ЕДИНИЦЫ: sxtNNN qntNNN insNNN</span>');
+                        return;
+                    }
+                    const before = getOffsetBells();
+                    const target = before + (args[0] === '--back' ? -1 : 1) * delta;
+                    if (Math.abs(target) > MAX_DEVIATION_BELLS) {
+                        window.printToConsole('<span class="err">ОШИБКА: ГРАНИЦА ОКНА СДВИГА. ОТКЛОНЕНИЕ ОТ АНКЕРА НЕ БОЛЕЕ ±216 SXT (1 МЕНСИС).</span>');
+                        return;
+                    }
+                    if (window.s9ShiftBusy) return;
+                    window.s9ShiftBusy = true;
+                    const out = document.getElementById('terminal-output');
+                    if (out) {
+                        out.insertAdjacentHTML('beforeend', `<div><span class="warn">[CHRONO] ЗАХВАТ ОПОРНОГО ИМПУЛЬСА...</span></div>`);
+                        setOffsetBells(target);
+                        out.insertAdjacentHTML('beforeend', `<div><span class="ok">[CHRONO] СДВИГ ПРИНЯТ: ${fmtShift(target)}</span></div>`);
+                        const stamp = currentStamp(target);
+                        if (stamp) out.insertAdjacentHTML('beforeend', `<div>[CHRONO] ОКНО НАБЛЮДЕНИЯ: ${stamp}</div>`);
+                        out.scrollTop = out.scrollHeight;
+                    }
+                    setTimeout(() => {
+                        window.s9ShiftBusy = false;
+                        if (window.toggleConsole) window.toggleConsole(false);
+                    }, 1500);
+                    return;
+
+                }
+
+                window.printToConsole('<span class="err">ОШИБКА: НЕИЗВЕСТНАЯ КОМАНДА CHRONO. ВВЕДИТЕ: chrono --bttf id 3373</span>');
+            };
+
+
+        })();
+    </script> 
+</body>
+</html>
+
+====================================== end chronometer.html ====================================== 
+
+====================================== start core.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\core.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+	<script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // ЭНЕРГОЯДРО</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        :root { 
+            --warn: #ffaa00; 
+            --ok: #00ff44; 
+            --err: #ff3333; 
+        }
+        body.tools-page { 
+            overflow: hidden; height: 100vh; background-color: #010306; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+            background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+           /* font-family: 'JetBrains Mono', monospace;*/
+        }
+
+        .terminal-wrapper {
+            position: relative; width: 600px; height: 500px;
+            /*background: #000; border: 1px solid rgba(0, 242, 255, 0.3);*/
+            /*box-shadow: 0 0 30px rgba(0, 242, 255, 0.1), inset 0 0 20px rgba(0,0,0,1);*/
+            /*border-radius: 4px; display: flex; flex-direction: column;*/
+            align-items: center; justify-content: center; overflow: hidden; z-index: 10;
+            margin-top: 50px;
+        }
+
+        /*.terminal-wrapper::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }*/
+
+        .corner { 
+            position: absolute; width: 25px; height: 25px; border: 2px solid #00f2ff;
+            z-index: 20; pointer-events: none; opacity: 1; filter: drop-shadow(0 0 5px #00f2ff);
+        }
+        .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        .main-layout {
+            display: flex; gap: 25px; align-items: center; justify-content: center;
+            width: 100%; height: 100%; padding: 20px; box-sizing: border-box; z-index: 5;
+        }
+
+        /* --- РЕАКТОР --- */
+        .core-wrapper { 
+            width: 335px; height: 380px; 
+            display: flex; align-items: center; justify-content: center; 
+            perspective: 1000px; 
+            flex-shrink: 0; 
+            position: relative;
+            transform-style: preserve-3d; 
+        }
+
+        .reactor-core {
+			width: 190px; height: 190px;
+            background: radial-gradient(circle, #fff 0%, #00f2ff 30%, #0066ff 70%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 50px #00f2ff, 0 0 100px #0066ff, inset 0 0 30px #fff;
+            position: relative; 
+            z-index: 10;
+            transform: translateZ(0); 
+            animation: corePulse 2s infinite alternate ease-in-out;
+        }
+
+        .reactor-core.critical {
+            background: radial-gradient(circle, #fff 0%, #ffaa00 30%, #ff3333 70%, transparent 100%);
+            box-shadow: 0 0 50px #ffaa00, 0 0 100px #ff3333, inset 0 0 30px #fff;
+            animation: coreCritical 0.5s infinite alternate ease-in-out;
+        }
+
+        .containment-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(0, 242, 255, 0.4);
+            top: 50%; left: 50%;
+            z-index: 5;
+            transform-style: preserve-3d;
+        }
+
+        .ring-1 { 
+            width: 340px; height: 340px; 
+            transform: translate(-50%, -50%) translateZ(-20px) rotateX(70deg) rotateZ(10deg); 
+            animation: spinRing1 10s linear infinite; 
+            border-color: rgba(0, 242, 255, 0.6); box-shadow: 0 0 15px rgba(0, 242, 255, 0.2); 
+        }
+        .ring-2 { 
+            width: 360px; height: 360px; 
+            transform: translate(-50%, -50%) translateZ(-40px) rotateX(70deg) rotateY(30deg) rotateZ(-10deg); 
+            animation: spinRing2 15s linear infinite; 
+            border-color: rgba(0, 170, 255, 0.4); 
+        }
+        .ring-3 { 
+            width: 250px; height: 250px; 
+            transform: translate(-50%, -50%) translateZ(-10px) rotateX(70deg) rotateY(-30deg) rotateZ(0deg); 
+            animation: spinRing3 7s linear infinite; 
+            border-style: solid; border-color: rgba(255, 51, 51, 0.3); 
+        }
+
+        .energy-particles {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; z-index: 15;
+        }
+        .particle {
+            position: absolute; top: 50%; left: 50%;
+            width: 4px; height: 4px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 10px #00f2ff;
+            animation: shootOut 2s infinite linear;
+        }
+
+        @keyframes corePulse {
+            0% { transform: translateZ(0) scale(0.95); filter: brightness(0.8); }
+            100% { transform: translateZ(0) scale(1.05); filter: brightness(1.2); }
+        }
+        @keyframes coreCritical {
+            0% { transform: translateZ(0) scale(0.9); filter: brightness(1); }
+            100% { transform: translateZ(0) scale(1.1); filter: brightness(1.5); }
+        }
+        @keyframes spinRing1 { 0% { transform: translate(-50%, -50%) translateZ(-20px) rotateX(70deg) rotateZ(10deg); } 100% { transform: translate(-50%, -50%) translateZ(-20px) rotateX(70deg) rotateZ(370deg); } }
+        @keyframes spinRing2 { 0% { transform: translate(-50%, -50%) translateZ(-40px) rotateX(70deg) rotateY(30deg) rotateZ(-10deg); } 100% { transform: translate(-50%, -50%) translateZ(-40px) rotateX(70deg) rotateY(30deg) rotateZ(-370deg); } }
+        @keyframes spinRing3 { 0% { transform: translate(-50%, -50%) translateZ(-10px) rotateX(70deg) rotateY(-30deg) rotateZ(0deg); } 100% { transform: translate(-50%, -50%) translateZ(-10px) rotateX(70deg) rotateY(-30deg) rotateZ(360deg); } }
+		@keyframes shootOut {
+			0% { transform: translate(-50%, -50%) rotate(0deg) translateX(100px) scale(1); opacity: 1; }
+			100% { transform: translate(-50%, -50%) rotate(360deg) translateX(180px) scale(0); opacity: 0; }
+		}
+
+        /* --- МОНИТОРИНГ --- */
+        .monitor-panel { width: 200px; height: 380px; display: flex; flex-direction: column; gap: 15px; }
+        .sys-stats { display: flex; flex-direction: column; gap: 12px; }
+        .stat-row { display: flex; flex-direction: column; gap: 4px; }
+        .stat-label { display: flex; justify-content: space-between; font-size: 10px; color: #aaa; }
+        .stat-label span:last-child { color: var(--neon); font-weight: bold; }
+        
+        .progress-bar { width: 100%; height: 6px; background: rgba(0, 242, 255, 0.1); border: 1px solid rgba(0, 242, 255, 0.2); }
+        .progress-fill { height: 100%; background: #00f2ff; box-shadow: 0 0 10px #00f2ff; width: 0%; transition: width 0.5s ease-out; }
+        .progress-fill.warn { background: var(--warn) !important; box-shadow: 0 0 10px var(--warn) !important; }
+        .progress-fill.err { background: var(--err) !important; box-shadow: 0 0 10px var(--err) !important; }
+
+        .log-box { 
+            flex-grow: 1; background: rgba(0, 10, 15, 0.8); border: 1px solid rgba(0, 242, 255, 0.3); 
+            padding: 8px; overflow: hidden; display: flex; flex-direction: column; 
+            justify-content: flex-end; border-left: 2px solid #00f2ff; 
+        }
+        .log-line { 
+            color: #aaa; font-size: 9.5px; line-height: 1.4; margin-bottom: 2px; 
+            flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; 
+        }
+        .log-line.ok { color: var(--ok); }
+        .log-line.err { color: var(--err); }
+        .log-line.warn { color: var(--warn); }
+    </style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">ЭНЕРГОЯДРО // СЕКТОР 00</div>
+    
+    <div class="terminal-wrapper">
+       <!-- <div class="corner corner-tl"></div> -->
+       <!-- <div class="corner corner-tr"></div> -->
+       <!-- <div class="corner corner-bl"></div> -->
+       <!-- <div class="corner corner-br"></div> -->
+
+        <div class="main-layout">
+            <div class="core-wrapper">
+                <div class="containment-ring ring-1"></div>
+                <div class="containment-ring ring-2"></div>
+                <div class="containment-ring ring-3"></div>
+                
+                <div class="reactor-core" id="reactorCore"></div>
+                <div class="energy-particles" id="particles"></div>
+            </div>
+
+            <div class="monitor-panel">
+                <div class="sys-stats">
+                    <div class="stat-row">
+                        <div class="stat-label"><span>ТЕМПЕРАТУРА</span><span id="valTemp">98%</span></div>
+                        <div class="progress-bar"><div class="progress-fill err" id="barTemp" style="width: 98%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label"><span>ВЫРАБОТКА</span><span id="valOut">98%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="barOut" style="width: 98%;"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label"><span>СТАБИЛЬНОСТЬ</span><span id="valStab" style="color: var(--err);">5%</span></div>
+                        <div class="progress-bar"><div class="progress-fill err" id="barStab" style="width: 5%;"></div></div>
+                    </div>
+                </div>
+
+				<div class="log-box" id="logBox"></div>
+
+            </div>
+        </div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+        <script src="js/reactor.js"></script>
+</body>
+</html>
+
+====================================== end core.html ====================================== 
+
+====================================== start edr.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\edr.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+	<script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // EDR СЕКТОР</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+<style>
+    :root { 
+        --warn: #ffaa00; 
+        --ok: #00ff44; 
+        --err: #ff3333; 
+    }
+    body.tools-page { 
+        overflow: hidden; height: 100vh; background-color: #010306; 
+        display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+        background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+    }
+
+    .terminal-wrapper {
+        position: relative; width: 600px; height: 500px;
+        align-items: center; justify-content: center; overflow: hidden; z-index: 10;
+        margin-top: 50px;
+    }
+
+    .terminal-wrapper::before {
+        content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+        z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+    }
+
+    .corner { 
+        position: absolute; width: 25px; height: 25px; border: 2px solid #00f2ff;
+        z-index: 20; pointer-events: none; opacity: 1; filter: drop-shadow(0 0 5px #00f2ff);
+    }
+    .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    .corner-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+    .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+    #edrContent { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; position: relative; z-index: 5; }
+    
+    .main-layout { 
+        display: flex; gap: 25px; align-items: center; justify-content: center; width: 100%; height: 100%; 
+    }
+    
+    .shield-wrapper { 
+        position: relative; width: 380px; height: 380px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; 
+    }
+    
+    /* Убрали общий фон, теперь это просто сетка */
+    .shield-shape { 
+        width: 100%; height: 100%; 
+        background: transparent; 
+        display: grid; 
+        grid-template-columns: repeat(12, 1fr); 
+        grid-template-rows: repeat(12, 1fr); 
+        gap: 4px; /* Отступы, чтобы ячейки читались отдельно */
+        /*padding: 10px;*/
+        box-sizing: border-box;
+    }
+
+    /* Базовая ячейка (как кубит в ОС) */
+    .shield-cell { 
+        background: #050505; 
+        border: 1px solid rgba(0, 242, 255, 0.3); 
+        position: relative; 
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.8); 
+        transition: 0.3s;
+    }
+
+    /* Внутренняя рамка */
+    .shield-cell::before { 
+        content: ''; position: absolute; inset: 4px; 
+        border: 1px solid #00f2ff; opacity: 0.8; transition: 0.3s; 
+    }
+
+    /* Светящийся центр (пульсирует в обычном режиме) */
+    .shield-cell::after { 
+        content: ''; position: absolute; inset: 8px; 
+        background: #00f2ff; box-shadow: 0 0 8px #00f2ff; transition: 0.3s; 
+        animation: softPulse 1.5s infinite alternate ease-in-out;
+    }
+
+    /* --- СОСТОЯНИЯ --- */
+    /* 1. Сканирование (вспышка белым) */
+    .shield-cell.scanning { border-color: #fff; }
+    .shield-cell.scanning::before { border-color: #fff; opacity: 1; }
+    .shield-cell.scanning::after { background: #fff; box-shadow: 0 0 15px #fff; animation: none; }
+
+    /* 2. Угроза (красный и мигает) */
+    .shield-cell.threat { border-color: #ff3333; }
+    .shield-cell.threat::before { border-color: #ff3333; opacity: 1; }
+    .shield-cell.threat::after { background: #ff3333; box-shadow: 0 0 15px #ff3333; animation: blink 1.5s infinite; }
+
+    /* 3. Очищено (зеленый) */
+    .shield-cell.cleared { border-color: #00ff44; }
+    .shield-cell.cleared::before { border-color: #00ff44; opacity: 1; }
+    .shield-cell.cleared::after { background: #00ff44; box-shadow: 0 0 15px #00ff44; animation: none; }
+    
+    .side-panel { 
+        width: 195px; height: 380px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; 
+    }
+    
+    .counters { display: flex; justify-content: space-between; background: rgba(0, 20, 30, 0.6); border: 1px solid rgba(0, 242, 255, 0.2); padding: 8px; border-radius: 4px; flex-shrink: 0; }
+    .counter-box { text-align: center; flex: 1; }
+    .counter-label { font-size: 9px; color: #888; letter-spacing: 1px; margin-bottom: 3px; }
+    .counter-value { font-size: 15px; font-weight: bold; font-family: 'Michroma', sans-serif; }
+    #cnt-scanned { color: #00f2ff; text-shadow: 0 0 10px #00f2ff; }
+    #cnt-threats { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
+    #cnt-cleared { color: #00ff44; text-shadow: 0 0 10px #00ff44; }
+    
+    .log-container { flex-grow: 1; background: rgba(0, 10, 15, 0.9); border: 1px solid rgba(0, 242, 255, 0.3); padding: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-left: 2px solid #00f2ff; }
+    .log-box { display: flex; flex-direction: column; gap: 2px; font-size: 9.5px; line-height: 1.3; text-align: left;}
+    .log-line { color: #aaa; animation: fadeIn 0.2s ease-out; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .log-line.warn { color: #ff3333 !important; text-shadow: 0 0 5px rgba(255, 51, 51, 0.5); }
+    .log-line.ok { color: #00ff44 !important; text-shadow: 0 0 5px rgba(0, 255, 68, 0.5); }
+    
+    /* Анимации */
+    @keyframes softPulse { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+    @keyframes blink { 0%, 100% { opacity: 1; box-shadow: 0 0 15px #ff3333; } 50% { opacity: 0.7; box-shadow: 0 0 5px #ff3333; } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+</style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">СИСТЕМА EDR // СЕКТОР 10</div>
+    
+    <div class="terminal-wrapper" style="display: none;">
+       <!-- <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>-->
+
+		<div id="edrContent"></div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+    <script src="js/edr.js"></script>
+</body>
+</html>
+
+====================================== end edr.html ====================================== 
+
+====================================== start hub.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\hub.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script> 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СТАНЦИЯ "СИГНАЛ-9"</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+</head>
+<body class="s9-dev">
+
+    <!-- ТЕЛЕМЕТРИЯ СТАНЦИИ -->
+    <div class="telemetry-panel">
+        <div class="telemetry-row">
+            <svg width="25" height="25" viewBox="0 0 100 100" style="stroke: var(--neon); fill: none; margin-right: 10px;">
+                <path d="M10 10 L30 10 M10 10 L10 30 M90 90 L70 90 M90 90 L90 70 M50 10 L50 90 M10 50 L90 50" stroke-width="4"></path>
+            </svg>
+            <span id="timer">ПОИСК СИГНАЛА: 128s</span>
+        </div>
+        <div class="telemetry-row">
+            <span id="vector-label">ВЕКТОР:</span> <span id="station-coords">149.6000.00</span>
+        </div>
+        <div class="telemetry-row" id="orbit-status">СТАТУС: ГЕОСТАЦИОНАР</div>
+    </div>
+
+    <!-- СИСТЕМНЫЙ ЖУРНАЛ -->
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+    
+    <!-- ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">ГЛАВНЫЙ ХАБ <span>// СЕКТОР 03</span></div>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ -->
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+    
+    <!-- КНОПКА ВЫЗОВА КОНСОЛИ -->
+<button id="console-toggle-btn">&gt;_</button>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ (ГЛИФЫ) -->
+    <div id="display_hub">
+        <div class="glyph-row" id="currentPhrase"></div>
+    </div>
+
+    <!-- СТАТУС-БАР ПРИЕМА -->
+    <div id="connection-status">
+        <div id="status-meta" class="status-meta">УРОВЕНЬ СИГНАЛА: 98% | ПРИЁМ: АКТИВНЫЙ</div>
+        <div class="status-main">
+            <span id="status-icon">●</span>
+            <span id="status-text">ИНИЦИАЛИЗАЦИЯ</span><span id="status-dots"></span>
+        </div>
+        <div class="status-progress-container">
+            <div id="status-progress-bar"></div>
+        </div>
+        <div id="status-footer" class="status-footer">DECODING PACKET: 0x4F2A / SECURE CHANNEL 07</div>
+    </div>
+
+    <!-- 1. Подключаем общие ресурсы (включая новые движки журнала и консоли) -->
+    <script src="js/loader.js"></script>
+    
+    <!-- 2. Подключаем специфичный скрипт для Хаба (отрисовка глифов и таймеры) -->
+    <script src="js/core.js"></script>
+	<div id="mq-debug"></div>
+</body>
+</html>
+
+====================================== end hub.html ====================================== 
+
+====================================== start index.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\index.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="js/auth.js"></script> 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // ТОПОЛОГИЯ СТАНЦИИ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        /* --- СПЕЦИФИЧНЫЕ СТИЛИ ДЛЯ КАРТЫ --- */
+        body.tools-page { overflow: hidden; height: 100vh; background-color: #010306; }
+        #display { display: flex !important; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+
+        .map-container { position: relative; width: 1200px; height: 850px; }
+        .map-container::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px; background-position: center center;
+            mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
+            pointer-events: none;
+        }
+
+        .connections-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+        .link-bg { stroke: rgba(0, 242, 255, 0.05); stroke-width: 2px; transition: 0.3s; }
+        .link-flow { stroke: var(--neon); stroke-width: 2px; stroke-dasharray: 8 16; filter: drop-shadow(0 0 5px var(--neon)); animation: flow 20s linear infinite; transition: 0.3s;}
+        .link-locked .link-bg { stroke: rgba(255, 255, 255, 0.05); stroke-dasharray: 4 4; }
+        .link-locked .link-flow { stroke: none; }
+        @keyframes flow { to { stroke-dashoffset: -1000; } }
+
+        /* --- УЗЛЫ --- */
+        .map-node {
+            position: absolute; width: 130px; height: 130px;
+            background: rgba(2, 10, 15, 0.85); border: 1px solid rgba(0, 242, 255, 0.15);
+            text-decoration: none; z-index: 10; transform: translate(-50%, -50%);
+            transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1); backdrop-filter: blur(8px); box-sizing: border-box;
+        }
+
+        .map-node::before, .map-node::after { content: ''; position: absolute; width: 10px; height: 10px; pointer-events: none; transition: 0.3s; }
+        .map-node.unlocked::before { top: -1px; left: -1px; border-top: 2px solid var(--neon); border-left: 2px solid var(--neon); }
+        .map-node.unlocked::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--neon); border-right: 2px solid var(--neon); }
+        .map-node.unlocked:hover { background: rgba(0, 242, 255, 0.1); box-shadow: 0 0 30px rgba(0, 242, 255, 0.2), inset 0 0 20px rgba(0, 242, 255, 0.1); transform: translate(-50%, -50%) scale(1.05); }
+        .map-node.unlocked:hover::before, .map-node.unlocked:hover::after { width: 100%; height: 100%; opacity: 0.3; }
+
+        .node-glyph { position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+        .node-glyph svg { width: 100%; height: 100%; overflow: visible; }
+        .map-node.unlocked .node-glyph path { stroke: var(--neon); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--neon)) drop-shadow(0 0 1px #fff); transition: 0.3s; }
+        .map-node.unlocked:hover .node-glyph path { stroke-width: 3; filter: drop-shadow(0 0 8px var(--neon)) drop-shadow(0 0 2px #fff); }
+
+        .node-title { position: absolute; top: 70%; left: 50%; transform: translate(-50%, -50%); width: 100%; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--neon); font-family: 'JetBrains Mono', monospace; text-align: center; font-weight: bold; line-height: 1.3; pointer-events: none; transition: 0.3s; text-shadow: 0 0 8px rgba(0, 242, 255, 0.5); }
+        .node-status { position: absolute; bottom: 8px; width: 100%; text-align: center; font-size: 8px; font-family: monospace; letter-spacing: 2px; font-weight: bold; }
+
+        /* --- OFFLINE УЗЛЫ --- */
+        .map-node.locked { border-color: rgba(150, 150, 150, 0.2); cursor: not-allowed; background: rgba(10, 10, 10, 0.85); }
+        .map-node.locked::before { top: -1px; left: -1px; border-top: 2px solid #666; border-left: 2px solid #666; }
+        .map-node.locked::after { bottom: -1px; right: -1px; border-bottom: 2px solid #666; border-right: 2px solid #666; }
+        .map-node.locked .node-glyph path { stroke: #555; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: none; }
+        .map-node.locked .node-title { color: #888; text-shadow: none; }
+        .map-node.locked .node-status { color: #ff3333; text-shadow: 0 0 5px rgba(255, 51, 51, 0.5); }
+        .map-node.unlocked .node-status { color: #00ff44; text-shadow: 0 0 5px rgba(0, 255, 68, 0.5); }
+
+        /* --- УЗЕЛ С ОШИБКОЙ (АРХИВ) --- */
+        .map-node.error-node { border-color: rgba(255, 51, 51, 0.5); background: rgba(15, 2, 2, 0.85); cursor: pointer; }
+        .map-node.error-node::before { top: -1px; left: -1px; border-top: 2px solid #ff3333; border-left: 2px solid #ff3333; }
+        .map-node.error-node::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ff3333; border-right: 2px solid #ff3333; }
+        .map-node.error-node .node-glyph path { stroke: #ff3333; filter: drop-shadow(0 0 5px #ff3333); }
+        .map-node.error-node .node-title { color: #ff6666; text-shadow: 0 0 5px #ff3333; }
+        .map-node.error-node .node-status { color: #ff3333; animation: blink 1s infinite; }
+		
+		 /* --- УЗЕЛ С ПРЕДУПРЕЖДЕНИЕМ (ЯДРО) --- */
+        .map-node.warning-node { border-color: rgba(255, 170, 0, 0.5); background: rgba(15, 10, 2, 0.85); cursor: pointer; }
+        .map-node.warning-node::before { top: -1px; left: -1px; border-top: 2px solid #ffaa00; border-left: 2px solid #ffaa00; }
+        .map-node.warning-node::after { bottom: -1px; right: -1px; border-bottom: 2px solid #ffaa00; border-right: 2px solid #ffaa00; }
+        .map-node.warning-node .node-glyph path { stroke: #ffaa00; filter: drop-shadow(0 0 5px #ffaa00); }
+        .map-node.warning-node .node-title { color: #ffaa00; text-shadow: 0 0 5px #ffaa00; }
+        .map-node.warning-node .node-status { color: #ffaa00; animation: blink 1s infinite; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        .map-node[data-id="hub"] { width: 150px; height: 150px; border-color: rgba(0, 242, 255, 0.4); box-shadow: 0 0 40px rgba(0, 242, 255, 0.1); }
+        .map-node[data-id="hub"] .node-glyph { width: 38px; height: 38px; }
+        /* Запрещаем курсор-руку для заблокированных, даже если они ERROR */
+        .map-node.no-pointer {
+            cursor: not-allowed !important;
+        }
+        /* Стили для аварийной линии (к узлу с ошибкой) */
+        .link-error .link-bg { 
+            stroke: rgba(255, 51, 51, 0.3); 
+            stroke-dasharray: 4 4; 
+        }
+        .link-error .link-flow { 
+            stroke: #ff3333; 
+            stroke-dasharray: 8 16; 
+            filter: drop-shadow(0 0 5px #ff3333); 
+            animation: flow 20s linear infinite; 
+        }
+        .link-active .link-bg { stroke: rgba(0, 242, 255, 0.2); }
+        .link-active .link-flow { stroke: var(--neon); filter: drop-shadow(0 0 6px var(--neon)); }
+		        /* Тонкий декоративный прямоугольник рядом с Телеметрией */
+        .decor-rect {
+            position: absolute;
+            width: 14px;
+            height: 130px; /* Высота как у узлов */
+            background: rgba(2, 10, 15, 0.85);
+            border: 1px solid rgba(0, 242, 255, 0.15);
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            pointer-events: none; /* Чтобы не мешал кликам */
+        }
+
+        /* Внутренние полоски для "технологичного" вида */
+        .decor-rect::before {
+            content: '';
+            position: absolute;
+            top: 10px; bottom: 10px; left: 3px; right: 3px;
+            background: repeating-linear-gradient(
+                0deg, 
+                rgba(0, 242, 255, 0.2), 
+                rgba(0, 242, 255, 0.2) 2px, 
+                transparent 2px, 
+                transparent 6px
+            );
+        }
+    </style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">СИСТЕМА ТОПОЛОГИИ <span>// СЕКТОР 07<span></div>
+
+    <div id="display">
+        <div class="map-container" id="mapContainer">
+            <svg class="connections-layer" id="mapLines"></svg>
+            <div id="mapNodes"></div>
+        </div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+	<button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+    <script src="js/map.js"></script>
+	<div id="mq-debug"></div>
+
+</body>
+</html>
+
+====================================== end index.html ====================================== 
+
+====================================== start login.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\login.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script> 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // АВТОРИЗАЦИЯ</title>   
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    
+    <style>
+        /* Изолированные стили для страницы логина */
+        body.tools-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .login-title {
+            font-family: 'Michroma', sans-serif;
+            font-size: 12px;
+            letter-spacing: 5px;
+            margin-bottom: 30px;
+            opacity: 0.8;
+            text-shadow: 0 0 10px var(--neon);
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body class="tools-page">
+
+    <!-- 1. СИСТЕМНЫЙ ЖУРНАЛ (Тексты из journal.js) -->
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+    
+    <!-- 2. ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">СИСТЕМА АВТОРИЗАЦИИ // СЕКТОР 0хAU</div>
+    
+    <!-- 3. КОНТЕНТ ЛОГИНА -->
+    <div class="login-title">ВВЕДИТЕ КЛЮЧ ДОСТУПА</div>
+
+    <div class="main-frame">
+        <div id="grid-layer" class="dots-grid"></div>
+        <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
+    </div>
+
+    <div class="ui-footer">
+        <div id="statusLabel" class="status-label">СОЕДИНИТЕ ТОЧКИ</div>
+    </div>
+
+    <div class="external-controls">
+        <button class="icon-btn" id="resetBtn">×</button>
+        <button class="icon-btn" id="playBtn">▶</button>
+    </div>
+
+    <!-- 4. НИЖНЯЯ ПАНЕЛЬ -->
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <!-- 5. КНОПКА ВЫЗОВА КОНСОЛИ (Для мобильных и ПК) -->
+	<button id="console-toggle-btn">&gt;_</button>
+
+    <!-- 6. ПОДКЛЮЧЕНИЕ ВСЕХ СКРИПТОВ -->
+    <script src="js/loader.js"></script>
+
+    <!-- 7. ЛОКАЛЬНЫЙ СКРИПТ АВТОРИЗАЦИИ -->
+    <script>
+        // --- ЛОГИКА АВТОРИЗАЦИИ ---
+        let readIndices = [];
+        const PASS_KEY = "ТРАССИТ"; 
+
+        // Получаем эталонный ключ пароля из движка глифов
+        const targetIndices = typeof getPath === 'function' ? getPath(PASS_KEY).join('-') : '';
+
+        // Вспомогательная функция для получения данных пути (d)
+        function getPathData(indices) {
+            if (!indices || !indices.length || typeof createSVG !== 'function') return '';
+            const svgString = createSVG(indices);
+            const match = svgString.match(/d="([^"]*)"/);
+            return match ? match[1] : ''; 
+        }
+
+        // Отрисовка сетки точек
+        const grid = document.getElementById('grid-layer');
+
+        if (grid && typeof POINTS !== 'undefined') {
+            POINTS.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = 'dot';
+                
+                d.onclick = () => {
+                    if(!readIndices.includes(i)) {
+                        readIndices.push(i);
+                        d.classList.add('active');
+
+                        if (typeof window.renderSmoothPath === 'function') {
+                            window.renderSmoothPath('readPath', readIndices, true);
+                        }
+
+                        updateReadStatus();
+
+                        if (typeof playGlyphSound === 'function') {
+                            playGlyphSound([i, i]);
+                        }
+                    }
+                };
+                grid.appendChild(d);
+            });
+        }
+
+        // Проверка вводимой комбинации
+        function updateReadStatus() {
+            const label = document.getElementById('statusLabel');
+            const key = readIndices.join('-');
+            
+            if (key === targetIndices && targetIndices !== '') {
+                // ВЫДАЕМ ПРОПУСК
+                localStorage.setItem('s9_flag_quest_access_granted', 'true'); 
+                
+                if (label) {
+                    label.innerText = "ДОСТУП РАЗРЕШЕН";
+                    label.style.color = "#00ff00";
+                    label.classList.remove('error-state');
+                }
+                
+                // Переход на главную
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1000);
+                
+            } else if (readIndices.length >= 7) { 
+                if (label) {
+                    label.innerText = "НЕ РАСПОЗНАННО";
+                    label.classList.add('error-state');
+                }
+            } else {
+                if (label) {
+                    label.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    label.classList.remove('error-state');
+                    label.style.color = "";
+                }
+            }
+        }
+
+        // Кнопка СБРОС (Reset)
+        const resetBtn = document.getElementById('resetBtn');
+        if (resetBtn) {
+            resetBtn.onclick = () => {
+                readIndices = [];
+                document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+                const pathElem = document.getElementById('readPath');
+                if (pathElem) pathElem.setAttribute('d', '');
+                const label = document.getElementById('statusLabel');
+                if (label) {
+                    label.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    label.classList.remove('error-state');
+                    label.style.color = "";
+                }
+            };
+        }
+
+        // Кнопка ИГРАТЬ (Play)
+        const playBtn = document.getElementById('playBtn');
+        if (playBtn) {
+            playBtn.onclick = () => {
+                if (typeof playGlyphSound === 'function' && readIndices.length > 0) {
+                    playGlyphSound(readIndices);
+                }
+            };
+        }
+    </script>
+
+</body>
+</html>
+
+====================================== end login.html ====================================== 
+
+====================================== start os.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\os.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // ОПЕРАЦИОННАЯ СИСТЕМА</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        :root { 
+            --warn: #ffaa00; 
+            --ok: #00ff44; 
+            --err: #ff3333; 
+            --ent: #a200ff;
+            --locked: #555555;
+            --neon: #00f2ff;
+        }
+        body.tools-page { 
+            overflow: hidden; height: 100vh; background-color: #010306; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+            background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+            font-family: 'JetBrains Mono', monospace; color: #fff;
+        }
+
+        .terminal-wrapper {
+            position: relative; width: 600px; height: 500px;
+            display: flex; align-items: center; justify-content: center; 
+            z-index: 10; margin-top: 30px;
+            overflow: visible;
+        }
+
+        .terminal-wrapper::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        /* --- ЩИТ БЛОКИРОВКИ --- */
+        #os-shield-overlay {
+            position: absolute; inset: 0; display: none; 
+            align-items: center; justify-content: center;
+            z-index: 50; background: transparent; cursor: default;
+        }
+        .shield-container { cursor: pointer; width: 320px; height: 320px; }
+        .shield-base {
+            position: relative; width: 100%; height: 100%;
+            border-radius: 50%; border: 1px solid rgba(255, 51, 51, 0.4);
+            box-shadow: 0 0 40px rgba(255, 51, 51, 0.2), inset 0 0 30px rgba(255, 51, 51, 0.15);
+            display: flex; align-items: center; justify-content: center; overflow: hidden;
+            transition: transform 0.2s ease-out, opacity 0.2s ease-out; transform: translateZ(0); 
+        }
+        .shield-container:hover .shield-base { transform: translateZ(0) scale(1.05); opacity: 0.9; }
+        .grid-bg {
+            position: absolute; inset: -50%;
+            background-image: linear-gradient(rgba(255, 51, 51, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 51, 51, 0.2) 1px, transparent 1px);
+            background-size: 30px 30px; transform: perspective(300px) rotateX(45deg) rotateZ(45deg);
+            animation: grid-move 5s linear infinite; z-index: 1;
+        }
+        .rotator { position: absolute; width: 280px; height: 280px; z-index: 3; animation: spin 10s linear infinite; }
+        .bracket { position: absolute; width: 100%; height: 100%; border: 2px solid var(--err); border-radius: 50%; clip-path: polygon(0 0, 14% 0, 14% 100%, 0 100%); filter: drop-shadow(0 0 8px var(--err)); box-shadow: inset 0 0 10px rgba(255, 51, 51, 0.5); }
+        .b1 { transform: rotate(0deg); } .b2 { transform: rotate(90deg); } .b3 { transform: rotate(180deg); } .b4 { transform: rotate(270deg); }
+        .shield-text { position: absolute; z-index: 30; text-align: center; pointer-events: none; background: rgba(20, 0, 0, 0.85); padding: 15px 30px; border-radius: 4px; border: 1px solid rgba(255, 51, 51, 0.4); box-shadow: 0 0 20px rgba(255, 0, 0, 0.3); backdrop-filter: blur(2px); width: 260px;}
+        .shield-text h2 { margin: 0; font-family: 'Michroma', sans-serif; font-size: 20px; letter-spacing: 3px; color: var(--err); text-shadow: 0 0 15px var(--err); }
+        .shield-text p { margin: 8px 0 0 0; font-size: 11px; color: #ff8888; letter-spacing: 2px; }
+        
+        /* --- РАБОЧИЙ СТОЛ --- */
+        .main-layout {
+            display: flex; gap: 25px; align-items: center; justify-content: center;
+            width: 100%; height: 100%; z-index: 5;
+        }
+
+        .left-panel { 
+            width: 380px; height: 380px; 
+            display: flex; flex-direction: column; gap: 10px; 
+            overflow: hidden; 
+        }
+
+        .tabs-container { display: flex; justify-content: space-between; gap: 5px; flex-shrink: 0; }
+        .layer-tab {
+            flex: 1; padding: 6px 0; text-align: center; background: rgba(0, 20, 30, 0.8);
+            border: 1px solid rgba(0, 242, 255, 0.2); color: rgba(0, 242, 255, 0.6);
+            cursor: pointer; font-size: 10px; text-transform: uppercase; transition: 0.3s;
+            position: relative; user-select: none;
+        }
+        .layer-tab:hover { background: rgba(0, 242, 255, 0.1); color: var(--neon); }
+        .layer-tab.active { background: rgba(0, 242, 255, 0.2); border-color: var(--neon); color: var(--neon); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+        
+        .status-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; }
+        .dot-clean { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+        .dot-err { background: var(--err); box-shadow: 0 0 5px var(--err); }
+        .dot-warn { background: var(--warn); box-shadow: 0 0 5px var(--warn); }
+        .dot-ent { background: var(--ent); box-shadow: 0 0 5px var(--ent); }
+
+        .grid-container { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border-radius: 4px; }
+        .grid-wrapper { height: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+
+        /* --- АНИМАЦИИ СЛОЕВ --- */
+        @keyframes flyOutToPast { 0% { transform: scale(1); opacity: 1; filter: blur(0); } 100% { transform: scale(1.6); opacity: 0; filter: blur(10px); } }
+        @keyframes flyInFromFuture { 0% { transform: scale(0.2); opacity: 0; filter: blur(10px); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
+        @keyframes flyOutToFuture { 0% { transform: scale(1); opacity: 1; filter: blur(0); } 100% { transform: scale(0.2); opacity: 0; filter: blur(10px); } }
+        @keyframes flyInFromPast { 0% { transform: scale(1.6); opacity: 0; filter: blur(10px); } 100% { transform: scale(1); opacity: 1; filter: blur(0); } }
+
+        .anim-out-past { animation: flyOutToPast 0.6s ease-in forwards; }
+        .anim-in-future { animation: flyInFromFuture 0.6s ease-out forwards; }
+        .anim-out-future { animation: flyOutToFuture 0.6s ease-in forwards; }
+        .anim-in-past { animation: flyInFromPast 0.6s ease-out forwards; }
+
+        .qubit-grid { width: 100%; height: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 8px; transform: rotateX(5deg); }
+
+        /* --- КУБИТЫ --- */
+        .qubit {
+            background: #050505; border: 1px solid rgba(0, 242, 255, 0.3);
+            position: relative; box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            aspect-ratio: 1; transition: 0.3s;
+        }
+        .qubit::before { content: ''; position: absolute; inset: 4px; border: 1px solid var(--neon); opacity: 0.7; transition: 0.3s; }
+        .qubit::after { content: ''; position: absolute; inset: 12px; background: var(--neon); opacity: 0.6; box-shadow: 0 0 8px var(--neon); transition: 0.3s; }
+
+        .q-broken { border-color: var(--err); }
+        .q-broken::before { border-color: var(--err); opacity: 1; }
+        .q-broken::after { background: var(--err); opacity: 1; box-shadow: 0 0 15px var(--err); animation: blink 1.2s infinite; }
+
+        .q-warn { border-color: var(--warn); }
+        .q-warn::before { border-color: var(--warn); opacity: 1; }
+        .q-warn::after { background: var(--warn); opacity: 1; box-shadow: 0 0 15px var(--warn); animation: blink 1s infinite alternate; }
+
+        .q-ent { border-color: var(--ent); }
+        .q-ent::before { border-color: var(--ent); opacity: 1; }
+        .q-ent::after { background: var(--ent); opacity: 1; box-shadow: 0 0 15px var(--ent); animation: softPulse 1.5s infinite alternate; }
+
+        .pair-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; z-index: 5; }
+        .pair-A { background: #ffaa00; box-shadow: 0 0 5px #ffaa00; }
+        .pair-B { background: #00ff44; box-shadow: 0 0 5px #00ff44; }
+
+        /* Правая панель (мониторинг) */
+        .monitor-panel { 
+            width: 195px; height: 380px; 
+            display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; z-index: 10; 
+        }
+        .sys-stats { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .stat-row { display: flex; flex-direction: column; gap: 4px; }
+        .stat-label { display: flex; justify-content: space-between; font-size: 10px; color: #aaa; }
+        .stat-label span:last-child { color: var(--neon); font-weight: bold; }
+        
+        .progress-bar { width: 100%; height: 6px; background: rgba(0, 242, 255, 0.1); border: 1px solid rgba(0, 242, 255, 0.2); }
+        .progress-fill { height: 100%; background: #00f2ff; box-shadow: 0 0 10px #00f2ff; width: 0%; transition: width 0.5s ease-out; }
+
+        /* Журнал */
+        .log-box { 
+            flex-grow: 1; min-height: 0; /* КРИТИЧНО для flex */
+            background: rgba(0, 10, 15, 0.8); border: 1px solid rgba(0, 242, 255, 0.3); 
+            padding: 8px; overflow: hidden; display: flex; flex-direction: column; 
+            justify-content: flex-end; border-left: 2px solid #00f2ff; 
+        }
+        .log-line { color: #aaa; font-size: 9.5px; line-height: 1.4; margin-bottom: 2px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-line.ok { color: var(--ok); }
+        .log-line.err { color: var(--err); }
+
+        @keyframes grid-move { 0% { transform: perspective(300px) rotateX(45deg) rotateZ(45deg) translateY(0); } 100% { transform: perspective(300px) rotateX(45deg) rotateZ(45deg) translateY(30px); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- МОДАЛЬНОЕ ОКНО ИСХОДНОГО КОДА --- */
+        #source-modal {
+            position: fixed; inset: 0; background: rgba(0, 5, 10, 0.95); backdrop-filter: blur(5px);
+            z-index: 9999999; display: none; flex-direction: column;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        #source-modal.active { display: flex; opacity: 1; }
+
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 25px; border-bottom: 1px solid rgba(0, 242, 255, 0.3);
+            background: #010306;
+        }
+        .modal-header span {
+            font-family: 'Play', 'JetBrains Mono', monospace; letter-spacing: 2px; font-size: 16px;
+            color: var(--neon); text-shadow: 0 0 5px var(--neon); font-weight: bold;
+        }
+        .modal-header .close-btn {
+            background: transparent; border: none; color: var(--neon); font-size: 20px;
+            cursor: pointer; transition: 0.2s; padding: 0 10px;
+        }
+        .modal-header .close-btn:hover { color: #ff3333; text-shadow: 0 0 10px #ff3333; }
+
+        .modal-body {
+            flex-grow: 1; display: flex; overflow: auto; padding: 20px; 
+            background: #020508; font-size: 14px; line-height: 21px; text-align: left;
+        }
+        .modal-body::-webkit-scrollbar { width: 6px; height: 6px; }
+        .modal-body::-webkit-scrollbar-track { background: #000; }
+        .modal-body::-webkit-scrollbar-thumb { background: var(--neon); box-shadow: 0 0 10px var(--neon); border-radius: 3px; }
+
+        .line-numbers {
+            display: flex; flex-direction: column; align-items: flex-end;
+            padding-right: 15px; margin-right: 15px; border-right: 1px solid rgba(0, 242, 255, 0.2);
+            color: #555; user-select: none; font-size: 14px; font-family: 'JetBrains Mono', monospace; 
+        }
+		.line-numbers span {
+			height: 21px;
+			line-height: 21px;
+		}
+
+		.code-content {
+			margin: 0;
+			white-space: pre;
+			font-family: 'JetBrains Mono', monospace;
+			font-size: 14px;
+			line-height: 21px;
+			color: #ccc;
+		}
+
+        .token-tag { color: #00f2ff; }
+        .token-attr { color: #ffaa00; }
+        .token-string { color: #00ff44; }
+        .token-comment { color: #555; font-style: italic; }
+        .token-keyword { color: #ff00ff; }
+    </style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">ОПЕРАЦИОННАЯ СИСТЕМА // СЕКТОР 01</div>
+    
+    <div class="terminal-wrapper">
+        <div id="os-shield-overlay">
+            <div class="shield-shaker">
+                <div class="shield-container">
+                    <div class="shield-base">
+                        <div class="grid-bg"></div>
+                        <div class="rotator">
+                            <div class="bracket b2"></div>
+                            <div class="bracket b4"></div>
+                        </div>
+                        <div class="shield-text">
+                            <h2>ДОСТУП ЗАБЛОКИРОВАН</h2>
+                            <p>ОЖИДАНИЕ ВЕРИФИКАЦИИ ЯДРА</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-layout" id="os-desktop" style="display: none;">
+            <div class="left-panel">
+                <div class="grid-container">
+                    <div class="grid-wrapper" id="gridWrapper">
+                        <div class="qubit-grid" id="qubitGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="monitor-panel">
+                <div class="tabs-container" id="layerTabs"></div>
+                
+                <div class="sys-stats">
+                    <div class="stat-row">
+                        <div class="stat-label"><span>ЗАГРУЗКА CPU</span><span id="valCpu">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="barCpu"></div></div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label"><span>ОПЕРАТИВНАЯ ПАМЯТЬ</span><span id="valRam">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="barRam"></div></div>
+                    </div>
+                </div>
+                <div class="log-box" id="logBox"></div>
+            </div>
+        </div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+
+    <!-- МОДАЛКА ПРОСМОТРА КОДА -->
+    <div id="source-modal">
+        <div class="modal-header">
+            <span>[ СИСТЕМНЫЙ РЕДАКТОР // OS_CORE.HTML ]</span>
+		<div style="display: flex; gap: 10px;">
+			<button id="copy-code-btn" style="background: transparent; border: 1px solid rgba(0, 242, 255, 0.4); color: var(--neon); font-size: 11px; padding: 5px 10px; cursor: pointer; font-family: monospace; text-transform: uppercase;">📋 КОПИРОВАТЬ</button>
+			<button class="close-btn" onclick="window.closeSourceViewer()">✕</button>
+		</div>
+        </div>
+        <div class="modal-body">
+            <div class="line-numbers" id="source-line-numbers"></div>
+            <pre class="code-content" id="source-code-content"></pre>
+        </div>
+    </div>
+
+    <script src="js/loader.js"></script>
+    <script src="js/os.js"></script>
+    
+</body>
+</html>
+====================================== end os.html ====================================== 
+
+====================================== start telemetry.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\telemetry.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+	<script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СИГНАЛ-9 // ТЕЛЕМЕТРИЯ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    <style>
+        :root { --warn: #ffaa00; --ok: #00ff44; --err: #ff3333; }
+        body.tools-page { 
+            overflow: hidden; height: 100vh; background-color: #010306; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+            background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .terminal-wrapper {
+            position: relative; width: 600px; height: 500px;
+            /*background: #000; border: 1px solid rgba(0, 242, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1), inset 0 0 20px rgba(0,0,0,1);
+            border-radius: 4px; display: flex; flex-direction: column;*/
+            overflow: hidden; z-index: 10; margin-top: 50px;
+        }
+
+       /* .terminal-wrapper::before {
+            content: " "; display: block; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }*/
+
+        .corner { position: absolute; width: 20px; height: 20px; border: 2px solid var(--neon); z-index: 10; pointer-events: none; opacity: 0.8; }
+        .corner-tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+        .corner-br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+        .main-layout {
+			display: flex;
+			gap: 25px;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			height: 100%;
+			z-index: 5;
+		}
+        
+        /* Левая часть: Визуал */
+        .visual-area { width: 380px; height: 380px; border-right: 1px solid rgba(0, 242, 255, 0.2); position: relative; background: #020508; }
+        #canvas { display: block; margin: 0 auto; } /* - правка, возможно понадобится: */
+		/* #canvas { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); } */
+
+        
+        #tooltip {
+            position: absolute; display: none; background: rgba(0, 10, 15, 0.95);
+            border: 1px solid var(--neon); padding: 10px; border-radius: 4px;
+            font-size: 11px; pointer-events: none; z-index: 100;
+            box-shadow: 0 0 15px rgba(0, 242, 255, 0.3); transform: translate(15px, 15px);
+        }
+        #tooltip .tt-title { color: var(--neon); font-weight: bold; margin-bottom: 5px; border-bottom: 1px solid rgba(0,242,255,0.3); padding-bottom: 3px; }
+
+        /* Правая часть: Мониторинг */
+        .monitor-panel { width: 195px; height: 380px; display: flex; flex-direction: column; box-sizing: border-box; background: rgba(2, 5, 8, 0.9); }
+        
+        .wave-stats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+        .stat-block { border: 1px solid rgba(0, 242, 255, 0.2); padding: 8px; border-radius: 4px; }
+        .stat-title { font-size: 10px; font-weight: bold; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 2px; }
+        .stat-row { display: flex; justify-content: space-between; font-size: 10px; color: #aaa; }
+        .stat-row span:last-child { color: var(--neon); }
+        
+        .log-box { flex-grow: 1; border: 1px solid rgba(0, 242, 255, 0.2); background: rgba(0, 10, 15, 0.8); padding: 8px; font-size: 10px; color: #ccc; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-left: 2px solid var(--neon); }
+        .log-line { margin-bottom: 2px; flex-shrink: 0; }
+        .log-line.ok { color: var(--ok); }
+        .log-line.err { color: var(--err); }
+        .log-line.warn { color: var(--warn); }
+
+        .terminal-hint { position: absolute; bottom: 10px; right: 15px; color: #555; font-size: 9px; letter-spacing: 1px; z-index: 100; }
+        .wave-btn { cursor: pointer; user-select: none; transition: 0.3s; }
+        .wave-btn:hover { filter: brightness(1.2); text-shadow: 0 0 8px currentColor; }
+        .wave-btn.hidden-wave { opacity: 0.3; text-shadow: none !important; }		
+    </style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">СИСТЕМА ТЕЛЕМЕТРИИ // СЕКТОР 02</div>
+    
+    <div class="terminal-wrapper">
+        <!--<div class="corner corner-tl"></div><div class="corner corner-tr"></div><div class="corner corner-bl"></div><div class="corner corner-br"></div>-->
+        
+        <div class="main-layout">
+            <div class="visual-area" id="visualArea">
+                <canvas id="canvas" width="390" height="500"></canvas>
+            </div>
+            
+            <div class="monitor-panel">
+                <div class="wave-stats">
+                    <div class="stat-block">
+                        <div class="stat-title wave-btn" id="btn-red" style="color: #ff3333;">RED WAVE</div>
+                        <div class="stat-row"><span>FREQ:</span> <span id="ui-red-freq">30</span></div>
+                        <div class="stat-row"><span>PHASE:</span> <span id="ui-red-phase">45</span></div>
+                        <div class="stat-row"><span>AMP:</span> <span id="ui-red-amp">60</span></div>
+                        <div class="stat-row"><span>OFFSET:</span> <span id="ui-red-offset">0</span></div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-title wave-btn" id="btn-green" style="color: #00ff44;">GREEN WAVE</div>
+                        <div class="stat-row"><span>FREQ:</span> <span id="ui-green-freq">30</span></div>
+                        <div class="stat-row"><span>PHASE:</span> <span id="ui-green-phase">0</span></div>
+                        <div class="stat-row"><span>AMP:</span> <span id="ui-green-amp">100</span></div>
+                        <div class="stat-row"><span>OFFSET:</span> <span id="ui-green-offset">-20</span></div>
+                    </div>
+                    <div class="stat-block">
+                        <div class="stat-title wave-btn" id="btn-blue" style="color: #00aaff;">BLUE WAVE</div>
+                        <div class="stat-row"><span>FREQ:</span> <span id="ui-blue-freq">30</span></div>
+                        <div class="stat-row"><span>PHASE:</span> <span id="ui-blue-phase">120</span></div>
+                        <div class="stat-row"><span>AMP:</span> <span id="ui-blue-amp">40</span></div>
+                        <div class="stat-row"><span>OFFSET:</span> <span id="ui-blue-offset">20</span></div>
+                    </div>
+                </div>
+                <div class="log-box" id="logBox"></div>
+            </div>
+        </div>
+    </div>
+
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+    <script src="js/telemetry.js"></script>
+</body>
+</html>
+
+====================================== end telemetry.html ====================================== 
+
+====================================== start template.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\template.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // ШАБЛОН</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+</head>
+<body class="tools-page">
+
+    <!-- 1. СИСТЕМНЫЙ ЖУРНАЛ (Тексты подтянутся из roomChat.js) -->
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <!-- 2. ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">SECTOR // 00xFF</div>
+    
+    <!-- 3. ОСНОВНОЙ КОНТЕНТ СТРАНИЦЫ -->
+    <div id="display">
+        <div class="room-content" id="roomContent">
+            <div style="opacity: 0.2; letter-spacing: 10px; font-size: 18px; font-family: monospace; color: var(--neon);">
+                [ СИСТЕМА ГОТОВА К РАЗВЕРТЫВАНИЮ ]
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. НИЖНЯЯ ПАНЕЛЬ -->
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+<button id="console-toggle-btn">&gt;_</button>
+
+    <!-- 5. ПОДКЛЮЧЕНИЕ РЕСУРСОВ -->
+    <script src="js/loader.js"></script>
+</body>
+</html>
+
+====================================== end template.html ====================================== 
+
+====================================== start tools.html ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\tools.html 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script> 
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // ТЕРМИНАЛ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    
+    
+    
+    <style>
+        /* Базовый стиль номера (возвращен неон) */
+        .dot-order {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffcc00; /* Контрастный желтый */
+            text-shadow: 0 0 5px rgba(255, 204, 0, 0.8);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+        /* Показываем номер только в режиме текста */
+        .dot.show-order .dot-order {
+            opacity: 0.9;
+        }
+
+        /* --- РАСШИРЕННОЕ ПОЗИЦИОНИРОВАНИЕ --- */
+        .dot:nth-child(1) .dot-order { top: -25px; left: -25px; }
+        .dot:nth-child(2) .dot-order { top: -30px; left: 50%; transform: translateX(-50%); }
+        .dot:nth-child(3) .dot-order { top: -25px; right: -25px; }
+        .dot:nth-child(4) .dot-order { top: 50%; left: -30px; transform: translateY(-50%); }
+        .dot:nth-child(5) .dot-order { bottom: -18px; left: 50%; transform: translateX(-50%); }
+        .dot:nth-child(6) .dot-order { top: 50%; right: -30px; transform: translateY(-50%); }
+        .dot:nth-child(7) .dot-order { bottom: -25px; left: -25px; }
+        .dot:nth-child(8) .dot-order { bottom: -30px; left: 50%; transform: translateX(-50%); }
+        .dot:nth-child(9) .dot-order { bottom: -25px; right: -25px; }
+
+        /* Стили для режима обучения Архива */
+        body.training-mode {
+            --neon: #ffaa00 !important;
+        }
+        body.training-mode .main-frame { border-color: var(--neon); box-shadow: 0 0 15px rgba(255, 170, 0, 0.2); }
+        body.training-mode path { stroke: var(--neon); filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff); }
+        body.training-mode .mode-label { color: var(--neon); text-shadow: 0 0 8px var(--neon); }
+        body.training-mode .dot { background: rgba(255, 170, 0, 0.2); }
+        body.training-mode .dot:hover { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+        body.training-mode .dot.active { background: #fff; box-shadow: 0 0 12px var(--neon); }
+        body.training-mode .status-label { color: var(--neon) !important; border-color: rgba(255, 170, 0, 0.3); }
+    </style>
+</head>
+<body>
+    
+    <!-- 1. СИСТЕМНЫЙ ЖУРНАЛ -->
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <!-- 2. ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+    <div id="sector-title">ИНЖЕНЕРНЫЙ ТЕРМИНАЛ // СЕКТОР 04</div>
+
+    <!-- 3. НИЖНЯЯ ПАНЕЛЬ -->
+	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+		<span id="audio-status-icon">■</span>
+	</div>
+
+    <!-- 4. КНОПКА КОНСОЛИ -->
+	<button id="console-toggle-btn">&gt;_</button>
+
+    <!-- 5. ИНТЕРФЕЙС ТЕРМИНАЛА -->
+    <div class="mode-wrapper">
+        <span class="mode-label">текст</span>
+        <div class="switch-container">
+            <input type="checkbox" id="mode-switch" class="switch-input">
+            <label for="mode-switch" class="switch-label"></label>
+        </div>
+        <span class="mode-label">трассит</span>
+    </div>
+
+    <div class="main-frame" id="mainFrame">
+        <div id="grid-layer" class="dots-grid"></div>
+        
+        <div id="gen-view" style="width:100%; height:100%; position:relative;">
+            <svg viewBox="0 0 80 80"><path id="genPath" d=""></path></svg>
+        </div>
+        <div id="read-view" class="hidden" style="width:100%; height:100%; position:relative;">
+            <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
+        </div>
+    </div>
+
+    <div class="ui-footer">
+        <div id="gen-ui">
+            <input type="text" id="textInput" placeholder="введите данные" autocomplete="off">
+        </div>
+        <div id="read-ui" class="hidden">
+            <div id="statusLabel" class="status-label">соедините точки</div>
+        </div>
+    </div>
+
+    <div class="external-controls">
+        <button class="icon-btn" id="resetBtn">×</button>
+        <button class="icon-btn" id="playBtn">▶</button>
+    </div>
+
+    <!-- 6. ПОДКЛЮЧЕНИЕ СКРИПТОВ -->
+    <script src="js/loader.js"></script>
+
+    <!-- 7. ЛОКАЛЬНЫЙ СКРИПТ ТЕРМИНАЛА -->
+    <script>
+        // --- КОНФИГУРАЦИЯ И СОСТОЯНИЕ ---
+        let genIndices = [];    
+        let readIndices = [];   
+        let dictionary = {};    
+        const allDots = [];     
+
+        // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА ---
+        let trainingIndex = 0;
+		let trainingToken = 0;
+        const TRAINING_WORDS = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
+        window.isTrainingSuccessAnimating = false; // Блокировка кликов во время паузы
+        window.addEventListener('start_archive_training', () => {
+            document.body.classList.add('training-mode');
+            trainingIndex = 0;
+            const label = document.getElementById('statusLabel');
+            if (label) {
+                label.innerText = "ОЖИДАНИЕ ВВОДА ТЕКСТА...";
+                label.style.color = "#ffaa00";
+            }
+            const input = document.getElementById('textInput');
+            if (input) input.value = "";
+            
+            document.getElementById('gen-view').classList.remove('hidden');
+            document.getElementById('gen-ui').classList.remove('hidden');
+            document.getElementById('read-view').classList.add('hidden');
+            document.getElementById('read-ui').classList.add('hidden');
+        });   
+
+        function getPathData(indices) {
+            if (!indices || !indices.length) return '';
+            const svgString = createSVG(indices);
+            const match = svgString.match(/d="([^"]*)"/);
+            return match ? match[1] : '';
+        }
+
+        // 1. ИНИЦИАЛИЗАЦИЯ СЕТКИ
+        const grid = document.getElementById('grid-layer');
+
+        if (typeof POINTS !== 'undefined' && grid) {
+            POINTS.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = 'dot';
+                
+                const orderLabel = document.createElement('span');
+                orderLabel.className = 'dot-order';
+                d.appendChild(orderLabel);
+
+                d.onclick = () => {
+                    const isReadMode = document.getElementById('mode-switch').checked;
+                    if (isReadMode && !readIndices.includes(i)) {
+                        readIndices.push(i);
+                        renderPath('readPath', readIndices, true);
+                        updatePointsUI();
+                        if (typeof playGlyphSound === 'function') playGlyphSound([i, i]);
+                    }
+                };
+                
+                grid.appendChild(d);
+                allDots.push(d);
+            });
+        }
+
+        // 2. ОТРИСОВКА
+        function renderPath(pathId, indices, isContinuing = false) {
+            const pathElem = document.getElementById(pathId);
+            if (!pathElem) return;
+
+            const dData = getPathData(indices);
+            
+            if (indices.length <= 1) {
+                pathElem.setAttribute('d', dData);
+                pathElem.style.strokeDasharray = 'none';
+                return;
+            }
+
+            pathElem.setAttribute('d', dData);
+            const totalLength = pathElem.getTotalLength();
+            pathElem.style.transition = 'none';
+
+            if (isContinuing) {
+                const prevIndices = indices.slice(0, -1);
+                const prevDData = getPathData(prevIndices);
+                pathElem.setAttribute('d', prevDData);
+                const prevLength = pathElem.getTotalLength();
+
+                pathElem.setAttribute('d', dData);
+                pathElem.style.strokeDasharray = totalLength;
+                pathElem.style.strokeDashoffset = totalLength - prevLength;
+                
+                const duration = (totalLength - prevLength) / DRAW_SPEED;
+                
+                requestAnimationFrame(() => {
+                    pathElem.style.transition = `stroke-dashoffset ${duration}s linear`;
+                    pathElem.style.strokeDashoffset = '0';
+                });
+            } else {
+                pathElem.style.strokeDasharray = totalLength;
+                pathElem.style.strokeDashoffset = totalLength;
+                const duration = totalLength / DRAW_SPEED;
+                
+                requestAnimationFrame(() => {
+                    pathElem.style.transition = `stroke-dashoffset ${duration}s linear`;
+                    pathElem.style.strokeDashoffset = '0';
+                });
+            }
+        }
+
+        // 3. ОБНОВЛЕНИЕ ВИЗУАЛА И ПРОВЕРКА (С КАЛИБРОВКОЙ АРХИВА)
+        function updatePointsUI() {
+            const isReadMode = document.getElementById('mode-switch').checked;
+            const currentIndices = isReadMode ? readIndices : genIndices;
+
+            allDots.forEach(d => {
+                d.classList.remove('active', 'show-order');
+                const lbl = d.querySelector('.dot-order');
+                if (lbl) lbl.innerText = '';
+            });
+
+            currentIndices.forEach((pointIdx, order) => {
+                const dot = allDots[pointIdx];
+                if (!dot) return;
+                dot.classList.add('active');
+                // Показываем номера в режиме "Текст" ИЛИ в режиме обучения
+                if (!isReadMode || localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                    dot.classList.add('show-order');
+                    const lbl = dot.querySelector('.dot-order');
+                    if (lbl) lbl.innerText = order + 1;
+                }
+            });
+
+            const statusLabel = document.getElementById('statusLabel');
+            if (isReadMode && statusLabel) {
+                const key = readIndices.join('-');
+                const foundWord = dictionary[key];
+
+                // --- ЛОГИКА ОБУЧЕНИЯ АРХИВА (Проверка нарисованного глифа) ---
+                if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                    // Блокируем клики, если идет пауза после успеха
+                    if (window.isTrainingSuccessAnimating) return;
+
+                    if (foundWord && TRAINING_WORDS.includes(foundWord)) {
+                        // Нарисовали слово из обучающего списка
+                        if (localStorage.getItem('s9_flag_quest_glyph_' + foundWord) === 'true') {
+                            statusLabel.innerText = `"${foundWord}" - ИЗУЧЕНО`;
+                            statusLabel.style.color = "#ffaa00";
+                            
+                            // Пауза 3 секунды, чтобы прочитать
+                            window.isTrainingSuccessAnimating = true;
+                            const token = trainingToken; // запоминаем номер раунда
+                            setTimeout(() => {
+                                if (token !== trainingToken) return; // раунд сменился — отменяем
+                                readIndices = [];
+                                renderPath('readPath', [], false);
+                                statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                                statusLabel.style.color = "#ffaa00";
+                                window.isTrainingSuccessAnimating = false;
+                                updatePointsUI();
+                            }, 3000);
+                        } else {
+                            // Слово верное и еще не изучено — Засчитываем!
+                            localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
+                            window.isTrainingSuccessAnimating = true;
+                            
+                            // Считаем, сколько всего изучено
+                            let learnedCount = 0;
+                            TRAINING_WORDS.forEach(w => {
+                                if (localStorage.getItem('s9_flag_quest_glyph_' + w) === 'true') learnedCount++;
+                            });
+
+                            if (learnedCount >= 5) {
+                                // Сначала показываем, что глиф принят
+                                statusLabel.innerText = "ОБУЧЕНИЕ ЗАВЕРШЕНО. ВСЕ 5 ГЛИФОВ ИЗУЧЕНЫ.";
+                                statusLabel.style.color = "#00ff44";
+                                
+                                // Даем паузу 1.5 секунды, чтобы игрок увидел результат
+                                const token = trainingToken;
+                                setTimeout(() => {
+                                    localStorage.setItem('s9_flag_quest_archive_calibrated', 'true');
+                                    localStorage.setItem('s9_flag_tech_read_success_tools', 'true'); 
+                                    localStorage.removeItem('s9_flag_temp_archive_training');
+                                    document.body.classList.remove('training-mode');
+                                    document.getElementById('textInput').value = '';
+
+                                    
+                                    const phrase1 = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
+                                    const now = Date.now();
+                                    const phrasesData = [{
+                                        text: s9Enc(phrase1.join(' ')),
+                                        words: phrase1.map(w => s9Enc(w)),
+                                        timestamp: now
+                                    }];
+                                    localStorage.setItem('s9_data_phrases_data', JSON.stringify(phrasesData));
+                                    localStorage.setItem('s9_data_archive_baseline_count', '1');
+
+                                    document.getElementById('mode-switch').checked = false;
+                                    document.getElementById('gen-view').classList.remove('hidden');
+                                    document.getElementById('gen-ui').classList.remove('hidden');
+                                    document.getElementById('read-view').classList.add('hidden');
+                                    document.getElementById('read-ui').classList.add('hidden');
+                                    
+                                    window.isTrainingSuccessAnimating = false;
+                                    if (window.printToConsole) {
+                                        window.printToConsole(`<span class="ok">[OK] АРХИВ ОБУЧЕН.</span>`);
+                                    }
+
+                                    // Редирект на архив: даём 1.5 сек прочитать подтверждение
+                                    setTimeout(() => {
+                                        window.location.href = 'archive.html';
+                                    }, 1500);
+                                }, 1500);
+
+                            } else {
+                                statusLabel.innerText = `ПРИНЯТО (${learnedCount}/5). ГЛИФ ИЗУЧЕН.`;
+                                statusLabel.style.color = "#00ff44";
+                                
+                                // Пауза 3 секунды для любования глифом
+                                const token = trainingToken;
+                                setTimeout(() => {
+                                    if (token !== trainingToken) return; // сброс (×) — отменяем
+                                    if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                                        readIndices = [];
+                                        renderPath('readPath', [], false);
+                                        statusLabel.innerText = "РИСУЙТЕ СЛЕДУЮЩИЙ ЭТАЛОННЫЙ ГЛИФ...";
+                                        statusLabel.style.color = "#ffaa00";
+                                        window.isTrainingSuccessAnimating = false;
+                                        updatePointsUI();
+                                    }
+                                }, 3000);
+                            }
+                        }
+                    } else if (readIndices.length >= 5) {
+                        statusLabel.innerText = "НЕ РАСПОЗНАНО";
+                        statusLabel.style.color = "#ff3333";
+                    } else {
+                        statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                        statusLabel.style.color = "#ffaa00";
+                    }
+                    return;
+                }
+                // -------------------------------------------------------------
+
+                if (dictionary[key]) {
+                    const foundWord = dictionary[key]; 
+                    statusLabel.classList.remove('error-state');
+                    
+                    // --- ПЕРЕДАЧА В АРХИВ ---
+                    localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true'); 
+                    
+                    // --- ЛОГИКА КАЛИБРОВКИ АРХИВА (10 СЛОВ) ---
+                    // Выводим зашифрованную версию слова, так как старой калибровки больше нет
+                    statusLabel.innerText = getWrongLabel(foundWord);
+                    statusLabel.style.color = "";
+                    // ---------------------------------
+
+                } else if (readIndices.length >= 5) {
+                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
+                    statusLabel.classList.add('error-state');
+                } else {
+                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    statusLabel.classList.remove('error-state');
+                    statusLabel.style.color = "";
+                }
+            }
+        }
+
+        // 4. СЛОВАРЬ
+        function initDictionary() {
+            const allWords = [
+                ...(typeof PHRASES !== 'undefined' ? PHRASES.flatMap(p => p.split(' ')) : []), 
+                ...(typeof VOCABULARY !== 'undefined' ? VOCABULARY : [])
+            ];
+            allWords.forEach(w => {
+                const clean = w.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
+                if(clean && typeof getPath === 'function') {
+                    const p = getPath(clean);
+                    if (p.length) dictionary[p.join('-')] = clean;
+                }
+            });
+        }
+
+        // 5. ОБРАБОТЧИКИ
+        document.getElementById('mode-switch').onchange = (e) => {
+            const isRead = e.target.checked;
+            document.getElementById('gen-view').classList.toggle('hidden', isRead);
+            document.getElementById('gen-ui').classList.toggle('hidden', isRead);
+            document.getElementById('read-view').classList.toggle('hidden', !isRead);
+            document.getElementById('read-ui').classList.toggle('hidden', !isRead);
+            
+            // Сброс рисунка и статуса при переключении режима
+            readIndices = [];
+            const statusLabel = document.getElementById('statusLabel');
+            if (statusLabel) {
+                if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                    statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                    statusLabel.style.color = "#ffaa00";
+                } else {
+                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    statusLabel.classList.remove('error-state');
+                    statusLabel.style.color = "";
+                }
+            }
+            
+            if (isRead) {
+                renderPath('readPath', readIndices, false);
+            } else {
+                renderPath('genPath', genIndices, false);
+            }
+            updatePointsUI();
+        };
+
+        document.getElementById('textInput').oninput = (e) => {
+            const rawVal = e.target.value.trim();
+            const val = rawVal.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
+
+            // В режиме "Текст" мы просто рисуем глиф, как и раньше
+            genIndices = (val && typeof getPath === 'function') ? getPath(val) : [];
+            renderPath('genPath', genIndices, false);
+            updatePointsUI();
+        };
+
+        document.getElementById('resetBtn').onclick = () => {
+            trainingToken++; // новый раунд: все висящие таймеры обучения теперь «протухшие»
+            window.isTrainingSuccessAnimating = false; // снимаем блокировку кликов
+            const isRead = document.getElementById('mode-switch').checked;
+            if (isRead) {
+                readIndices = [];
+                renderPath('readPath', [], false);
+                const label = document.getElementById('statusLabel');
+                if (label) {
+                    if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+                        label.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                        label.style.color = "#ffaa00";
+                    } else {
+                        label.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                        label.classList.remove('error-state');
+                        label.style.color = "";
+                    }
+                }
+            } else {
+                genIndices = [];
+                document.getElementById('textInput').value = '';
+                renderPath('genPath', [], false);
+            }
+            updatePointsUI();
+        };
+
+
+        document.getElementById('playBtn').onclick = () => {
+            const isRead = document.getElementById('mode-switch').checked;
+            const currentSet = isRead ? readIndices : genIndices;
+            if (typeof playGlyphSound === 'function' && currentSet.length > 0) {
+                playGlyphSound(currentSet);
+            }
+        };
+
+        // Запуск
+        initDictionary();
+        updatePointsUI();
+
+        // Восстановление режима обучения при перезагрузке
+        if (localStorage.getItem('s9_flag_temp_archive_training') === 'true') {
+            document.body.classList.add('training-mode');
+            let learnedCount = 0;
+            TRAINING_WORDS.forEach(w => {
+                if (localStorage.getItem('s9_flag_quest_glyph_' + w) === 'true') learnedCount++;
+            });
+            
+            if (learnedCount >= 5) {
+                localStorage.setItem('s9_flag_quest_archive_calibrated', 'true');
+                localStorage.removeItem('s9_flag_temp_archive_training');
+                document.body.classList.remove('training-mode');
+            } else {
+                const label = document.getElementById('statusLabel');
+                if (label) {
+                    label.innerText = `ПРИНЯТО (${learnedCount}/5). ВВЕДИТЕ ТЕКСТ ДЛЯ ПРОСМОТРА И НАРИСУЙТЕ ГЛИФ.`;
+                    label.style.color = "#ffaa00";
+                }
+                const input = document.getElementById('textInput');
+                if (input) input.value = "";
+                document.getElementById('mode-switch').checked = false;
+                document.getElementById('gen-view').classList.remove('hidden');
+                document.getElementById('gen-ui').classList.remove('hidden');
+                document.getElementById('read-view').classList.add('hidden');
+                document.getElementById('read-ui').classList.add('hidden');
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+====================================== end tools.html ====================================== 
+
+====================================== start style - оригинал, до оптимизации — копия.css ====================================== 
+FILE: C:\Users\user\Documents\GitHub\Signal-9\style - оригинал, до оптимизации — копия.css 
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Play:wght@400;700&display=swap');
+:root { 
+    --neon: #00f2ff; 
+    --bg: #020508; 
+}
+
+
+/* ===== ЖУРНАЛ: ВСЕГДА СВЁРНУТ, РАСКРЫВАЕТСЯ ПО КНОПКЕ ===== */
+
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+
+    display: block;
+}
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения на закрытой панели */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
+}
+
+/* Панель журнала: свёрнута по умолчанию, раскрывается классом .open */
+/* ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ НА МАЛЫХ ЭКРАНАХ (≤759px) ===== */
+
+/* Кнопка скрыта по умолчанию — видна только в медиазапросе */
+#journal-toggle-btn {
+    position: fixed;
+    top: 25px; right: 25px;
+    z-index: 10000;
+    width: 40px; height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+    display: none;          /* на десктопе кнопки нет */
+}
+#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
+
+/* Индикатор нового сообщения */
+#journal-toggle-btn.has-new::after {
+    content: '●';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 10px;
+    color: var(--warn, #ffaa00);
+    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
+}
+
+@media (max-width: 759px) {
+    #journal-toggle-btn { display: block; }
+
+    /* Панель: свёрнута по умолчанию, раскрывается классом .open */
+    .chat-system {
+        top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
+        right: 25px !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: 230px;
+        background: rgba(0, 8, 12, 0.88);
+        border: 1px solid rgba(0, 242, 255, 0.3);
+        padding: 12px 15px;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translateY(-10px) !important;
+        pointer-events: none !important;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        z-index: 9999;
+    }
+    .chat-system.open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        pointer-events: auto !important;
+    }
+}
+
+
+.face-btn {
+    position: relative;   /* включает z-index: 5 — стрелки поверх плиток */
+    width: 70px;
+    height: 70px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 20;   /* выше z-index:10 у .map-node — глиф поверх плитки на ≤869 */
+    font-size: 56px;
+    line-height: 1;
+    color: rgba(0, 242, 255, 0.35);
+    text-shadow: 0 0 8px rgba(0, 242, 255, 0.3);
+    transition: color 0.25s, text-shadow 0.25s;
+    user-select: none;
+    /* Клетка сетки 5x5 (нулевой трек): центр кнопки — на линии зазора */
+    justify-self: center;
+    align-self: center;
+}
+.face-btn:hover:not(:disabled) {
+    color: rgba(0, 242, 255, 0.85);
+    text-shadow: 0 0 14px rgba(0, 242, 255, 0.6);
+}
+.face-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+/* Стрелка — глиф U+FE3F, направление задаётся поворотом.
+   Сдвиг по осям дотягивает центр до прежнего отступа от плитки:
+   сдвиг = gap − отступ (52/69/79 при gap 95/120; см. медиа-блок для мобильного). */
+.face-btn-up    { transform: translateY(52px); }
+.face-btn-down  { transform: translateY(-52px) rotate(180deg); }
+.face-btn-left  { transform: translateX(69px) rotate(-90deg); }
+.face-btn-right { transform: translateX(-79px) rotate(90deg); }
+
+/* ===== КАРТА: СЕТКА 5x5 =====
+   !important здесь перебивает старые правила во встроенном <style> в index.html
+   (.map-container 1200x850, абсолютное позиционирование .map-node) — после
+   проверки их можно удалить из index.html совсем. */
+.map-container {
+    position: relative;
+    /* Контейнер жмётся до сетки: пустые поля старой карты 1200x850 больше не нужны */
+    width: fit-content !important;
+    height: auto !important;
+}
+#mapNodes {
+    position: relative !important;  /* якорь: offsetLeft узлов и абс-декор считаются от него */
+    display: grid !important;
+    --tile-w: 130px;   /* ширина плитки */
+    --tile-h: 130px;   /* высота плитки */
+    --gap-col: 120px;  /* зазор между колонками плиток */
+    --gap-row: 95px;   /* зазор между рядами */
+    /* 5x5: плитки в колонках/рядах 2–4, стрелки — в крайних треках.
+       Треки нулевые: стрелка встаёт на линию зазора, сдвиг — transform'ом. */
+    grid-template-columns: 0 repeat(3, var(--tile-w)) 0 !important;
+    grid-template-rows: 0 repeat(3, var(--tile-h)) 0 !important;
+    column-gap: var(--gap-col);
+    row-gap: var(--gap-row);
+}
+#mapLines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;   /* линии не обрезаются контейнером */
+}
+.map-node {
+    /* Позицию и размер задаёт трек сетки: absolute/left/top/translate больше не нужны */
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+}
+
+body { 
+    background: var(--bg); 
+    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
+    color: var(--neon); 
+    font-family: 'JetBrains Mono', monospace; 
+    margin: 0; 
+    overflow: hidden; 
+    height: 100vh; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+}
+
+/* 1. ГЛАВНЫЙ КОНТЕЙНЕР */
+.glyph-row { 
+    display: flex; 
+    flex-direction: row;
+    gap: 30px; 
+    transition: opacity 0.8s ease;
+	justify-content: center;
+}
+
+.glyph-unit { 
+    width: 140px; 
+    height: 140px; 
+    position: relative; 
+    background: rgba(0, 242, 255, 0.03);
+    border: 1px solid rgba(0, 242, 255, 0.1);
+    border-radius: 12px;
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glyph-unit:hover {
+    background: rgba(0, 242, 255, 0.08);
+    border-color: var(--neon);
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 255, 0.2);
+}
+
+path { 
+    fill: none; 
+    stroke: var(--neon); 
+    stroke-width: 1.5; 
+    stroke-linecap: round; 
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff);
+    transition: stroke 0.3s, stroke-width 0.3s; 
+}
+
+/* 2. ТЕКСТ ПОД ГЛИФАМИ */
+.glyph-label {
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    /*min-width: 160px;*/
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px !important;
+}
+
+.char-fixed { color: var(--neon); text-shadow: 0 0 10px var(--neon); opacity: 1; }
+.char-noise { opacity: 0.25; color: var(--neon); }
+
+/* 3. НИЖНИЙ СТАТУС-БАР */
+#connection-status {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    color: var(--neon);
+    opacity: 0.6;
+    pointer-events: none;
+    text-transform: uppercase;
+}
+
+.status-meta { 
+    font-size: 8px; 
+    letter-spacing: 2px; 
+    opacity: 0.5; 
+    line-height: 1;
+}
+
+.status-main { 
+    font-size: 14px; 
+    letter-spacing: 4px; 
+    margin: 10px 0; 
+    font-weight: bold; 
+    line-height: 1;
+    transition: opacity 0.25s ease-in-out;
+}
+
+.status-progress-container {
+    width: 200px; 
+    height: 2px; 
+    background: rgba(0, 242, 255, 0.1); 
+    margin: 0 auto; 
+    margin-bottom: 10px;
+}
+
+.status-footer {
+    font-size: 8px;
+    letter-spacing: 2px;
+    opacity: 0.5;
+    line-height: 1;
+    margin-top: 0; 
+}
+
+#status-text {
+    white-space: pre;
+    display: inline-flex;
+    text-shadow: 0 0 10px var(--neon);
+}
+
+#status-progress-bar { 
+    width: 0%; 
+    height: 100%; 
+    background: var(--neon); 
+    transition: width 0.3s linear; 
+}
+
+/* 4. ЭФФЕКТЫ СМЕНЫ */
+.fade-out { opacity: 0; filter: blur(10px); }
+
+@keyframes wave-effect {
+    0% { transform: scale(1); filter: brightness(1) blur(0); }
+    50% { transform: scale(1.05); filter: brightness(2) blur(4px); }
+    100% { transform: scale(1); filter: brightness(1) blur(0); }
+}
+
+.wave-transition {
+    animation: wave-effect 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes glitch-subtle {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 1px); }
+    40% { transform: translate(2px, -1px); }
+    100% { transform: translate(0); }
+}
+
+.signal-glitch {
+    animation: glitch-subtle 0.1s infinite;
+}
+
+/* 5. СКАНЕР И ДОПЫ */
+#timer, #const-timer { font-family: monospace; opacity: 0.4;}
+
+#scanner-line {
+    position: fixed; top: 0; left: 0; width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    opacity: 0.15;
+    animation: scanMove 8s linear infinite;
+}
+@keyframes scanMove { 0% { top: 0; } 100% { top: 100%; } }
+
+.pulse-trigger { animation: singlePulse 0.6s ease-out; }
+@keyframes singlePulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); filter: brightness(1.5); }
+    100% { transform: scale(1); }
+}
+.status-char {
+    transition: opacity 0.1s ease, filter 0.2s ease;
+    display: inline-block;
+}
+
+/* Состояние ERROR */
+.mode-error {
+    --neon: #ff3333 !important;
+}
+
+.mode-error .glyph-unit {
+    border-color: rgba(255, 51, 51, 0.4) !important;
+    box-shadow: inset 0 0 15px rgba(255, 51, 51, 0.1);
+}
+
+.error-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff3333;
+    text-shadow: 0 0 10px #ff3333;
+    animation: blinker 0.2s infinite alternate;
+}
+
+@keyframes blinker {
+    from { opacity: 1; }
+    to { opacity: 0.3; }
+}
+
+.status-warning {
+    color: #ff3333;
+    font-weight: bold;
+    text-shadow: 0 0 5px #ff3333;
+}
+
+#test-error-btn {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    padding: 10px;
+    background: #333;
+    color: #fff;
+    border: 1px solid #555;
+    cursor: pointer;
+    z-index: 100000;
+}
+
+#starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -10 !important; /* Уходим глубоко в фон */
+    background: radial-gradient(circle at center, #050b10 0%, #000 100%);
+}
+
+		@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Michroma&family=Play:wght@400;700&display=swap');
+        :root { --neon: #00f2ff; --bg: #020508; --error: #ff3333; }
+        
+        body { 
+            background: var(--bg); color: var(--neon); 
+            font-family: 'JetBrains Mono', monospace; 
+            margin: 0; height: 100vh; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        #starfield { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
+
+        .switch-container { margin-bottom: 40px; width: 44px; height: 22px; opacity: 0.4; transition: 0.3s; }
+        .switch-container:hover { opacity: 0.8; }
+        .switch-input { display: none; }
+        .switch-label {
+            display: block; width: 100%; height: 100%;
+            background: rgba(0, 242, 255, 0.05); border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 11px; cursor: pointer; position: relative;
+        }
+        .switch-label::after {
+            content: ""; position: absolute; top: 3px; left: 3px;
+            width: 14px; height: 14px; background: var(--neon); border-radius: 50%; transition: 0.3s;
+        }
+        .switch-input:checked + .switch-label::after { left: 25px; }
+
+        .main-frame {
+            position: relative; width: 250px; height: 250px;
+            background: rgba(0, 242, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.1); border-radius: 12px;
+            backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+        }
+
+		#mapLines, .bg-svg {        /* оставь только реального адресата */
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			position: absolute;
+		}
+        path { 
+            fill: none; stroke: var(--neon); stroke-width: 1.5; 
+            filter: drop-shadow(0 0 5px var(--neon)) drop-shadow(0 0 2px #fff);
+            stroke-linecap: round; stroke-linejoin: round;
+        }
+
+        .dots-grid {
+            position: absolute; width: 100%; height: 100%;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            padding: 40px; box-sizing: border-box; z-index: 10;
+        }
+        .dot {
+            width: 8px; height: 8px; background: rgba(0, 242, 255, 0.2);
+            border-radius: 50%; justify-self: center; align-self: center;
+            cursor: pointer; transition: 0.2s;
+        }
+        .dot:hover { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+        .dot.active { background: #fff; box-shadow: 0 0 12px var(--neon); transform: scale(1.2); }
+
+		.ui-footer { 
+			margin-top: 20px; 
+			width: 250px; 
+			height: 40px; 
+			position: relative; 
+		}
+
+		input, .status-label {
+			background: none; 
+			border: none; 
+			border-bottom: 1px solid rgba(0, 242, 255, 0.15);
+			color: var(--neon); 
+			/*text-shadow: 0 0 8px var(--neon); Яркое неоновое свечение */
+			font-family: 'Michroma', sans-serif; 
+			font-size: 10px;
+			text-align: center; 
+			outline: none; 
+			width: 100%; 
+			letter-spacing: 2px;
+			text-transform: uppercase; 
+			padding: 12px 0; 
+			display: block; 
+			box-sizing: border-box;
+			position: absolute; /* Фиксация для предотвращения прыжков */
+			top: 0;
+			left: 0;
+		}
+		/* Дизайн активного/неактивного состояния для текста */
+		.status-label { 
+			cursor: default;
+		}
+        .external-controls { margin-top: 15px; display: flex; gap: 20px; justify-content: center; }
+        .icon-btn {
+            background: none; border: 1px solid rgba(0, 242, 255, 0.2);
+            color: var(--neon); width: 36px; height: 36px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 6px; transition: 0.3s; opacity: 0.5;
+        }
+        .icon-btn:hover { opacity: 1; border-color: var(--neon); background: rgba(0, 242, 255, 0.05); }
+
+        @keyframes wave-effect {
+            0% { transform: scale(1); filter: brightness(1) blur(0); }
+            50% { transform: scale(1.05); filter: brightness(2) blur(4px); }
+            100% { transform: scale(1); filter: brightness(1) blur(0); }
+        }
+        .wave-transition { animation: wave-effect 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* АНИМАЦИЯ ОТРИСОВКИ: замедлена в 2 раза */
+        .draw-anim { 
+            stroke-dasharray: 2000; 
+            stroke-dashoffset: 2000; 
+            animation: drawPath 25.0s linear forwards; 
+        }
+        @keyframes drawPath { to { stroke-dashoffset: 0; } }
+
+        .hidden { display: none !important; }
+		.error-state { 
+			color: var(--error) !important; 
+			border-color: var(--error) !important; 
+			text-shadow: 0 0 8px var(--error) !important; 
+		}
+	/* SWITCH С ПОДПИСЯМИ */
+    .mode-wrapper { 
+        display: flex; 
+        align-items: center; 
+        gap: 15px; 
+        margin-bottom: 40px; 
+        opacity: 0.4; 
+        transition: 0.3s; 
+    }
+    .mode-wrapper:hover { opacity: 0.8; }
+    
+    .mode-label { 
+        font-family: 'Michroma', sans-serif; 
+        font-size: 10px; 
+        color: var(--neon);
+        text-shadow: 0 0 8px var(--neon);
+        text-transform: uppercase; 
+        letter-spacing: 2px;
+    }
+
+    .switch-container { margin-bottom: 0; width: 44px; height: 22px; }
+	.audio-control-fixed {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    z-index: 1000;
+    font-family: monospace;
+    font-size: 11px;
+    color: var(--neon); 
+    text-transform: uppercase;
+	font-size: 20px;
+    cursor: pointer;
+    border: 1px solid rgba(0, 242, 255, 0.3);
+	width: 38.4px;
+	height: 33.4px;
+    background: rgba(0, 20, 30, 0.5);
+    transition: all 0.3s ease;
+    user-select: none;
+	justify-content: center;
+	align-items: center;
+	display: flex;
+
+}
+
+.audio-control-fixed:hover {
+    background: rgba(0, 242, 255, 0.1);
+    border-color: rgba(0, 242, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 242, 255, 0.2);
+}
+
+.audio-control-fixed.active {
+    color: #fff;
+    border-color: var(--neon);
+    text-shadow: 0 0 5px var(--neon);
+}
+
+#audio-status {
+	filter: 
+		sepia(100%) 
+		saturate(500%) 
+		hue-rotate(150deg) 
+		opacity(0.4);
+}
+
+/* --- ПАНЕЛЬ ТЕЛЕМЕТРИИ СТАНЦИИ --- */
+.telemetry-panel {
+    position: fixed !important; /* Вырываем из flex-потока body */
+    top: 25px !important;       /* Отступ от верха */
+    left: 25px !important;      /* Отступ от левого края */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 15000;            /* Выше всех элементов станции */
+    pointer-events: none;      /* Пропускает клики сквозь себя */
+    margin: 0 !important;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.2); /* Легкая подложка для читаемости */
+    border-left: 1px solid rgba(0, 242, 255, 0.3);
+}
+
+.telemetry-row {
+    display: flex;
+    align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--neon);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+/* Иконка-прицел */
+.telemetry-svg {
+    stroke: var(--neon);
+    margin-right: 12px;
+    filter: drop-shadow(0 0 5px var(--neon));
+    opacity: 0.7;
+}
+
+/* Динамические координаты */
+#station-coords {
+    font-weight: bold;
+    color: var(--neon);
+    margin-left: 8px;
+    min-width: 130px; /* Чтобы текст не "прыгал" */
+    transition: all 0.3s ease;
+}
+
+/* Статус орбиты */
+#orbit-status {
+    display: block !important;    /* Переключаем с flex на блочный режим */
+    white-space: normal !important; /* Разрешаем перенос строк */
+    line-height: 1.4;             /* Добавляем межстрочный интервал */
+    margin-top: 4px;              /* Небольшой отступ сверху */
+}
+
+
+/* --- СОСТОЯНИЕ "БЕЗОПАСНАЯ ОРБИТА" (Зеленый код) --- */
+.telemetry-panel.safe-orbit-active #station-coords {
+    color: #00ff44 !important;
+    text-shadow: 0 0 10px #00ff44, 0 0 20px rgba(0, 255, 70, 0.5) !important;
+}
+
+.telemetry-panel.safe-orbit-active #orbit-status {
+    color: #00ff44 !important;
+    opacity: 1;
+}
+
+/* Смещение кнопки теста под телеметрию */
+#test-error-btn {
+    position: fixed !important;
+    top: 130px !important; /* Ставим ниже панели телеметрии */
+    left: 35px !important;
+    z-index: 15001;
+}
+
+/* КОНСАЛЬ */
+/* --- СИСТЕМНАЯ КОНСОЛЬ НАВИГАЦИИ (ФИНАЛ) --- */
+#nav-console-fixed {
+    display: none; /* Скрыто по умолчанию */
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 5, 10, 0.98) !important;
+    z-index: 9999999 !important;
+    backdrop-filter: blur(15px) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-direction: column !important;
+}
+
+/* Эта надстройка заставит JS-команду 'flex' работать правильно */
+#nav-console-fixed[style*="display: flex"] {
+    display: flex !important;
+}
+
+.nav-internal-box {
+    width: 600px;
+    padding: 50px;
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    background: #020508;
+    text-align: center;
+    box-shadow: 0 0 50px #000;
+}
+#sector-title { 
+    position: absolute; top: 25px; left: 50%; transform: translateX(-50%);
+    font-family: 'Play', sans-serif; font-size: 14px; letter-spacing: 8px; 
+    color: var(--neon); text-transform: uppercase; opacity: 0.6; 
+    text-shadow: 0 0 20px var(--neon); z-index: 100; pointer-events: none;
+}
+
+#console-toggle-btn {
+    position: fixed; bottom: 25px; right: 25px; z-index: 1000;
+	width: 40px;
+	height: 35px;
+    background: rgba(0, 20, 30, 0.5);
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    color: var(--neon);
+    padding: 8px 12px;
+    font-family: monospace;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+/* ЧАТ - ВЕРХНИЙ ПРАВЫЙ УГОЛ */
+.chat-system {
+	position: fixed !important;
+	top: 25px !important;
+	right: 25px !important;
+	width: 230px; /* Фиксированная ширина */
+	text-align: left; /* Прижато к левому краю внутри блока */
+	font-family: 'JetBrains Mono', monospace;
+	z-index: 10000;
+	transition: opacity 1s ease;
+	border-left: 1px solid rgba(0, 242, 255, 0.2); /* Тонкая линия терминала */
+	padding-left: 15px;
+}
+
+/* Заголовок терминала */
+.chat-system::before {
+	content: "СИСТЕМНЫЙ ТЕРМИНАЛ";
+	display: block;
+	font-size: 9px;
+	opacity: 0.4;
+	letter-spacing: 2px;
+	margin-bottom: 15px;
+	color: var(--neon);
+}
+
+.question {
+	color: var(--neon);
+	font-size: 11px;
+	cursor: pointer;
+	margin-bottom: 8px;
+	opacity: 0.8;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	text-align: left;
+}
+
+.answer-field {
+	font-size: 11px;
+	color: #a0b0b5; /* Приглушенный серо-бирюзовый цвет для вывода */
+	line-height: 1.5;
+	text-transform: uppercase;
+	min-height: 20px;
+	white-space: pre-wrap;
+	
+	/* Визуальное выделение ответа */
+	padding-left: 12px; 
+	margin-top: 5px;
+	
+	/* Сглаживание текста */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	
+	/* Убираем свечение, чтобы текст не "плыл" */
+	text-shadow: none; 
+	letter-spacing: 0.5px;
+	
+	/* Защита от обрезки */
+	word-break: break-word;
+	overflow-wrap: break-word;
+}
+
+#console-toggle-btn:hover {
+    background: rgba(0, 242, 255, 0.1);
+}
+#display_hub{
+	display: flex;
+width: 100%;
+align-items: center;
+justify-content: center;
+
+}
+/* ===== ЗАГЛУШКА МАЛОГО ЭКРАНА =====
+   Оверлей поверх всего (z-index выше консоли 9999999).
+   Включается медиазапросом, разметка всегда в DOM — JS не нужен. */
+#viewport-lock {
+    display: none;                 /* по умолчанию скрыта */
+    position: fixed;
+    inset: 0;
+    z-index: 100000000;
+    background: var(--bg);
+    background-image: radial-gradient(circle at center, #0a1a20 0%, var(--bg) 70%);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 20px;
+    user-select: none;
+}
+
+.lock-box {
+    border: 1px solid rgba(0, 242, 255, 0.3);
+    padding: 40px 50px;
+    background: rgba(0, 5, 10, 0.6);
+	border-radius: 5px;
+}
+
+.lock-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--neon);
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px var(--neon);
+    animation: blinker 0.2s infinite alternate;   /* тот же блинкер, что у ERROR */
+}
+
+.lock-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--neon);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-top: 18px;
+}
+
+.lock-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--neon);
+    letter-spacing: 2px;
+    opacity: 0.4;
+    margin-top: 12px;
+}
+
+/* ===== МОБИЛЬНАЯ ВЕРСИЯ: 570–1080px =====
+   (формально до 1080px включительно; ниже 570px правила перекрываются
+   блоками ≤869 и ≤560. Порог 1080 — единый с fitMapToScreen в map.js) */
+@media (max-width: 1080px) {
+    /* Плитка = (90vw − 4*gap)/3, зажата в [104; 210] — плавно следует
+       за окном без прыжков на границах */
+    #mapNodes {
+        --tile-w: clamp(104px, calc((90vw - 4 * var(--gap-col)) / 3), 130px);
+        --gap-col: 40px;
+        --gap-row: 40px;
+        width: 90vw;
+        /* Треки фиксированные (clamp), не тянутся — центрируем карту в контейнере */
+        justify-content: safe center;
+        grid-template-rows: 0 repeat(3, auto) 0 !important;
+    }
+    .map-node {
+        aspect-ratio: 1 / 1;   /* квадрат: высота = фактической ширине трека */
+        height: auto !important;
+    }
+
+    /* Сдвиги стрелок пересчитаны под gap 40 (формула: сдвиг = gap − отступ) */
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+
+    .node-title { font-size: 12px !important; }
+    .node-status { font-size: 10px !important; }
+
+    /* Прокрутка с безопасным центрированием: не срезает левый край
+       (safe center выравнивает по началу, когда контент не влезает) */
+    #display {
+        width: 100vw !important;
+        height: 100vh !important;
+        overflow: auto !important;
+        justify-content: safe center !important;
+        align-items: safe center !important;
+    }
+
+
+
+    #sector-title  { letter-spacing: 0px; }
+	.glyph-row { gap: 15px; }
+	.glyph-unit { width: 130px; height: 130px; }
+	.glyph-label { font-size: 9px !important; }
+}
+
+/* ===== ПЛАНШЕТЫ И КРУПНЫЕ ТЕЛЕФОНЫ: 561–869px =====
+   (формально до 869px включительно; ниже 561px перекрывается блоком ≤560).
+   Переопределяет только зазор и ширину: плитку и размер стрелок
+   наследует от блока ≤1080 — без прыжка на границе 869/868 */
+@media (max-width: 869px) {
+    #mapNodes {
+        --gap-col: 40px;   /* зазор >= глифа: стрелка целиком в зазоре */
+        --gap-row: 40px;
+        width: 90vw;       /* как в 1080: без прыжка ширины на границе 869/868 */
+    }
+    .face-btn-up    { transform: translateY(-3px); }
+    .face-btn-down  { transform: translateY(3px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(-11px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(1px) rotate(90deg); }
+		.glyph-row { gap: 10px; }
+}
+
+/* ===== КОМПАКТНЫЙ РЕЖИМ: 561–759px =====
+   Иконка узла скрывается, текст центрируется в плитке.
+   Ниже 560px блок ≤560 перекрывает размеры шрифта, скрытие иконки сохраняется */
+@media (max-width: 759px) {
+    .node-title  { font-size: 12px !important; }   /* размер уточним */
+    .node-status { font-size: 10px !important; }   /* размер уточним */
+    .node-glyph { display: none; }
+    .map-node    { /* центрирование текста — послеSeeing раскладки */ }
+		.glyph-row { gap: 5px; }
+			.glyph-unit { width: 105px; height: 105px; }
+	#sector-title  span {font-size: 0;}
+	#sector-title span::after {
+    /*content: 'СЕКТОР';*/
+    font-size: 14px;          
+    letter-spacing: 1px;
+    color: var(--neon);
+}
+}
+
+
+
+/* ===== ТЕЛЕФОНЫ: 0–560px =====
+   Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
+   Прокрутка включается ниже ~367px */
+@media (max-width: 560px) {
+    #mapNodes { --gap-col: 12px; --gap-row: 12px; width: 98vw; }
+    .face-btn { font-size: 36px; width: 44px; height: 44px; }
+    .face-btn-up    { transform: translateY(18px); }
+    .face-btn-down  { transform: translateY(-18px) rotate(180deg); }
+    .face-btn-left  { transform: translateX(18px) rotate(-90deg); }
+    .face-btn-right { transform: translateX(-18px) rotate(90deg); }
+    .node-title  { font-size: clamp(10px, 4.2vw, 12px) !important; top: 50% !important;}
+    .node-status { font-size: clamp(9px, 3.2vw, 10px) !important; }
+	.node-glyph { display: none !important; }
+}
+
+/* ===== ЗАГЛУШКА: выключена (закомментирована) =====
+   Если раскомментировать — работает 0–869px, но только
+   на устройствах с курсором (pointer: fine) */
+/*@media (max-width: 561px) and (pointer: fine) {
+    #viewport-lock { display: flex; }
+    body { overflow: hidden; }
+}*/
+
+/* ===== DEBUG: индикатор активного медиазапроса =====
+   ВРЕМЕННО. После проверки удалить блок целиком. */
+#mq-debug {
+    position: fixed;
+    bottom: 25px;
+    z-index: 100000001;  
+    padding: 4px 8px;
+    background: rgba(0, 20, 30, 0.8);
+    border: 1px solid rgba(0, 242, 255, 0.4);
+    color: #00f2ff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    pointer-events: none;
+	height: 25.4px;
+	justify-content: center;
+    align-items: center;
+	display: flex;
+	opacity: 0.5;
+}
+#mq-debug::before { content: "> 1080"; }
+@media (max-width: 1080px) { #mq-debug::before { content: "870\2013 1080"; } }
+@media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
+@media (max-width: 759px)  { #mq-debug::before { content: "561\2013 759"; } }
+@media (max-width: 560px)  { #mq-debug::before { content: "0\2013 560"; } }
+
+====================================== end style - оригинал, до оптимизации — копия.css ====================================== 
