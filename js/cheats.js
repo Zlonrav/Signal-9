@@ -33,6 +33,7 @@
     ];
 
     // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
+    // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
     const HANDLED_OR_IGNORED_KEYS = new Set([
         ...FLAG_LIST,
         's9_data_system_id',
@@ -43,10 +44,10 @@
         's9_data_chrono_return_at',
         's9_flag_temp_core_timer_start',
         's9_data_phrases_data',
+        's9_data_telemetry_ref',
         's9_data_edr_stats',
         // Намеренно не сохраняем:
         's9_data_os_qubits_data',
-        's9_data_telemetry_ref',
         's9_data_current_face',
         's9_data_current_top'
     ]);
@@ -100,6 +101,7 @@
         const faces = [];
         const extra = {};
         const unknownKeys = [];
+        const skippedTempKeys = [];
 
         for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
@@ -117,19 +119,26 @@
             }
             if (HANDLED_OR_IGNORED_KEYS.has(k)) continue;
 
-            // Пропускаем временные триггеры, не внесённые в базу
-            if (k.startsWith('s9_flag_temp_')) continue;
+            // Временные триггеры не сохраняем, но сообщаем разработчику
+            if (k.startsWith('s9_flag_temp_')) {
+                skippedTempKeys.push(k);
+                continue;
+            }
 
             // Неизвестный ключ -> сохраняем в extra и предупреждаем разработчика
             extra[k] = v === 'true' ? 1 : (v === 'false' ? 0 : v);
             unknownKeys.push(k);
         }
 
-        if (unknownKeys.length > 0 && typeof printFn === 'function') {
+        if (typeof printFn === 'function') {
             unknownKeys.forEach(uk => {
                 printFn(`<span class="warn">[DEV] КЛЮЧ "${uk}" НЕ В БАЗЕ АЛИАСОВ (СОХРАНЁН КАК ЕСТЬ).</span>`);
             });
+            skippedTempKeys.forEach(tk => {
+                printFn(`<span class="warn">[DEV] TEMP-ФЛАГ "${tk}" ПРОПУЩЕН (НЕ В БАЗЕ).</span>`);
+            });
         }
+
 
         // Фразы архива (индекс из PHRASES + сжатый таймстамп)
         let phrases = null;
@@ -141,6 +150,24 @@
                     const idx = (typeof PHRASES !== 'undefined') ? PHRASES.indexOf(plain) : -1;
                     return [idx !== -1 ? idx : plain, packTs(p.timestamp)];
                 });
+            } catch (e) {}
+        }
+
+        // Эталон телеметрии (4 числа, работает с любой страницы)
+        let telem = null;
+        const rawTelem = localStorage.getItem('s9_data_telemetry_ref');
+        if (rawTelem) {
+            try {
+                let t = null;
+                if (typeof s9GetTelemetryRef === 'function') {
+                    t = s9GetTelemetryRef();
+                } else {
+                    const dec = rawTelem.charAt(0) === '{' ? rawTelem : (typeof s9Dec === 'function' ? s9Dec(rawTelem) : rawTelem);
+                    t = JSON.parse(dec);
+                }
+                if (t && typeof t.freq === 'number') {
+                    telem = [t.freq, t.phase, t.amp, t.offset];
+                }
             } catch (e) {}
         }
 
@@ -167,9 +194,11 @@
             glyphs,
             faces,
             phrases,
+            telem,
             edrStats,
             Object.keys(extra).length ? extra : null
         ];
+
 
         return LZString.compressToBase64(JSON.stringify(payload));
     }
@@ -178,7 +207,7 @@
         const [
             , flagsMask, sysId, baseCount, virusCount,
             edrVisitTs, chronoOff, chronoRetTs, coreTimerTs,
-            glyphs, faces, phrases, edrStats, extra
+            glyphs, faces, phrases, telem, edrStats, extra
         ] = payload;
 
         let count = 0;
@@ -220,11 +249,15 @@
             set('s9_data_phrases_data', JSON.stringify(restoredPhrases));
         }
 
-        // 5. Если телеметрия пройдена — генерируем валидный эталонный объект
-        if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') {
+        // 5. Эталон телеметрии (из сейва или fallback, если флаг калибровки активен)
+        if (Array.isArray(telem) && telem.length === 4) {
+            const obj = JSON.stringify({ freq: telem[0], phase: telem[1], amp: telem[2], offset: telem[3] });
+            set('s9_data_telemetry_ref', typeof s9Enc === 'function' ? s9Enc(obj) : obj);
+        } else if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') {
             const defaultRef = JSON.stringify({ freq: 30, phase: 0, amp: 80, offset: 0 });
             set('s9_data_telemetry_ref', typeof s9Enc === 'function' ? s9Enc(defaultRef) : defaultRef);
         }
+
 
         // 6. Статистика EDR
         if (Array.isArray(edrStats)) {
