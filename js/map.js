@@ -31,11 +31,8 @@
         // Жесткая привязка: для грани 00 верх всегда 01 (Формальхаут)
         return '01'; 
     }
-    let CURRENT_TOP = localStorage.getItem('s9_data_current_top') || defaultTopFor(CURRENT_FACE);
-    // Защита от битой пары (top не может быть самой гранью или её противоположностью).
-    if (CURRENT_TOP === CURRENT_FACE || OPP_FACE[CURRENT_TOP] === CURRENT_FACE) {
-        CURRENT_TOP = defaultTopFor(CURRENT_FACE);
-    }
+    let CURRENT_TOP = defaultTopFor(CURRENT_FACE); // Принудительно ставим эталонный верх
+    localStorage.setItem('s9_data_current_top', CURRENT_TOP); // И сохраняем его
 
     // Пустая грань: 9 offline-плиток, связей нет.
     // x/y больше не пиксели, а место в сетке 3x3: колонки 350/600/850, ряды 200/425/650.

@@ -379,6 +379,15 @@
                 return true;
             }
 
+            // --- ЧИТ: СБРОС КУБА ДО ДЕФОЛТА ---
+            if (cmd.toLowerCase() === 'reset_cube') {
+                localStorage.removeItem('s9_data_current_face');
+                localStorage.removeItem('s9_data_current_top');
+                print('<span class="ok">[ЧИТ] ПОЛОЖЕНИЕ КУБА СБРОШЕНО НА ГРАНЬ 00 (LGM-1).</span>');
+                setTimeout(() => { location.reload(); }, 1000);
+                return true;
+            }
+
             // Очистка памяти
             if (cmd.toLowerCase() === 'clear_memory') {
                 print('<span class="warn">ВНИМАНИЕ: ВЕСЬ ПРОГРЕСС ИГРЫ БУДЕТ УДАЛЕН. ПОДТВЕРДИТЕ (Y/N)</span>');
