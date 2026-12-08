@@ -440,7 +440,19 @@
                 const match = coords.match(/^r([1-9]|1[0-2])c([1-9]|1[0-2])$/i);
                 if (match) {
                     if (typeof window.processEdrClean === 'function') {
+                        // Замораживаем автоочистку
+                        window.s9_edr_paused = true;
                         window.processEdrClean(coords.toLowerCase());
+
+                        // 1.5 сек ждем (игрок видит сообщение в консоли)
+                        setTimeout(() => {
+                            if (window.toggleConsole) window.toggleConsole(false);
+                            
+                            // +0.5 сек после закрытия консоли запускаем антивирус
+                            setTimeout(() => {
+                                window.s9_edr_paused = false;
+                            }, 500);
+                        }, 1500);
                     } else {
                         print(`<span class="err">ОШИБКА: МОДУЛЬ EDR НЕ АКТИВЕН.</span>`);
                     }
