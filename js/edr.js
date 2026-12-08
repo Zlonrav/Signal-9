@@ -56,11 +56,16 @@
     }
 
     window.processEdrClean = function(coord) {
+        // Защита от спама командой, пока идет каскадная очистка
+        if (window.s9_edr_cleaning) return;
+
         let count = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
         if (count < 144) {
             window.printToConsole(`<span class="err">ОШИБКА: СЕКТОР НЕ ПЕРЕПОЛНЕН. АВТООЧИСТКА РАБОТАЕТ.</span>`);
             return;
         }
+        
+        window.s9_edr_cleaning = true; // Включаем флаг блокировки
 
         const shieldGrid = document.getElementById('shieldGrid');
         const m = coord.match(/r(\d+)c(\d+)/i);
@@ -120,7 +125,7 @@
                     let vc = parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10);
                     if (vc > 0) {
                         vc--;
-                        localStorage.setItem('s9_data_edr_virus_count', vc.toString());
+                        localStorage.setItem('s9_data_edr_virus_count', Math.max(0, vc).toString());
                     }
 
                     // Обновляем глобальную статистику
@@ -142,7 +147,8 @@
                     }
                 }, delay);
             });
-        }, 2000);
+            setTimeout(() => { window.s9_edr_cleaning = false; }, 6000);
+        }, 2000); // Ждем, пока консоль закроется
     };
     
     const osPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';

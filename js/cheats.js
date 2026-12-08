@@ -3,12 +3,262 @@
     if (window.CHEATS_INITIALIZED) return;
     window.CHEATS_INITIALIZED = true;
 
+    // ==========================================
+    // УЛЬТРА-КОМПАКТНЫЙ УПАКОВЩИК СОХРАНЕНИЙ (V3.1)
+    // ==========================================
+    const EPOCH_BASE_SEC = 1767225600; // 01.01.2026 00:00:00 UTC
+
+    // Фиксированный список всех булевых флагов (новые добавлять СТРОГО в конец!)
+    const FLAG_LIST = [
+        's9_flag_quest_access_granted',
+        's9_flag_quest_lang_human',
+        's9_flag_quest_map_visited',
+        's9_flag_quest_archive_calibrated',
+        's9_flag_quest_archive_fixed',
+        's9_flag_quest_salt_found',
+        's9_flag_quest_os_login_id',
+        's9_flag_quest_os_fixed',
+        's9_flag_quest_os_move_unlocked',
+        's9_flag_quest_edr_os_passed',
+        's9_flag_quest_edr_gateway_passed',
+        's9_flag_quest_core_fixed',
+        's9_flag_quest_telemetry_calibrated',
+        's9_flag_quest_chrono_bttf',
+        's9_flag_tech_read_success_tools',
+        's9_flag_tech_read_success_archive',
+        's9_flag_tech_read_success_os',
+        's9_flag_tech_read_success_core',
+        's9_flag_tech_read_success_telemetry',
+        's9_flag_temp_core_overheated'
+    ];
+
+    // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
+    const HANDLED_OR_IGNORED_KEYS = new Set([
+        ...FLAG_LIST,
+        's9_data_system_id',
+        's9_data_archive_baseline_count',
+        's9_data_edr_virus_count',
+        's9_data_edr_last_visit',
+        's9_data_chrono_offset',
+        's9_data_chrono_return_at',
+        's9_flag_temp_core_timer_start',
+        's9_data_phrases_data',
+        's9_data_edr_stats',
+        // Намеренно не сохраняем:
+        's9_data_os_qubits_data',
+        's9_data_telemetry_ref',
+        's9_data_current_face',
+        's9_data_current_top'
+    ]);
+
+    const packTs = ms => {
+        if (ms === null || ms === undefined || ms === '') return 0;
+        const n = parseInt(ms, 10);
+        if (isNaN(n)) return 0;
+        return (Math.round(n / 1000) - EPOCH_BASE_SEC).toString(36);
+    };
+
+    const unpackTs = val => {
+        if (val === 0 || val === '0' || val === null || val === undefined || val === '') return null;
+        const sec = parseInt(String(val), 36);
+        if (isNaN(sec)) return null;
+        return String((sec + EPOCH_BASE_SEC) * 1000);
+    };
+
+    // Чанковая упаковка флагов (блоки по 30 бит -> защита от лимита 53 бит)
+    function packFlagsMask() {
+        const chunks = [];
+        for (let offset = 0; offset < FLAG_LIST.length; offset += 30) {
+            let chunk = 0;
+            const limit = Math.min(30, FLAG_LIST.length - offset);
+            for (let bit = 0; bit < limit; bit++) {
+                if (localStorage.getItem(FLAG_LIST[offset + bit]) === 'true') {
+                    chunk |= (1 << bit);
+                }
+            }
+            chunks.push(chunk.toString(36));
+        }
+        return chunks.join('.');
+    }
+
+    function unpackFlagsMask(maskStr, setFn) {
+        const chunks = String(maskStr).split('.');
+        chunks.forEach((chunkStr, chunkIdx) => {
+            const chunk = parseInt(chunkStr, 36) || 0;
+            const offset = chunkIdx * 30;
+            const limit = Math.min(30, FLAG_LIST.length - offset);
+            for (let bit = 0; bit < limit; bit++) {
+                if ((chunk & (1 << bit)) !== 0) {
+                    setFn(FLAG_LIST[offset + bit], 'true');
+                }
+            }
+        });
+    }
+    function createCompactSave(printFn) {
+        const flagsMask = packFlagsMask();
+        const glyphs = [];
+        const faces = [];
+        const extra = {};
+        const unknownKeys = [];
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k.startsWith('s9_')) continue;
+
+            const v = localStorage.getItem(k);
+
+            if (k.startsWith('s9_flag_quest_glyph_')) {
+                if (v === 'true') glyphs.push(k.slice(20));
+                continue;
+            }
+            if (k.startsWith('s9_flag_face_unlocked_')) {
+                if (v === 'true') faces.push(k.slice(22));
+                continue;
+            }
+            if (HANDLED_OR_IGNORED_KEYS.has(k)) continue;
+
+            // Пропускаем временные триггеры, не внесённые в базу
+            if (k.startsWith('s9_flag_temp_')) continue;
+
+            // Неизвестный ключ -> сохраняем в extra и предупреждаем разработчика
+            extra[k] = v === 'true' ? 1 : (v === 'false' ? 0 : v);
+            unknownKeys.push(k);
+        }
+
+        if (unknownKeys.length > 0 && typeof printFn === 'function') {
+            unknownKeys.forEach(uk => {
+                printFn(`<span class="warn">[DEV] КЛЮЧ "${uk}" НЕ В БАЗЕ АЛИАСОВ (СОХРАНЁН КАК ЕСТЬ).</span>`);
+            });
+        }
+
+        // Фразы архива (индекс из PHRASES + сжатый таймстамп)
+        let phrases = null;
+        const rawPhrases = localStorage.getItem('s9_data_phrases_data');
+        if (rawPhrases) {
+            try {
+                phrases = JSON.parse(rawPhrases).map(p => {
+                    const plain = (typeof s9IsPlain === 'function' && !s9IsPlain(p.text)) ? s9Dec(p.text) : p.text;
+                    const idx = (typeof PHRASES !== 'undefined') ? PHRASES.indexOf(plain) : -1;
+                    return [idx !== -1 ? idx : plain, packTs(p.timestamp)];
+                });
+            } catch (e) {}
+        }
+
+        // Статистика EDR
+        let edrStats = null;
+        const rawEdr = localStorage.getItem('s9_data_edr_stats');
+        if (rawEdr) {
+            try {
+                const s = JSON.parse(rawEdr);
+                edrStats = [s.scanned || 0, s.threats || 0, s.cleared || 0, packTs(s.last_seen)];
+            } catch (e) {}
+        }
+
+        const payload = [
+            3, // Версия формата V3
+            flagsMask,
+            localStorage.getItem('s9_data_system_id') || '',
+            parseInt(localStorage.getItem('s9_data_archive_baseline_count') || '0', 10),
+            parseInt(localStorage.getItem('s9_data_edr_virus_count') || '0', 10),
+            packTs(localStorage.getItem('s9_data_edr_last_visit')),
+            parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10),
+            packTs(localStorage.getItem('s9_data_chrono_return_at')),
+            packTs(localStorage.getItem('s9_flag_temp_core_timer_start')),
+            glyphs,
+            faces,
+            phrases,
+            edrStats,
+            Object.keys(extra).length ? extra : null
+        ];
+
+        return LZString.compressToBase64(JSON.stringify(payload));
+    }
+
+    function restoreCompactSave(payload) {
+        const [
+            , flagsMask, sysId, baseCount, virusCount,
+            edrVisitTs, chronoOff, chronoRetTs, coreTimerTs,
+            glyphs, faces, phrases, edrStats, extra
+        ] = payload;
+
+        let count = 0;
+        const set = (k, v) => {
+            if (v !== null && v !== undefined && v !== '') {
+                localStorage.setItem(k, String(v));
+                count++;
+            }
+        };
+
+        // 1. Восстанавливаем флаги из чанковой маски
+        unpackFlagsMask(flagsMask, set);
+
+        // 2. Основные значения
+        set('s9_data_system_id', sysId);
+        if (baseCount) set('s9_data_archive_baseline_count', baseCount);
+        if (virusCount) set('s9_data_edr_virus_count', virusCount);
+        set('s9_data_edr_last_visit', unpackTs(edrVisitTs));
+        if (chronoOff) set('s9_data_chrono_offset', chronoOff);
+        set('s9_data_chrono_return_at', unpackTs(chronoRetTs));
+        set('s9_flag_temp_core_timer_start', unpackTs(coreTimerTs));
+
+        // 3. Глифы и грани куба
+        if (Array.isArray(glyphs)) glyphs.forEach(w => set('s9_flag_quest_glyph_' + w, 'true'));
+        if (Array.isArray(faces)) faces.forEach(f => set('s9_flag_face_unlocked_' + f, 'true'));
+
+        // 4. Фразы архива
+        if (Array.isArray(phrases)) {
+            const restoredPhrases = phrases.map(([idxOrText, ts]) => {
+                const plain = (typeof idxOrText === 'number' && typeof PHRASES !== 'undefined')
+                    ? PHRASES[idxOrText]
+                    : String(idxOrText);
+                return {
+                    timestamp: Number(unpackTs(ts)) || Date.now(),
+                    text: typeof s9Enc === 'function' ? s9Enc(plain) : plain,
+                    words: plain.split(' ').map(w => typeof s9Enc === 'function' ? s9Enc(w) : w)
+                };
+            });
+            set('s9_data_phrases_data', JSON.stringify(restoredPhrases));
+        }
+
+        // 5. Если телеметрия пройдена — генерируем валидный эталонный объект
+        if (localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true') {
+            const defaultRef = JSON.stringify({ freq: 30, phase: 0, amp: 80, offset: 0 });
+            set('s9_data_telemetry_ref', typeof s9Enc === 'function' ? s9Enc(defaultRef) : defaultRef);
+        }
+
+        // 6. Статистика EDR
+        if (Array.isArray(edrStats)) {
+            set('s9_data_edr_stats', JSON.stringify({
+                scanned: edrStats[0],
+                threats: edrStats[1],
+                cleared: edrStats[2],
+                last_seen: Number(unpackTs(edrStats[3])) || Date.now()
+            }));
+        }
+
+        // 7. Неизвестные ключи из catch-all (extra)
+        if (extra && typeof extra === 'object') {
+            for (const [k, v] of Object.entries(extra)) {
+                if (!k.startsWith('s9_')) continue;
+                const val = v === 1 ? 'true' : (v === 0 ? 'false' : v);
+                set(k, val);
+            }
+        }
+
+        // 8. Если ОС уже пройдена — генерируем чистую сетку с 25 серыми кубитами
+        if (localStorage.getItem('s9_flag_quest_os_fixed') === 'true') {
+            healQubitsIfExist();
+            count++;
+        }
+
+        return count;
+    }
+
     // Вспомогательная функция для "лечения" кубитов без потери позиций серых
     function healQubitsIfExist() {
         let currentQubits = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || 'null');
         
         if (currentQubits) {
-            // Если сетка уже есть, просто лечим поврежденные кубиты
             for (let l = 1; l <= 5; l++) {
                 for (let r = 1; r <= 5; r++) {
                     for (let c = 1; c <= 5; c++) {
@@ -20,19 +270,17 @@
             }
             localStorage.setItem('s9_data_os_qubits_data', JSON.stringify(currentQubits));
         } else {
-            // Если сетки нет (игрок еще не заходил в ОС), генерируем новую с перемешиванием
             const cleanQubits = {};
             for (let l = 1; l <= 5; l++) {
                 cleanQubits[l] = {};
-				for (let r = 1; r <= 5; r++) {
-					cleanQubits[l][r] = {};
+                for (let r = 1; r <= 5; r++) {
+                    cleanQubits[l][r] = {};
                     for (let c = 1; c <= 5; c++) {
                         cleanQubits[l][r][c] = { state: 'active' };
                     }
                 }
             }
             
-            // Расставляем 25 серых кубитов в случайные места (Фишер-Йетс)
             const pool = [];
             for (let l = 1; l <= 5; l++) for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) pool.push({l, r, c});
             for (let i = pool.length - 1; i > 0; i--) {
@@ -64,22 +312,13 @@
             }
         });
     };
-
     window.CheatManager = {
         state: 'IDLE',
 
         handleCommand: function(cmd, print) {
-            // --- СОХРАНЕНИЕ ПРОГРЕССА (В BASE64 С ДАТОЙ) ---
+            // --- СОХРАНЕНИЕ ПРОГРЕССА (УЛЬТРА-КОМПАКТНЫЙ V3.1) ---
             if (cmd.toLowerCase() === 'save') {
-                const saveData = {};
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key.startsWith('s9_')) {
-                        saveData[key] = localStorage.getItem(key);
-                    }
-                }
-                const jsonStr = JSON.stringify(saveData);
-                const base64Str = LZString.compressToBase64(jsonStr); 
+                const base64Str = createCompactSave(print);
                 
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
@@ -102,20 +341,19 @@
                 return true;
             }
 
-            // --- ЗАГРУЗКА ПРОГРЕССА (ИЗ BASE64 С ОЧИСТКОЙ ОТ КОММЕНТАРИЕВ) ---
+            // --- ЗАГРУЗКА ПРОГРЕССА (V3.1 + СОВМЕСТИМОСТЬ СО СТАРЫМИ СЕЙВАМИ) ---
             if (cmd.toLowerCase().startsWith('load ')) {
                 let rawInput = cmd.substring(5).trim(); 
                 rawInput = rawInput.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '');
 
                 try {
-                    // Пытаемся распаковать LZString. Если не выходит — пробуем старый Base64.
                     let jsonStr = LZString.decompressFromBase64(rawInput);
                     if (!jsonStr) {
                         jsonStr = decodeURIComponent(escape(atob(rawInput)));
                     }
-                    const saveData = JSON.parse(jsonStr);
+                    const parsed = JSON.parse(jsonStr);
                     
-                    if (typeof saveData === 'object' && saveData !== null) {
+                    if (typeof parsed === 'object' && parsed !== null) {
                         const keysToRemove = [];
                         for (let i = 0; i < localStorage.length; i++) {
                             const key = localStorage.key(i);
@@ -124,10 +362,16 @@
                         keysToRemove.forEach(k => localStorage.removeItem(k));
 
                         let count = 0;
-                        for (const [key, value] of Object.entries(saveData)) {
-                            if (key.startsWith('s9_')) {
-                                localStorage.setItem(key, value);
-                                count++;
+                        // Новый плоский формат V3 (массив, начинающийся с 3)
+                        if (Array.isArray(parsed) && parsed[0] === 3) {
+                            count = restoreCompactSave(parsed);
+                        } else {
+                            // Старый формат (объект с ключами s9_*)
+                            for (const [key, value] of Object.entries(parsed)) {
+                                if (key.startsWith('s9_')) {
+                                    localStorage.setItem(key, value);
+                                    count++;
+                                }
                             }
                         }
                         
@@ -204,7 +448,7 @@
                 localStorage.removeItem('s9_flag_temp_archive_training');
                 localStorage.removeItem('s9_flag_tech_read_success_archive');
                 localStorage.removeItem('s9_flag_tech_read_success_tools');
-                localStorage.setItem('s9_flag_tech_read_success_tools', 'true'); // терминал сразу в нейтрал
+                localStorage.setItem('s9_flag_tech_read_success_tools', 'true');
                 const words = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР", "КОНСОЛЬ"];
                 const now = Date.now();
                 const phrasesData = [{
@@ -219,7 +463,6 @@
                 setTimeout(() => { window.location.href = 'archive.html'; }, 1500);
                 return true; 
             }
-
             // --- ЧИТ ДЛЯ СБРОСА ОС ---
             if (cmd.toLowerCase() === 'reset_os') {
                 cascadeReset('os');
@@ -236,17 +479,17 @@
                 return true;
             }
 
-			// --- ЧИТ: ПОЧИНКА ЭНЕРГОЯДРА ---
-			if (cmd.toLowerCase() === 'fix_core') {
-				ensureStagesDone('core');
-				localStorage.removeItem('s9_flag_temp_core_overheated');
-				localStorage.removeItem('s9_flag_temp_core_timer_start');
-				localStorage.removeItem('s9_flag_tech_read_success_core');
-				
-				print('<span class="ok">[ЧИТ] ЭНЕРГОЯДРО СТАБИЛИЗИРОВАНО. ВЫРАБОТКА 100%. ПЕРЕХОД НА КАРТУ...</span>');
-				setTimeout(() => { window.location.href = 'index.html'; }, 1500);
-				return true;
-			}
+            // --- ЧИТ: ПОЧИНКА ЭНЕРГОЯДРА ---
+            if (cmd.toLowerCase() === 'fix_core') {
+                ensureStagesDone('core');
+                localStorage.removeItem('s9_flag_temp_core_overheated');
+                localStorage.removeItem('s9_flag_temp_core_timer_start');
+                localStorage.removeItem('s9_flag_tech_read_success_core');
+                
+                print('<span class="ok">[ЧИТ] ЭНЕРГОЯДРО СТАБИЛИЗИРОВАНО. ВЫРАБОТКА 100%. ПЕРЕХОД НА КАРТУ...</span>');
+                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+                return true;
+            }
 
             // --- ЧИТ ДЛЯ СБРОСА ТЕЛЕМЕТРИИ ---
             if (cmd.toLowerCase() === 'reset_telemetry') {
@@ -259,47 +502,45 @@
                 return true;
             }
 
-			if (cmd.toLowerCase().startsWith('fix_telemetry')) {
-				ensureStagesDone('core');
-				localStorage.removeItem('s9_flag_tech_read_success_telemetry');
-				const arg = cmd.split(' ')[1];
+            if (cmd.toLowerCase().startsWith('fix_telemetry')) {
+                ensureStagesDone('core');
+                localStorage.removeItem('s9_flag_tech_read_success_telemetry');
+                const arg = cmd.split(' ')[1];
 
-				if (arg === '-1') {
-					if (typeof window.cheatFixTelemetryExcept === 'function') {
-						window.cheatFixTelemetryExcept();
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
-					} else {
-						print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
-					}
-					return true;
-				}
+                if (arg === '-1') {
+                    if (typeof window.cheatFixTelemetryExcept === 'function') {
+                        window.cheatFixTelemetryExcept();
+                        print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
+                    } else {
+                        print('<span class="err">[ЧИТ] МОДУЛЬ ТЕЛЕМЕТРИИ НЕ АКТИВЕН. ПЕРЕЙДИТЕ НА СТРАНИЦУ ТЕЛЕМЕТРИИ.</span>');
+                    }
+                    return true;
+                }
 
-				if (!arg) {
-					localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
-					if (typeof window.cheatFixTelemetry === 'function') {
-						window.cheatFixTelemetry();
-						if (window.getTelemetryReference) {
-							localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(window.getTelemetryReference())));
-						}
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
-						setTimeout(() => { location.reload(); }, 1500);
-					} else {
-						localStorage.setItem('s9_flag_temp_telemetry_autofix', 'true');
-						print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
-						setTimeout(() => { window.location.href = 'telemetry.html'; }, 1500);
-					}
-					return true;
-				}
-			}
-
+                if (!arg) {
+                    localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
+                    if (typeof window.cheatFixTelemetry === 'function') {
+                        window.cheatFixTelemetry();
+                        if (window.getTelemetryReference) {
+                            localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(window.getTelemetryReference())));
+                        }
+                        print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
+                        setTimeout(() => { location.reload(); }, 1500);
+                    } else {
+                        localStorage.setItem('s9_flag_temp_telemetry_autofix', 'true');
+                        print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
+                        setTimeout(() => { window.location.href = 'telemetry.html'; }, 1500);
+                    }
+                    return true;
+                }
+            }
 
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
-
             if (cmd.toLowerCase() === 'fix_os') {
-                ensureStagesDone('os'); // ранние этапы + os_captcha
+                ensureStagesDone('os');
                 localStorage.removeItem('s9_flag_quest_os_fixed');
                 
-                healQubitsIfExist(); // Лечим кубиты, сохраняя позиции серых
+                healQubitsIfExist();
 
                 const edrPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
                 
@@ -320,9 +561,9 @@
             if (cmd.toLowerCase() === 'fix_edr') {
                 ensureStagesDone('edr');
                 localStorage.removeItem('s9_flag_temp_edr_os_trigger');
-                localStorage.setItem('s9_flag_quest_os_fixed', 'true'); // <--- ДОБАВЛЕНА ЭТА СТРОКА
+                localStorage.setItem('s9_flag_quest_os_fixed', 'true');
                 
-                healQubitsIfExist(); // Лечим кубиты, сохраняя позиции серых
+                healQubitsIfExist();
 
                 print('<span class="ok">[ЧИТ] EDR ПРОЙДЕН. ОС ПОЧИНЕНА.</span>');
                 setTimeout(() => { window.location.href = 'os.html'; }, 1500);
@@ -333,7 +574,6 @@
             if (cmd.toLowerCase().startsWith('skip_edr_time')) {
                 const mins = parseInt(cmd.split(' ')[1], 10);
                 if (!isNaN(mins)) {
-                    // Отматываем время последнего визита назад
                     const lastVisit = parseInt(localStorage.getItem('s9_data_edr_last_visit') || Date.now().toString(), 10);
                     const newVisit = lastVisit - (mins * 60 * 1000);
                     localStorage.setItem('s9_data_edr_last_visit', newVisit.toString());
@@ -369,7 +609,6 @@
                     print('<span class="err">[ЧИТ] УКАЖИТЕ ID ГРАНИ (1-5) ИЛИ ALL. ПРИМЕР: unlock_face 1</span>');
                 }
                 
-                // Если мы сейчас на карте, принудительно обновляем её вид
                 if (typeof window.S9_MAP !== 'undefined' && typeof window.S9_MAP.unlockFace === 'function') {
                     if (faceNum !== 'all' && faceNum) {
                         window.S9_MAP.unlockFace(faceNum.padStart(2, '0'));
