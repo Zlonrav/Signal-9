@@ -340,7 +340,7 @@
                     print(`<span class="ok">[ЧИТ] ВРЕМЯ EDR СДВИНУТО НАЗАД НА ${mins} МИНУТ. ВИРУСЫ ОБНОВЯТСЯ ПРИ ПЕРЕХОДЕ В EDR.</span>`);
                     setTimeout(() => { window.location.href = 'edr.html'; }, 1000);
                 } else {
-                    print('<span class="err">[ЧИТ] УКАЖИТЕ КОЛИЧЕСТВО МИНУТ. ПРИМЕР: skip_edr_time 4320 (3 СУТОК).</span>');
+                    print('<span class="err">[ЧИТ] УКАЖИТЕ КОЛИЧЕСТВО МИНУТ. ПРИМЕР: <cmd>skip_edr_time 4320</cmd> (3 СУТОК).</span>');
                 }
                 return true;
             }
