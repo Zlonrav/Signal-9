@@ -67,40 +67,48 @@
     }
 
     // Грани куба (lor.md §2): 00 LGM-1 — текущая карта, 01–05 — созданы пустыми.
-    const MAP_FACES = {
-        '00': {
-            nodes: [
-                { id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
-                { id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
-                { id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
+	const MAP_FACES = {
+		'00': { // ГРАНЬ 00: LGM-1 (Фронт / Лицевая - Главный Хаб)
+			nodes: [
+				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
+				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
+				{ id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
 
-                { id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
-                { id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
-                { id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
+				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
+				{ id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
+				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
 
-                { id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
-                { id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
-                { id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
-            ],
-            links: [
-                { s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
-                { s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
-            ]
-        },
-        '01': { nodes: emptyNodes(), links: [] },
-        '02': { nodes: emptyNodes(), links: [] },
-        '03': { nodes: emptyNodes(), links: [] },
-        '04': { nodes: emptyNodes(), links: [] },
-        '05': {
-				nodes: [
-					// 8 offline-плиток по периметру — без центральной клетки (600, 425)
-					...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
-					// Хронометр — центральная ячейка грани SIRIUS
-					{ id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
-				],
-				links: [],
-			},
-    };
+				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
+				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
+				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
+			],
+			links: [
+				{ s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
+				{ s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
+			]
+		},
+		
+		'01': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 01: POLARIS (Правая грань)
+		'02': { 
+			nodes: [
+				...emptyNodes().filter(n => n.x !== 600 || n.y !== 425), // Очищаем центр
+				{ id: 'edr', title: 'СЕКТОР\nEDR', rawTitle: 'EDR\nSECTOR', x: 600, y: 425, url: 'edr.html', type: 'always' }
+			], 
+			links: [],
+		}, // ГРАНЬ 02: ARCTURUS (Нижняя грань - клик вниз)
+		
+		'03': { nodes: emptyNodes(), links: [] },// ГРАНЬ 03: FORMALHAUT (Верхняя грань - клик вверх) - Сектор EDR
+		
+		'04': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 04: HADAR (Левая грань - клик влево)
+		
+		'05': { // ГРАНЬ 05: SIRIUS (Задняя грань) - Хронометр
+			nodes: [
+				...emptyNodes().filter(n => n.x !== 600 || n.y !== 425), 
+				{ id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
+			],
+			links: [],
+		},
+	};
 
     // Активная грань: buildMap и getNodeStatus работают с MAP_DATA без изменений.
     let MAP_DATA = MAP_FACES[CURRENT_FACE];

@@ -431,6 +431,26 @@
             return;
         }
 		
+		// --- КОМАНДА ДЛЯ ОЧИСТКИ EDR ---
+        if (cmd.startsWith('edr --clean ')) {
+            if (currentPage !== 'edr.html') {
+                print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В СЕКТОРЕ EDR.</span>`);
+            } else {
+                const coords = cmd.replace('edr --clean ', '').trim();
+                const match = coords.match(/^r([1-9]|1[0-2])c([1-9]|1[0-2])$/i);
+                if (match) {
+                    if (typeof window.processEdrClean === 'function') {
+                        window.processEdrClean(coords.toLowerCase());
+                    } else {
+                        print(`<span class="err">ОШИБКА: МОДУЛЬ EDR НЕ АКТИВЕН.</span>`);
+                    }
+                } else {
+                    print(`<span class="err">ОШИБКА: НЕВЕРНЫЙ ФОРМАТ КООРДИНАТ (ПРИМЕР: r1c1).</span>`);
+                }
+            }
+            return;
+        }
+		
         // --- КОМАНДЫ ДЛЯ ТЕЛЕМЕТРИИ ---
         if (cmd.startsWith('telemetry --')) {
             if (currentPage !== 'telemetry.html') {
@@ -680,7 +700,14 @@
 			}
 			else if (topic === 'edr') {
 				if (!isModuleOnline('edr')) { print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err'); return; }
-				printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
+                if (localStorage.getItem('s9_flag_temp_edr_full') === 'true') {
+                    print(`<span class="topic-header">[EDR]</span>`);
+                    print(`[ВНИМАНИЕ] СЕКТОР ПЕРЕПОЛНЕН ВИРУСАМИ.`);
+                    print(`ДЛЯ ЗАПУСКА АВТООЧИСТКИ ВВЕДИТЕ: ${printCmd('edr --clean rXcY')}`);
+                    print(`ПРИМЕР: ${printCmd('edr --clean r1c1')}`);
+                } else {
+				    printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
+                }
 			}
             else if (topic === 'gateway' || topic === 'sector00' || topic === 'sectorff') {
                 print(`<span class="topic-header">[${topic.toUpperCase()}]</span>`);

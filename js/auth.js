@@ -51,4 +51,42 @@
     if (routeRequirements[page] && !routeRequirements[page]()) {
         window.location.replace('404.html');
     }
+
+    // --- ТЮРЬМА ВИРУСОВ EDR ---
+    const isEdrFull = localStorage.getItem('s9_flag_temp_edr_full') === 'true';
+    
+    // Если вирусов полный бак, а мы не на EDR и не на логине
+    if (isEdrFull && page !== 'edr.html' && !isLoginPage) {
+        // Создаем плашку
+        const overlay = document.createElement('div');
+        overlay.id = 'edr-lockdown-overlay';
+        overlay.style.cssText = `
+            position: fixed; inset: 0; background: rgba(15, 2, 2, 0.95); 
+            backdrop-filter: blur(5px); z-index: 9999999; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-family: 'JetBrains Mono', monospace; color: #ff3333; text-align: center;
+        `;
+        overlay.innerHTML = `
+            <div class="shield-container">
+                <div class="shield-base">
+                    <div class="grid-bg"></div>
+                    <div class="rotator">
+                        <div class="bracket b2"></div>
+                        <div class="bracket b4"></div>
+                    </div>
+                    <div class="shield-text">
+                        <h2>СИСТЕМА ЗАБЛОКИРОВАНА</h2>
+                        <p>ОБНАРУЖЕНО КРИТИЧЕСКОЕ ЗАРАЖЕНИЕ СЕКТОРА EDR.<br>ТРЕБУЕТСЯ РУЧНАЯ ОЧИСТКА.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Добавляем плашку только после загрузки DOM
+        if (document.body) {
+            document.body.appendChild(overlay);
+        } else {
+            document.addEventListener('DOMContentLoaded', () => document.body.appendChild(overlay));
+        }
+    }
 })();
