@@ -113,6 +113,7 @@
     window.S9_MAP_FACES = MAP_FACES;
     window.S9_NODE_DISPLAY = nodeDisplayTitle;
     window.S9_FACE_NAMES = S9_FACE_NAMES;
+    window.S9_NODE_STATUS = getNodeStatus;
 
     // Активная грань: buildMap и getNodeStatus работают с MAP_DATA без изменений.
     let MAP_DATA = MAP_FACES[CURRENT_FACE];

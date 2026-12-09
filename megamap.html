@@ -62,12 +62,13 @@
             width: var(--tile-w);
             height: var(--tile-h);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 3px;
             text-align: center;
-            white-space: pre-line;
             font-size: 10px;
-            line-height: 1.5;
+            line-height: 1.4;
             letter-spacing: 1px;
             border: 1px solid rgba(0, 242, 255, .15);
             background: rgba(2, 10, 15, .85);
@@ -77,6 +78,27 @@
             box-sizing: border-box;
             z-index: 2;
         }
+        .mnode-title { white-space: pre-line; }
+        .mnode-status { font-size: 7px; letter-spacing: 2px; font-weight: bold; }
+        a.mnode:not(.offline) .mnode-status { color: #00ff44; text-shadow: 0 0 5px rgba(0, 255, 68, .5); }
+        .mnode.offline .mnode-title { color: #888; text-shadow: none; }
+        .mnode.offline .mnode-status { color: #ff3333; text-shadow: 0 0 5px rgba(255, 51, 51, .5); }
+
+        .mnode.error {
+            border-color: rgba(255, 51, 51, .5);
+            background: rgba(15, 2, 2, .85);
+        }
+        .mnode.error .mnode-title { color: #ff6666; text-shadow: 0 0 5px #ff3333; }
+        .mnode.error .mnode-status { color: #ff3333; text-shadow: 0 0 5px rgba(255, 51, 51, .5); animation: mega-blink 1s infinite; }
+
+        .mnode.warning {
+            border-color: rgba(255, 170, 0, .5);
+            background: rgba(15, 10, 2, .85);
+        }
+        .mnode.warning .mnode-title { color: #ffaa00; text-shadow: 0 0 5px #ffaa00; }
+        .mnode.warning .mnode-status { color: #ffaa00; text-shadow: 0 0 5px rgba(255, 170, 0, .5); animation: mega-blink 1s infinite; }
+
+        @keyframes mega-blink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
         .mnode.offline {
             border-color: rgba(150, 150, 150, .2);
             background: rgba(10, 10, 10, .85);
@@ -117,6 +139,9 @@
         const FACES = window.S9_MAP_FACES;
         const NAMES = window.S9_FACE_NAMES;
         const display = window.S9_NODE_DISPLAY;
+        const statusOf = window.S9_NODE_STATUS || function (node) {
+            return (node.type === 'offline' || !node.url || node.url === '#') ? 'OFFLINE' : 'ONLINE';
+        };
         if (!FACES || !NAMES || !display) return;
 
         // «сверить»: источник isHuman в обрезанной части map.js не виден,
@@ -164,7 +189,12 @@
 
                 const nodes = data.nodes.slice().sort((a, b) => cellOf(a) - cellOf(b));
                 nodes.forEach(node => {
-                    const isOffline = node.type === 'offline' || !node.url || node.url === '#';
+                    // Статусы как в игре: ONLINE / OFFLINE / ERROR / WARNING
+                    let status = statusOf(node);
+                    if (status !== 'ONLINE' && status !== 'OFFLINE' && status !== 'ERROR' && status !== 'WARNING') {
+                        status = (node.type === 'offline' || !node.url || node.url === '#') ? 'OFFLINE' : 'ONLINE';
+                    }
+                    const isOffline = status === 'OFFLINE' || !node.url || node.url === '#';
                     let tile;
                     if (isOffline) {
                         tile = document.createElement('div');
@@ -172,8 +202,17 @@
                         tile = document.createElement('a');
                         tile.href = node.url;
                     }
-                    tile.className = 'mnode' + (isOffline ? ' offline' : '');
-                    tile.textContent = display(node, IS_HUMAN);
+                    tile.className = 'mnode' + (isOffline ? ' offline' : '') +
+                        (status === 'ERROR' ? ' error' : '') +
+                        (status === 'WARNING' ? ' warning' : '');
+                    const title = document.createElement('div');
+                    title.className = 'mnode-title';
+                    title.textContent = display(node, IS_HUMAN);
+                    tile.appendChild(title);
+                    const st = document.createElement('div');
+                    st.className = 'mnode-status';
+                    st.textContent = status;
+                    tile.appendChild(st);
                     grid.appendChild(tile);
                 });
 
