@@ -1,14 +1,11 @@
 (function () {
-    // ═══ ЛОГ ЛОКАЛЬНОГО ДАМПА: только вне сервера станции ═══
-	const DUMP_PROTOS = ['file:', 'content:', 'blob:'];
-	const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
-	const IS_LOCAL = DUMP_PROTOS.includes(location.protocol)
-		&& (location.protocol !== 'file:' || fileName === 'os_core.html');
-
-
+    // ═══ ПАСХАЛКА ЖУРНАЛА ОС: работает на любой странице с #logBox ═══
     const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
     const CMD = 'chrono --bttf id 3373';          // копируется только это
     const LINE_PREFIX = 'console ';               // видимая часть строки
+
+    // Куда уходит команда, если консоли на текущей странице нет (дамп и т.п.)
+    const SITE_CMD_URL = 'https://signal-9.ru/index.html?cmd=';
 
     // Ритм пасхалки: паузы между появлением строк и минимум между YOU и console
     const MIN_GAP_MS = 4000;          // минимум между YOU и console
@@ -47,18 +44,6 @@
             line.addEventListener('click', () => {
                 copyText(CMD);
                 line.textContent = usePrefix + 'console chrono --bttf id 3373';
-                const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname)
-                    || location.hostname.endsWith('.local');
-				if (IS_LOCAL || isLocalHost) {
-					if (location.protocol === 'file:') {
-						// Десктоп: своя распакованная папка — относительный путь валиден
-						window.location.href = '../index.html?cmd=' + encodeURIComponent(CMD);
-					} else {
-						// content:/blob: — пути '..' не существует, открываем станцию напрямую
-						window.location.href = 'https://signal-9.ru/index.html?cmd=' + encodeURIComponent(CMD);
-					}
-					return;
-				}
                 openIngameConsole(CMD);
             });
         } else {
@@ -90,14 +75,16 @@
         document.body.removeChild(ta);
     }
 
-    // Открываем консоль кликом по кнопке >_ и заливаем команду в строку ввода
+    // Открываем консоль кликом по кнопке >_ и заливаем команду в строку ввода.
+    // Если консоли на этой странице нет (дамп, чужая страница) —
+    // команда ждёт игрока на карте станции.
     function openIngameConsole(command) {
-		if (window.toggleConsole) {
-			window.toggleConsole(true);
-		} else {
-			const btn = document.getElementById('console-toggle-btn');
-			if (btn) btn.click();
-		}
+        if (window.toggleConsole) {
+            window.toggleConsole(true);
+        } else {
+            const btn = document.getElementById('console-toggle-btn');
+            if (btn) btn.click();
+        }
         if (!command) return;
 
         const INPUT_SELECTORS = ['#terminal-input'];
@@ -115,8 +102,9 @@
                 clearInterval(poll);
                 input.value = command;
                 input.focus();
-            } else if (attempts > 20) { // ~2 секунды — сдаёмся, команда уже в буфере
+            } else if (attempts > 20) { // ~2 секунды — консоли здесь нет
                 clearInterval(poll);
+                window.location.href = SITE_CMD_URL + encodeURIComponent(command);
             }
         }, 100);
     }
@@ -181,12 +169,7 @@
         return true;
     }
 
-    if (IS_LOCAL) {
-        // [DUMP] Локальная копия: языковые модули загружены с дампом
-        localStorage.setItem('s9_flag_quest_lang_human', 'true');
-
-        const logPoll = setInterval(() => {
-            if (startLogWatch()) clearInterval(logPoll);
-        }, 500);
-    }
+    const logPoll = setInterval(() => {
+        if (startLogWatch()) clearInterval(logPoll);
+    }, 500);
 })();

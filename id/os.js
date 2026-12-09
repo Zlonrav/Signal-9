@@ -14,23 +14,6 @@
         let activeLayer = 1;
         let isAnimating = false;
 
-        // --- ВЕРИФИКАЦИЯ ИМЕНИ ФАЙЛА ---
-        const shield = document.getElementById('os-shield-overlay');
-		const isLocalDump = ['file:', 'content:', 'blob:'].includes(location.protocol);
-		const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
-
-		if (fileName !== 'os_core.html' && !isLocalDump) {
-            if (shield) {
-                shield.style.display = 'flex';
-                const h = shield.querySelector('h2');
-                const p = shield.querySelector('p');
-                if (h) h.textContent = 'ДОСТУП ЗАБЛОКИРОВАН';
-                if (p) p.textContent = 'ОШИБКА ИМЕНИ ФАЙЛА';
-            }
-            desktop.style.display = 'none';
-            return;
-        }
-
         // --- ЛОГИ ---
         function addLog(text, type = '') {
             const line = document.createElement('div');
