@@ -49,11 +49,16 @@
                 line.textContent = usePrefix + 'console chrono --bttf id 3373';
                 const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname)
                     || location.hostname.endsWith('.local');
-                if (IS_LOCAL || isLocalHost) {
-                    // Дамп: команда исполняется только на карте станции
-                    window.location.href = '../index.html?cmd=' + encodeURIComponent(CMD);
-                    return;
-                }
+				if (IS_LOCAL || isLocalHost) {
+					if (location.protocol === 'file:') {
+						// Десктоп: своя распакованная папка — относительный путь валиден
+						window.location.href = '../index.html?cmd=' + encodeURIComponent(CMD);
+					} else {
+						// content:/blob: — пути '..' не существует, открываем станцию напрямую
+						window.location.href = 'https://signal-9.ru/index.html?cmd=' + encodeURIComponent(CMD);
+					}
+					return;
+				}
                 openIngameConsole(CMD);
             });
         } else {
