@@ -529,6 +529,12 @@
             return;
         }
 
+        // --- СКРЫТАЯ КОМАНДА: MEGAMAP (в help не добавлять) ---
+        if (cmd === 'megamap') {
+            window.location.href = 'megamap.html';
+            return;
+        }
+		
         // ХРОНОМЕТР: скрытая команда (в help не включать).
         const mChrono = cmd.match(/^(?:console\s+)?chrono(?:\s+(.+))?$/i);
         if (mChrono) {
