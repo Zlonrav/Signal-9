@@ -1,7 +1,10 @@
 (function () {
     // ═══ ЛОГ ЛОКАЛЬНОГО ДАМПА: только вне сервера станции ═══
-    const IS_LOCAL = location.protocol === 'file:'
-        && (location.pathname.split('/').pop() || '').toLowerCase() === 'os_core.html';
+	const DUMP_PROTOS = ['file:', 'content:', 'blob:'];
+	const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
+	const IS_LOCAL = DUMP_PROTOS.includes(location.protocol)
+		&& (location.protocol !== 'file:' || fileName === 'os_core.html');
+
 
     const LINE_YOU = 'YOU MUST GET OUT OF THE MATRIX';
     const CMD = 'chrono --bttf id 3373';          // копируется только это
