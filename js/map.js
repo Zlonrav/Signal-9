@@ -3,26 +3,46 @@
 
     // Грани куба — lor.md §2, синхронизировано с calibration.js S9_FACES
     const S9_FACE_NAMES = {
-        '00': 'LGM-1',
         '01': 'POLARIS',
-        '02': 'ARCTURUS',
-        '03': 'FORMALHAUT',
-        '04': 'HADAR',
+        '02': 'FORMALHAUT',
+        '03': 'LGM-1',
+        '04': 'ARCTURUS',
         '05': 'SIRIUS',
+        '06': 'HADAR',
     };
 
     // Текущая грань хранится между сессиями. Поворот — window.S9_MAP.rotateFace(dir).
-    let CURRENT_FACE = localStorage.getItem('s9_data_current_face') || '00';
+    let CURRENT_FACE = localStorage.getItem('s9_data_current_face') || '03';
 
     // ===== ГЕОМЕТРИЯ КУБА =====
+	
+    // Одноразовая миграция нумерации граней на построчную (западную) схему
+    (function migrateFaceIds() {
+        if (localStorage.getItem('s9_data_face_scheme') === 'west-v2') return;
+        const MAP = { '00': '03', '02': '04', '03': '02', '04': '06' };
+        // Сначала читаем все старые значения, потом пишем новые — иначе коллизия 02↔04
+        const unlocked = {};
+        Object.keys(MAP).forEach(old => {
+            const v = localStorage.getItem('s9_flag_face_unlocked_' + old);
+            if (v !== null) unlocked[MAP[old]] = v;
+            localStorage.removeItem('s9_flag_face_unlocked_' + old);
+        });
+        Object.keys(unlocked).forEach(k => localStorage.setItem('s9_flag_face_unlocked_' + k, unlocked[k]));
+        const face = localStorage.getItem('s9_data_current_face');
+        const top = localStorage.getItem('s9_data_current_top');
+        if (face && MAP[face]) localStorage.setItem('s9_data_current_face', MAP[face]);
+        if (top && MAP[top]) localStorage.setItem('s9_data_current_top', MAP[top]);
+        localStorage.setItem('s9_data_face_scheme', 'west-v2');
+    })();
+	
     // Грани как нормали в системе куба (lor.md §2: 00↔05, 01↔04, 02↔03):
     // 00 — перед, 05 — зад, 01 — верх, 04 — низ, 02 — право, 03 — лево.
     const S9_FACE_VEC = {
-        '00': [0, 0, 1], '05': [0, 0, -1],
-        '01': [0, 1, 0], '04': [0, -1, 0],
-        '02': [1, 0, 0], '03': [-1, 0, 0],
+        '03': [0, 0, 1], '05': [0, 0, -1],
+        '01': [0, 1, 0], '06': [0, -1, 0],
+        '04': [1, 0, 0], '02': [-1, 0, 0],
     };
-    const OPP_FACE = { '00': '05', '05': '00', '01': '04', '04': '01', '02': '03', '03': '02' };
+    const OPP_FACE = { '01': '06', '06': '01', '02': '04', '04': '02', '03': '05', '05': '03' };
 
     // Ориентация куба: не только видимая грань, но и какая сверху —
     // от неё зависят боковые соседи. У куба 24 ориентации, статичной
@@ -30,7 +50,7 @@
     function defaultTopFor(face) {
         // Для каждой грани свой корректный верх
         // (для 00 — 01, для 04 — 00, для 05 — 04 и т.д.)
-        return { '01': '05', '04': '00', '05': '04' }[face] || '01';
+        return { '01': '05', '05': '06', '06': '03' }[face] || '01';
     }
     let CURRENT_TOP = defaultTopFor(CURRENT_FACE); // Принудительно ставим эталонный верх
     localStorage.setItem('s9_data_current_top', CURRENT_TOP); // И сохраняем его
@@ -65,49 +85,50 @@
         return isHuman ? node.title : (node.rawTitle || node.title);
     }
 
-    // Грани куба (lor.md §2): 00 LGM-1 — текущая карта, 01–05 — созданы пустыми.
-	const MAP_FACES = {
-		'00': { // ГРАНЬ 00: LGM-1 (Фронт / Лицевая - Главный Хаб)
-			nodes: [
-				{ id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
-				{ id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
-				{ id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
+    // Грани куба (lor.md §2, западная схема): 03 LGM-1 — стартовая карта, остальные — созданы пустыми.
+    const MAP_FACES = {
+        '03': { // ГРАНЬ 03: LGM-1 (Фронт / Лицевая - Главный Хаб)
+            nodes: [
+                { id: 'os', title: 'ОПЕРАЦИОННАЯ\nСИСТЕМА', rawTitle: 'OS\nKERNEL', x: 600, y: 200, url: 'os.html', type: 'os' },
+                { id: 'hub', title: 'ГЛАВНЫЙ\nХАБ', rawTitle: 'MAIN\nHUB', x: 600, y: 425, url: 'hub.html', type: 'always' },
+                { id: 'core', title: 'ЭНЕРГОЯДРО', rawTitle: 'POWER\nCORE', x: 600, y: 650, url: 'core.html', type: 'offline' },
 
-				{ id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
-				{ id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
-				{ id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
+                { id: 'block01', title: 'СЕКТОР\n[0x0A]', rawTitle: 'SECTOR\n[0x0A]', x: 350, y: 200, url: '#', type: 'offline' },
+                { id: 'archive', title: 'БАЗА\nДАННЫХ', rawTitle: 'DATA\nBASE', x: 350, y: 425, url: 'archive.html', type: 'archive' },
+                { id: 'block02', title: 'СЕКТОР\n[0xF1]', rawTitle: 'SECTOR\n[0xF1]', x: 350, y: 650, url: '#', type: 'offline' },
 
-				{ id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
-				{ id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
-				{ id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
-			],
-			links: [
-				{ s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
-				{ s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
-			]
-		},
-		
-		'01': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 01: POLARIS (Правая грань)
-		'02': { 
-			nodes: [
-				...emptyNodes().filter(n => n.x !== 600 || n.y !== 425), // Очищаем центр
-				{ id: 'edr', title: 'СЕКТОР\nEDR', rawTitle: 'EDR\nSECTOR', x: 600, y: 425, url: 'edr.html', type: 'always' }
-			], 
-			links: [],
-		}, // ГРАНЬ 02: ARCTURUS (Нижняя грань - клик вниз)
-		
-		'03': { nodes: emptyNodes(), links: [] },// ГРАНЬ 03: FORMALHAUT (Верхняя грань - клик вверх) - Сектор EDR
-		
-		'04': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 04: HADAR (Левая грань - клик влево)
-		
-		'05': { // ГРАНЬ 05: SIRIUS (Задняя грань) - Хронометр
-			nodes: [
-				...emptyNodes().filter(n => n.x !== 600 || n.y !== 425), 
-				{ id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
-			],
-			links: [],
-		},
-	};
+                { id: 'sector00', title: 'СЕКТОР\n[0x00]', rawTitle: 'SECTOR\n[0x00]', x: 850, y: 200, url: '#', type: 'offline' },
+                { id: 'tools', title: 'ИНЖЕНЕРНЫЙ\nТЕРМИНАЛ', rawTitle: 'ENG\nTERMINAL', x: 850, y: 425, url: 'tools.html', type: 'always' },
+                { id: 'sectorff', title: 'СЕКТОР\n[0xFF]', rawTitle: 'SECTOR\n[0xFF]', x: 850, y: 650, url: '#', type: 'offline' },
+            ],
+            links: [
+                { s: 'hub', t: 'os' }, { s: 'hub', t: 'tools' },
+                { s: 'hub', t: 'core' }, { s: 'hub', t: 'archive' },
+            ]
+        },
+
+        '01': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 01: POLARIS (Верхняя грань)
+
+        '02': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 02: FORMALHAUT (Левая грань)
+
+        '04': { // ГРАНЬ 04: ARCTURUS (Правая грань) — сектор EDR
+            nodes: [
+                ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
+                { id: 'edr', title: 'СЕКТОР\nEDR', rawTitle: 'EDR\nSECTOR', x: 600, y: 425, url: 'edr.html', type: 'always' }
+            ],
+            links: [],
+        },
+
+        '05': { // ГРАНЬ 05: SIRIUS (Задняя грань) — Хронометр
+            nodes: [
+                ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
+                { id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
+            ],
+            links: [],
+        },
+
+        '06': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 06: HADAR (Нижняя грань)
+    };
 
     // Экспорт данных и логики обезличивания для megamap.html
     window.S9_MAP_FACES = MAP_FACES;
@@ -144,7 +165,7 @@
     }
 
     function isFaceUnlocked(faceId) {
-        return faceId === '00' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
+        return faceId === '03' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
     }
 
     // Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
@@ -203,9 +224,9 @@
         const icon = document.getElementById('audio-status-icon');
         if (!btn || !icon) return;
 
-        // 00 = 1 миг, 01 = 2 мига, ..., 05 = 6 мигов
-        let flashCount = parseInt(faceId, 10) + 1;
-        if (faceId === '00') flashCount = 1;
+        // Построчная нумерация: 01 = 1 миг, ..., 06 = 6 мигов
+        let flashCount = parseInt(faceId, 10);
+        if (!flashCount || flashCount < 1 || flashCount > 6) flashCount = 1;
 
         // Сбрасываем предыдущие таймеры
         if (window._faceFlashTimeout) clearTimeout(window._faceFlashTimeout);

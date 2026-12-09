@@ -32,8 +32,8 @@
             display: grid;
             grid-template-areas:
                 ".   f01 .   ."
-                "f03 f00 f02 f05"
-                ".   f04 .   .";
+                "f02 f03 f04 f05"
+                ".   f06 .   .";
             gap: 30px;
             width: max-content;
             margin: 0 auto;
@@ -149,7 +149,7 @@
         const IS_HUMAN = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
 
         // Ряд экватора: лево → фронт → право → зад; 01 сверху, 04 снизу
-        const LAYOUT = [['01'], ['03', '00', '02', '05'], ['04']];
+                const LAYOUT = [['01'], ['02', '03', '04', '05'], ['06']];
 
         const TW = 88, TH = 62, GAP = 10;
 
