@@ -1,3 +1,4 @@
+// id/os.js
 // ═══ ОС ЛОКАЛЬНОГО ДАМПА (os_core.html): декоративный рабочий стол ═══
 // Верификация, повреждения кубитов и команды отключены —
 // страница скачивается игроком и работает вне сервера станции.
@@ -43,9 +44,9 @@
             if (ram > 60) barRam.classList.add('warn'); else barRam.classList.remove('warn');
         }
 
-        // --- РАЗБЛОКИРОВКА (без верификации) ---
-        if (shield) shield.style.display = 'none';
-        desktop.style.display = 'flex';
+		// --- РАЗБЛОКИРОВКА (без верификации) ---
+		desktop.style.display = 'flex';
+
 
         initDesktop();
 
