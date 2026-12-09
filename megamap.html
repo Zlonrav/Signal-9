@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // МЕГАТОПОЛОГИЯ СТАНЦИИ</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <style>
+        :root { --tile-w: 88px; --tile-h: 62px; --tile-gap: 10px; }
+        body {
+            margin: 0;
+            background: #010306;
+            color: var(--neon);
+            font-family: 'JetBrains Mono', monospace;
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+        .mega-head {
+            padding: 24px 28px 8px;
+            font-size: 18px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 12px rgba(0, 242, 255, .5);
+        }
+        .mega-head .title-prefix { display: block; font-size: 12px; opacity: .55; margin-bottom: 4px; }
+        .mega-sub { padding: 0 28px 20px; font-size: 11px; letter-spacing: 1px; opacity: .6; }
+        .mega-sub a { color: var(--neon); }
+
+        .mega-scroll { overflow-x: auto; padding: 10px 28px 40px; }
+        .net {
+            display: grid;
+            grid-template-areas:
+                ".   f01 .   ."
+                "f03 f00 f02 f05"
+                ".   f04 .   .";
+            gap: 30px;
+            width: max-content;
+            margin: 0 auto;
+        }
+        .face-slot.locked { opacity: .35; }
+        .face-label { font-size: 11px; letter-spacing: 3px; margin-bottom: 8px; opacity: .75; }
+        .face-label .face-code { opacity: .45; margin-right: 6px; }
+
+        .face-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(3, var(--tile-w));
+            gap: var(--tile-gap);
+        }
+        /* Сетка-подложка как на карте станции */
+        .face-grid::before {
+            content: ''; position: absolute; inset: -14px;
+            background-image: linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px; background-position: center center;
+            pointer-events: none;
+        }
+        .face-links { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+        .face-links line { stroke: rgba(0, 242, 255, .25); stroke-width: 1; stroke-dasharray: 4 4; }
+
+        .mnode {
+            width: var(--tile-w);
+            height: var(--tile-h);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            white-space: pre-line;
+            font-size: 10px;
+            line-height: 1.5;
+            letter-spacing: 1px;
+            border: 1px solid rgba(0, 242, 255, .15);
+            background: rgba(2, 10, 15, .85);
+            color: var(--neon);
+            text-shadow: 0 0 8px rgba(0, 242, 255, .5);
+            backdrop-filter: blur(8px);
+            box-sizing: border-box;
+            z-index: 2;
+        }
+        .mnode.offline {
+            border-color: rgba(150, 150, 150, .2);
+            background: rgba(10, 10, 10, .85);
+            color: #888;
+            text-shadow: none;
+        }
+        a.mnode { text-decoration: none; transition: all .4s cubic-bezier(0.2, 1, 0.3, 1); }
+        a.mnode:hover {
+            background: rgba(0, 242, 255, .1);
+            box-shadow: 0 0 30px rgba(0, 242, 255, .2), inset 0 0 20px rgba(0, 242, 255, .1);
+            transform: scale(1.05);
+        }
+
+        .mega-legend { margin-top: 6px; font-size: 10px; letter-spacing: 1px; opacity: .55; }
+		#megasector-title { 
+			position: absolute; top: 25px; left: 50%; transform: translateX(-50%);
+			font-family: 'Play', sans-serif; font-size: 14px; letter-spacing: 8px; 
+			color: var(--neon); text-transform: uppercase; opacity: 0.6; 
+			text-shadow: 0 0 20px var(--neon); z-index: 100; pointer-events: none;
+		}
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="megasector-title">СИСТЕМА МЕГАТОПОЛОГИИ <span>// СЕКТОР 07-1<span></div>
+
+    <div class="mega-scroll">
+        <div class="net" id="net"></div>
+    </div>
+
+    <script src="js/loader.js"></script>
+    <script src="js/map.js"></script>
+    <script>
+    (function () {
+        const FACES = window.S9_MAP_FACES;
+        const NAMES = window.S9_FACE_NAMES;
+        const display = window.S9_NODE_DISPLAY;
+        if (!FACES || !NAMES || !display) return;
+
+        // «сверить»: источник isHuman в обрезанной части map.js не виден,
+        // здесь принят гейт lang_human (как в updateFaceTitle)
+        const IS_HUMAN = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
+
+        // Ряд экватора: лево → фронт → право → зад; 01 сверху, 04 снизу
+        const LAYOUT = [['01'], ['03', '00', '02', '05'], ['04']];
+
+        const TW = 88, TH = 62, GAP = 10;
+
+        function faceUnlocked(id) {
+            return id === '00' || localStorage.getItem('s9_flag_face_unlocked_' + id) === 'true';
+        }
+
+        // Координаты map.js (350/600/850 × 200/425/650) → ячейка сетки 3×3
+        function cellOf(node) {
+            return Math.round((node.y - 200) / 225) * 3 + Math.round((node.x - 350) / 250);
+        }
+        function centerOf(cell) {
+            const col = cell % 3, row = Math.floor(cell / 3);
+            return [col * (TW + GAP) + TW / 2, row * (TH + GAP) + TH / 2];
+        }
+
+        const net = document.getElementById('net');
+
+        LAYOUT.forEach(row => {
+            row.forEach(faceId => {
+                const data = FACES[faceId];
+                if (!data) return;
+
+                const slot = document.createElement('div');
+                slot.className = 'face-slot';
+                slot.style.gridArea = 'f' + faceId;
+                if (!faceUnlocked(faceId)) slot.classList.add('locked');
+
+                const label = document.createElement('div');
+                label.className = 'face-label';
+                label.innerHTML = '<span class="face-code">' + faceId + '</span>' + (NAMES[faceId] || '');
+                slot.appendChild(label);
+
+                const grid = document.createElement('div');
+                grid.className = 'face-grid';
+                slot.appendChild(grid);
+
+                const nodes = data.nodes.slice().sort((a, b) => cellOf(a) - cellOf(b));
+                nodes.forEach(node => {
+                    const isOffline = node.type === 'offline' || !node.url || node.url === '#';
+                    let tile;
+                    if (isOffline) {
+                        tile = document.createElement('div');
+                    } else {
+                        tile = document.createElement('a');
+                        tile.href = node.url;
+                    }
+                    tile.className = 'mnode' + (isOffline ? ' offline' : '');
+                    tile.textContent = display(node, IS_HUMAN);
+                    grid.appendChild(tile);
+                });
+
+                if (data.links && data.links.length) {
+                    const W = 3 * TW + 2 * GAP, H = 3 * TH + 2 * GAP;
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('class', 'face-links');
+                    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+                    const cellById = {};
+                    data.nodes.forEach(n => { cellById[n.id] = cellOf(n); });
+                    data.links.forEach(l => {
+                        if (cellById[l.s] === undefined || cellById[l.t] === undefined) return;
+                        const cs = centerOf(cellById[l.s]), ct = centerOf(cellById[l.t]);
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('x1', cs[0]); line.setAttribute('y1', cs[1]);
+                        line.setAttribute('x2', ct[0]); line.setAttribute('y2', ct[1]);
+                        svg.appendChild(line);
+                    });
+                    grid.appendChild(svg);
+                }
+
+                net.appendChild(slot);
+            });
+        });
+    })();
+    </script>
+</body>
+</html>

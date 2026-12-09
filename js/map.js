@@ -109,8 +109,15 @@
 		},
 	};
 
+    // Экспорт данных и логики обезличивания для megamap.html
+    window.S9_MAP_FACES = MAP_FACES;
+    window.S9_NODE_DISPLAY = nodeDisplayTitle;
+    window.S9_FACE_NAMES = S9_FACE_NAMES;
+
     // Активная грань: buildMap и getNodeStatus работают с MAP_DATA без изменений.
     let MAP_DATA = MAP_FACES[CURRENT_FACE];
+
+
 
     // ===== МЕХАНИКА ГРАНЕЙ =====
     // Кнопка = поворот куба на 90° в сторону: после поворота видимой становится грань, которая была в ту сторону.
