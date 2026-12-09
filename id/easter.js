@@ -41,11 +41,11 @@
 
             line.style.cursor = 'pointer';
             //line.title = 'КОПИРОВАТЬ И ОТКРЫТЬ КОНСОЛЬ';
-            line.addEventListener('click', () => {
-                copyText(CMD);
-                line.textContent = usePrefix + 'console chrono --bttf id 3373';
-                openIngameConsole(CMD);
-            });
+			line.addEventListener('click', () => {
+				copyText(CMD);
+				line.textContent = usePrefix + 'console chrono --bttf id 3373';
+				window.location.href = SITE_CMD_URL + encodeURIComponent(CMD);
+			});
         } else {
             line.textContent = usePrefix + text;
         }
