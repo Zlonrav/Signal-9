@@ -16,9 +16,10 @@
 
         // --- ВЕРИФИКАЦИЯ ИМЕНИ ФАЙЛА ---
         const shield = document.getElementById('os-shield-overlay');
-        const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
+		const isLocalDump = ['file:', 'content:', 'blob:'].includes(location.protocol);
+		const fileName = (location.pathname.split('/').pop() || '').toLowerCase();
 
-        if (fileName !== 'os_core.html') {
+		if (fileName !== 'os_core.html' && !isLocalDump) {
             if (shield) {
                 shield.style.display = 'flex';
                 const h = shield.querySelector('h2');
