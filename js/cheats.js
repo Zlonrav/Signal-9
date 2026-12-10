@@ -652,6 +652,38 @@
                 return true;
             }
 
+            // --- ЧИТ: БЛОКИРОВКА ГРАНЕЙ КУБА ---
+            if (cmd.toLowerCase().startsWith('lock_face ')) {
+                const args = cmd.split(' ');
+                let faceNum = args[1];
+
+                if (faceNum === 'all') {
+                    for (let i = 1; i <= 6; i++) {
+                        const faceId = String(i).padStart(2, '0');
+                        if (faceId === '03') continue;
+                        localStorage.removeItem('s9_flag_face_unlocked_' + faceId);
+                    }
+                    print('<span class="ok">[ЧИТ] ВСЕ ГРАНИ (01-06, КРОМЕ СТАРТОВОЙ 03) ЗАБЛОКИРОВАНЫ.</span>');
+                } else if (faceNum && !isNaN(faceNum)) {
+                    faceNum = String(parseInt(faceNum, 10)).padStart(2, '0');
+                    if (faceNum === '03') {
+                        print('<span class="err">[ЧИТ] СТАРТОВАЯ ГРАНЬ 03 НЕ БЛОКИРУЕТСЯ.</span>');
+                    } else if (['01', '02', '04', '05', '06'].includes(faceNum)) {
+                        localStorage.removeItem('s9_flag_face_unlocked_' + faceNum);
+                        print(`<span class="ok">[ЧИТ] ГРАНЬ ${faceNum} ЗАБЛОКИРОВАНА.</span>`);
+                    } else {
+                        print('<span class="err">[ЧИТ] ГРАНИ С ТАКИМ ID НЕ СУЩЕСТВУЕТ (01-06).</span>');
+                    }
+                } else {
+                    print('<span class="err">[ЧИТ] УКАЖИТЕ ID ГРАНИ (1-6) ИЛИ ALL. ПРИМЕР: lock_face 1</span>');
+                }
+
+                if (typeof window.S9_MAP !== 'undefined' && typeof window.S9_MAP.setFace === 'function') {
+                    window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '03');
+                }
+                return true;
+            }
+
             // --- ЧИТ: СБРОС КУБА ДО ДЕФОЛТА ---
             if (cmd.toLowerCase() === 'reset_cube') {
                 localStorage.removeItem('s9_data_current_face');

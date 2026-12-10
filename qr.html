@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // QR</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+    <style>
+        .main-frame {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 250px;
+            height: 250px;
+            background: rgba(0, 242, 255, 0.03);
+            border: 1px solid rgba(0, 242, 255, 0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(-50%, -50%) scale(2);
+            transform-origin: center center;
+            z-index: 10;
+        }
+
+        /* Кнопка сохранения под полем */
+        .save-btn {
+            position: absolute;
+            top: calc(50% + 270px);
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: var(--neon, #00f2ff);
+            background: rgba(0, 242, 255, 0.05);
+            border: 1px solid rgba(0, 242, 255, 0.35);
+            border-radius: 4px;
+            padding: 8px 18px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all .2s ease;
+        }
+        .save-btn:hover {
+            background: rgba(0, 242, 255, 0.15);
+            box-shadow: 0 0 15px rgba(0, 242, 255, .3);
+            text-shadow: 0 0 8px var(--neon, #00f2ff);
+        }
+        .save-btn:active { transform: translateX(-50%) scale(0.96); }
+    </style>
+</head>
+<body>
+
+    <!-- 2. ФОНОВЫЕ СЛОИ -->
+    <canvas id="starfield"></canvas>
+    <div id="sector-title">QR-МОДУЛЬ // СЕКТОР 04</div>
+
+    <!-- 5. ИНТЕРФЕЙС ТЕРМИНАЛА (ТОЛЬКО ТРАССИТ) -->
+    <div class="main-frame" id="mainFrame">
+        <div id="grid-layer" class="dots-grid"></div>
+        <div id="read-view" style="width:100%; height:100%; position:relative;">
+            <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
+        </div>
+    </div>
+
+    <!-- КНОПКА СОХРАНЕНИЯ PNG -->
+    <button class="save-btn" id="saveBtn">СОХРАНИТЬ PNG</button>
+
+    <!-- 6. ПОДКЛЮЧЕНИЕ СКРИПТОВ -->
+    <script src="js/loader.js"></script>
+
+    <!-- 7. ЛОКАЛЬНЫЙ СКРИПТ ТРАССИТА -->
+    <script>
+        // --- СОСТОЯНИЕ ---
+        let readIndices = [];
+        let dictionary = {};
+        const allDots = [];
+
+        function getPathData(indices) {
+            if (!indices || !indices.length) return '';
+            const svgString = createSVG(indices);
+            const match = svgString.match(/d="([^"]*)"/);
+            return match ? match[1] : '';
+        }
+
+        // 1. ИНИЦИАЛИЗАЦИЯ СЕТКИ
+        const grid = document.getElementById('grid-layer');
+
+        if (typeof POINTS !== 'undefined' && grid) {
+            POINTS.forEach((_, i) => {
+                const d = document.createElement('div');
+                d.className = 'dot';
+
+                d.onclick = () => {
+                    if (!readIndices.includes(i)) {
+                        readIndices.push(i);
+                        renderPath('readPath', readIndices, true);
+                        updatePointsUI();
+                        if (typeof playGlyphSound === 'function') playGlyphSound([i, i]);
+                    }
+                };
+
+                grid.appendChild(d);
+                allDots.push(d);
+            });
+        }
+
+        // 2. ОТРИСОВКА
+        function renderPath(pathId, indices, isContinuing = false) {
+            const pathElem = document.getElementById(pathId);
+            if (!pathElem) return;
+
+            const dData = getPathData(indices);
+
+            if (indices.length <= 1) {
+                pathElem.setAttribute('d', dData);
+                pathElem.style.strokeDasharray = 'none';
+                return;
+            }
+
+            pathElem.setAttribute('d', dData);
+            const totalLength = pathElem.getTotalLength();
+            pathElem.style.transition = 'none';
+
+            if (isContinuing) {
+                const prevIndices = indices.slice(0, -1);
+                const prevDData = getPathData(prevIndices);
+                pathElem.setAttribute('d', prevDData);
+                const prevLength = pathElem.getTotalLength();
+
+                pathElem.setAttribute('d', dData);
+                pathElem.style.strokeDasharray = totalLength;
+                pathElem.style.strokeDashoffset = totalLength - prevLength;
+
+                const duration = (totalLength - prevLength) / DRAW_SPEED;
+
+                requestAnimationFrame(() => {
+                    pathElem.style.transition = `stroke-dashoffset ${duration}s linear`;
+                    pathElem.style.strokeDashoffset = '0';
+                });
+            } else {
+                pathElem.style.strokeDasharray = totalLength;
+                pathElem.style.strokeDashoffset = totalLength;
+                const duration = totalLength / DRAW_SPEED;
+
+                requestAnimationFrame(() => {
+                    pathElem.style.transition = `stroke-dashoffset ${duration}s linear`;
+                    pathElem.style.strokeDashoffset = '0';
+                });
+            }
+        }
+
+        // 3. ОБНОВЛЕНИЕ ВИЗУАЛА И ПРОВЕРКА
+        function updatePointsUI() {
+            allDots.forEach(d => {
+                d.classList.remove('active', 'show-order');
+                const lbl = d.querySelector('.dot-order');
+                if (lbl) lbl.innerText = '';
+            });
+
+            readIndices.forEach((pointIdx) => {
+                const dot = allDots[pointIdx];
+                if (!dot) return;
+                dot.classList.add('active');
+            });
+
+            const statusLabel = document.getElementById('statusLabel');
+            if (statusLabel) {
+                const key = readIndices.join('-');
+                const foundWord = dictionary[key];
+
+                if (foundWord) {
+                    statusLabel.classList.remove('error-state');
+
+                    // --- ПЕРЕДАЧА В АРХИВ ---
+                    localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
+
+                    statusLabel.innerText = getWrongLabel(foundWord);
+                    statusLabel.style.color = "";
+                } else if (readIndices.length >= 5) {
+                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
+                    statusLabel.classList.add('error-state');
+                } else {
+                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                    statusLabel.classList.remove('error-state');
+                    statusLabel.style.color = "";
+                }
+            }
+        }
+
+        // 4. СЛОВАРЬ
+        function initDictionary() {
+            const allWords = [
+                ...(typeof PHRASES !== 'undefined' ? PHRASES.flatMap(p => p.split(' ')) : []),
+                ...(typeof VOCABULARY !== 'undefined' ? VOCABULARY : [])
+            ];
+            allWords.forEach(w => {
+                const clean = w.toUpperCase().replace(/[^А-ЯЁA-Z]/g, '');
+                if (clean && typeof getPath === 'function') {
+                    const p = getPath(clean);
+                    if (p.length) dictionary[p.join('-')] = clean;
+                }
+            });
+        }
+
+        // 5. СОХРАНЕНИЕ PNG (рамка + трассит + все точки, отступ 20px)
+        const PNG_PAD = 20;    // отступ от рамки в PNG, px
+        const PNG_FRAME = 500; // размер рамки в PNG (250px x масштаб 2)
+
+        function roundRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.arcTo(x + w, y, x + w, y + r, r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+            ctx.lineTo(x + r, y + h);
+            ctx.arcTo(x, y + h, x, y + h - r, r);
+            ctx.lineTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.closePath();
+        }
+
+        function savePNG() {
+            if (!readIndices.length) return;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = PNG_FRAME + PNG_PAD * 2;
+            canvas.height = PNG_FRAME + PNG_PAD * 2;
+            const ctx = canvas.getContext('2d');
+
+            const frame = document.getElementById('mainFrame');
+            const fcs = getComputedStyle(frame);
+            const fx = PNG_PAD, fy = PNG_PAD, fs = PNG_FRAME;
+
+            // фон страницы
+            ctx.fillStyle = '#010306';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // фон рамки
+            const radius = (parseFloat(fcs.borderRadius) || 12) * 2;
+            ctx.fillStyle = fcs.backgroundColor;
+            roundRectPath(ctx, fx, fy, fs, fs, radius);
+            ctx.fill();
+
+            // обводка рамки
+            ctx.strokeStyle = fcs.borderColor;
+            ctx.lineWidth = 2;
+            roundRectPath(ctx, fx, fy, fs, fs, radius);
+            ctx.stroke();
+
+            const px = fs / 80; // единицы SVG -> PNG
+
+            // линия трассита (из текущего d у readPath)
+            const d = getPathData(readIndices);
+            if (d) {
+                const pcs = getComputedStyle(document.getElementById('readPath'));
+                ctx.save();
+                ctx.translate(fx, fy);
+                ctx.scale(px, px);
+                ctx.strokeStyle = pcs.stroke;
+                ctx.lineWidth = parseFloat(pcs.strokeWidth) || 2;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = pcs.stroke;
+                ctx.shadowBlur = 12 / px; // свечение линии
+                ctx.stroke(new Path2D(d));
+                ctx.restore();
+            }
+
+            // ВСЕ точки: тусклые из стиля .dot, активные белые со свечением
+            const fr = frame.getBoundingClientRect();
+            const pageScale = fr.width / frame.offsetWidth;
+            allDots.forEach((dot, i) => {
+                const r = dot.getBoundingClientRect();
+                const cx = ((r.left + r.width / 2 - fr.left) / pageScale) / frame.offsetWidth * fs + fx;
+                const cy = ((r.top + r.height / 2 - fr.top) / pageScale) / frame.offsetHeight * fs + fy;
+                const rad = ((r.width / 2) / pageScale) / frame.offsetWidth * fs;
+
+                const active = readIndices.includes(i);
+                ctx.save();
+                if (active) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = getComputedStyle(document.getElementById('readPath')).stroke;
+                    ctx.shadowBlur = 14;
+                } else {
+                    ctx.fillStyle = getComputedStyle(dot).backgroundColor;
+                }
+                ctx.beginPath();
+                ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            canvas.toBlob(blob => {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'trassit.png';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            });
+        }
+
+        document.getElementById('saveBtn').onclick = savePNG;
+
+        // Запуск
+        initDictionary();
+        updatePointsUI();
+    </script>
+
+</body>
+</html>

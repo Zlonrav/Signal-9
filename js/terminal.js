@@ -530,7 +530,7 @@
         }
 
         // --- СКРЫТАЯ КОМАНДА: MEGAMAP (в help не добавлять) ---
-        if (cmd === 'megamap') {
+        if (cmd === 'mm') {
             window.location.href = 'megamap.html';
             return;
         }

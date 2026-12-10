@@ -111,23 +111,17 @@
 
         '02': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 02: FORMALHAUT (Левая грань)
 
-        '04': { // ГРАНЬ 04: ARCTURUS (Правая грань) — сектор EDR
+        '04': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 04: ARCTURUS (Правая грань)
+
+        '05': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 05: SIRIUS (Задняя грань)
+
+        '06': { // ГРАНЬ 06: HADAR (Нижняя грань) — сектор EDR
             nodes: [
                 ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
                 { id: 'edr', title: 'СЕКТОР\nEDR', rawTitle: 'EDR\nSECTOR', x: 600, y: 425, url: 'edr.html', type: 'always' }
             ],
             links: [],
         },
-
-        '05': { // ГРАНЬ 05: SIRIUS (Задняя грань) — Хронометр
-            nodes: [
-                ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
-                { id: 'chronometer', title: 'ХРОНОМЕТР', rawTitle: 'CHRONOMETER', x: 600, y: 425, url: 'chronometer.html', type: 'always' },
-            ],
-            links: [],
-        },
-
-        '06': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 06: HADAR (Нижняя грань)
     };
 
     // Экспорт данных и логики обезличивания для megamap.html
