@@ -16,7 +16,7 @@
             height: 250px;
             background: rgba(0, 242, 255, 0.03);
             border: 1px solid rgba(0, 242, 255, 0.1);
-            border-radius: 12px;
+            /*border-radius: 12px;*/
             backdrop-filter: blur(4px);
             display: flex;
             align-items: center;
@@ -42,7 +42,7 @@
         #qr-panel {
             background: #021018;
             border: 1px solid rgba(0, 242, 255, 0.35);
-            border-radius: 10px;
+            /*border-radius: 10px;*/
             box-shadow: 0 0 25px rgba(0, 242, 255, 0.15);
             padding: 14px;
         }
@@ -61,53 +61,64 @@
         .main-frame.qr-on #read-view { opacity: 0.1; }
         #grid-layer, #read-view { transition: opacity 0.4s ease; }
 
-        #control-panel {
-            position: fixed;
-            left: 50%;
-            top: calc(50% + 275px);
-            transform: translateX(-50%);
-            width: 560px;
-            max-width: 92vw;
-            display: flex;
-            gap: 10px;
-            align-items: stretch;
-            z-index: 20;
-        }
-        #saveBtn {
-            background: rgba(0, 242, 255, 0.08);
-            border: 1px solid rgba(0, 242, 255, 0.5);
-            border-radius: 6px;
-            color: #00f2ff;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            letter-spacing: 2px;
-            padding: 12px 18px;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        #saveBtn:hover {
-            background: rgba(0, 242, 255, 0.14);
-            box-shadow: 0 0 14px rgba(0, 242, 255, 0.4);
-        }
-        #qr-input {
-            flex: 1;
-            min-width: 0;
-            background: rgba(0, 242, 255, 0.04);
-            border: 1px solid rgba(0, 242, 255, 0.3);
-            border-radius: 6px;
-            color: #00f2ff;
-            font-family: 'Courier New', monospace;
-            font-size: 14px;
-            letter-spacing: 2px;
-            padding: 12px 16px;
-            text-align: center;
-            outline: none;
-        }
-        #qr-input:focus {
-            border-color: rgba(0, 242, 255, 0.7);
-            box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
-        }
-        #qr-input::placeholder { color: rgba(0, 242, 255, 0.35); }
+		#control-panel {
+			position: fixed !important;
+			left: 50% !important;
+			top: calc(50% + 275px) !important;
+			transform: translateX(-50%) !important;
+			width: 500px;
+			max-width: 92vw;
+			display: flex !important;
+			flex-direction: row;
+			gap: 10px;
+			align-items: stretch;
+			z-index: 20;
+		}
+
+		#saveBtn {
+			position: relative;
+			z-index: 10;
+			flex: 0 0 auto;      /* кнопка держит свою ширину и не сжимается */
+			background: rgba(0, 242, 255, 0.08);
+			border: 1px solid rgba(0, 242, 255, 0.5);
+			border-radius: 6px;
+			color: #00f2ff;
+			font-family: 'Courier New', monospace;
+			font-size: 13px;
+			letter-spacing: 2px;
+			padding: 12px 18px;
+			cursor: pointer;
+			white-space: nowrap;
+			box-sizing: border-box;
+		}
+		#saveBtn:hover {
+			background: rgba(0, 242, 255, 0.14);
+			box-shadow: 0 0 14px rgba(0, 242, 255, 0.4);
+		}
+
+		#qr-input {
+			position: relative;
+			z-index: 1;          /* ниже кнопки, но в потоке flex — они не пересекаются */
+			flex: 1 1 auto;
+			width: auto !important;   /* гасит width: 100% из style.css */
+			min-width: 0;
+			box-sizing: border-box;
+			background: rgba(0, 242, 255, 0.04);
+			border: 1px solid rgba(0, 242, 255, 0.3);
+			border-radius: 6px;
+			color: #00f2ff;
+			font-family: 'Courier New', monospace;
+			font-size: 14px;
+			letter-spacing: 2px;
+			padding: 12px 16px;
+			text-align: center;
+			outline: none;
+		}
+		#qr-input:focus {
+			border-color: rgba(0, 242, 255, 0.7);
+			box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
+		}
+		#qr-input::placeholder { color: rgba(0, 242, 255, 0.35); }
     </style>
 </head>
 <body>
@@ -129,7 +140,7 @@
     </div>
 
     <div id="control-panel">
-        <button id="saveBtn">СОХРАНИТЬ PNG</button>
+        <button id="saveBtn">PNG</button>
         <input id="qr-input" type="text" placeholder="ВВЕДИТЕ ССЫЛКУ ИЛИ ТЕКСТ" autocomplete="off" spellcheck="false">
     </div>
 
@@ -284,17 +295,10 @@
                 document.head.appendChild(s);
             }
 
-            // --- ЛОГОТИП = ТВОЙ ТРАССИТ, КАК ОН НАРИСОВАН ---
-            // Берём реальный SVG-путь readPath и реальные позиции точек
-            // в системе координат рамки (0..500), сжимаем в квадрат логотипа.
-            function hasDrawing() {
-                const path = document.getElementById('readPath');
-                return !!(path && path.getAttribute('d') && readIndices.length);
-            }
-
+            // --- ЛОГОТИП = ТВОЙ ТРАССИТ ---
+            // Линия: SVG-путь readPath, координаты 0..80 -> масштаб box/80.
+            // Точки: реальные позиции в координатах рамки 0..500 -> масштаб box/500.
             function drawLiveGlyphLogo(ctx, x0, y0, box) {
-                const k = box / 500; // рамка в PNG-координатах 250*2 = 500
-
                 // 1. Линия трассита — тот же d, что на экране
                 const path = document.getElementById('readPath');
                 const d = path ? path.getAttribute('d') : '';
@@ -302,7 +306,7 @@
                     const cs = getComputedStyle(path);
                     ctx.save();
                     ctx.translate(x0, y0);
-                    ctx.scale(k, k);
+                    ctx.scale(box / 80, box / 80);
                     try {
                         const p2d = new Path2D(d);
                         ctx.strokeStyle = (cs.stroke && cs.stroke !== 'none') ? cs.stroke : '#00f2ff';
@@ -312,7 +316,7 @@
                         ctx.lineCap = cs.strokeLinecap || 'round';
                         ctx.lineJoin = cs.strokeLinejoin || 'round';
                         ctx.shadowColor = 'rgba(0, 242, 255, 0.6)';
-                        ctx.shadowBlur = 10;
+                        ctx.shadowBlur = 10 / (box / 80);
                         ctx.stroke(p2d);
                     } catch (e) {
                         console.error('Logo path:', e);
@@ -324,6 +328,7 @@
                 const mfRect = mainFrame.getBoundingClientRect();
                 const kRect = mfRect.width / 250;
                 if (!kRect || !isFinite(kRect)) return;
+                const kd = box / 500;
                 allDots.forEach(el => {
                     const r = el.getBoundingClientRect();
                     const cx = (r.left + r.width / 2 - mfRect.left) / kRect * 2;
@@ -341,28 +346,27 @@
                         ctx.fillStyle = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ? cs.backgroundColor : 'rgba(0, 242, 255, 0.35)';
                     }
                     ctx.beginPath();
-                    ctx.arc(x0 + cx * k, y0 + cy * k, rad * k, 0, Math.PI * 2);
+                    ctx.arc(x0 + cx * kd, y0 + cy * kd, rad * kd, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 });
             }
 
-            // Панель логотипа в центре кода: тёмная подложка + твой трассит
-            function drawLogoCenter(ctx, size) {
-                const box = size * 0.28;
-                const x0 = (size - box) / 2, y0 = x0;
+			// Панель логотипа в центре кода: тёмная подложка + твой трассит
+			function drawLogoCenter(ctx, size) {
+				const box = size * 0.28;
+				const x0 = (size - box) / 2, y0 = x0;
 
-                ctx.save();
-                roundRect(ctx, x0, y0, box, box, box * 0.09);
-                ctx.fillStyle = '#021018';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)';
-                ctx.lineWidth = Math.max(2, box * 0.012);
-                ctx.stroke();
-                ctx.restore();
+				ctx.save();
+				ctx.fillStyle = '#021018';
+				ctx.fillRect(x0, y0, box, box);
+				ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)';
+				ctx.lineWidth = Math.max(2, box * 0.012);
+				ctx.strokeRect(x0, y0, box, box);
+				ctx.restore();
 
-                drawLiveGlyphLogo(ctx, x0, y0, box);
-            }
+				drawLiveGlyphLogo(ctx, x0, y0, box);
+			}
 
             // --- МАТРИЦА: уровень H — 30% кода можно закрыть логотипом ---
             function buildMatrix(text) {
@@ -374,31 +378,44 @@
                 }
             }
 
-            function drawMatrix(ctx, matrix, size) {
-                const quiet = 4;
-                const cell = size / (matrix.size + quiet * 2);
-                ctx.clearRect(0, 0, size, size);
-                ctx.fillStyle = '#021018';
-                ctx.fillRect(0, 0, size, size);
-                ctx.save();
-                ctx.fillStyle = '#00f2ff';
-                ctx.shadowColor = 'rgba(0, 242, 255, 0.55)';
-                ctx.shadowBlur = cell * 0.9;
-                for (let r = 0; r < matrix.size; r++) {
-                    for (let c = 0; c < matrix.size; c++) {
-                        if (matrix.data[r * matrix.size + c]) {
-                            ctx.fillRect(
-                                Math.floor((c + quiet) * cell),
-                                Math.floor((r + quiet) * cell),
-                                Math.ceil(cell),
-                                Math.ceil(cell)
-                            );
-                        }
-                    }
-                }
-                ctx.restore();
-                // Логотип ставим, только если трассит нарисован
-                if (hasDrawing()) drawLogoCenter(ctx, size);
+			// Точечный стиль: данные — кружками, глаза-финдеры — сплошными квадратами
+			function drawMatrix(ctx, matrix, size) {
+				const quiet = 4;
+				const n = matrix.size;
+				const cell = size / (n + quiet * 2);
+				ctx.clearRect(0, 0, size, size);
+				ctx.fillStyle = '#021018';
+				ctx.fillRect(0, 0, size, size);
+				ctx.fillStyle = '#00f2ff';
+
+				// Зоны трёх угловых «глаз» — их не разбираем на точки
+				const inFinder = (r, c) =>
+					(r < 7 && c < 7) ||
+					(r < 7 && c >= n - 7) ||
+					(r >= n - 7 && c < 7);
+
+				for (let r = 0; r < n; r++) {
+					for (let c = 0; c < n; c++) {
+						if (!matrix.data[r * n + c]) continue;
+						const x = (c + quiet) * cell;
+						const y = (r + quiet) * cell;
+						if (inFinder(r, c)) {
+							ctx.fillRect(x, y, cell + 0.5, cell + 0.5);
+						} else {
+							ctx.beginPath();
+							ctx.arc(x + cell / 2, y + cell / 2, cell * 0.44, 0, Math.PI * 2);
+							ctx.fill();
+						}
+					}
+				}
+
+				// Логотип ставим, только если трассит нарисован
+				if (hasDrawing()) drawLogoCenter(ctx, size);
+			}
+
+            function hasDrawing() {
+                const path = document.getElementById('readPath');
+                return !!(path && path.getAttribute('d') && readIndices.length);
             }
 
             function renderScreenQR() {
