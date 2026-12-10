@@ -274,13 +274,20 @@
             const PNG_PAD = 20;
             const PNG_SCALE = 2;
 
+            // Настройки логотипа
+            const LOGO_FRAC = 0.24; // плашка: 27% стороны кода
+            const MOAT_K = 2.0;     // «ров» вокруг плашки, в ячейках
+
             let qrMatrix = null;
             let typeTimer = null;
             let libInjected = false;
 
             window.__qrActive = () => !!qrMatrix;
+            // Принудительная перерисовка — можно дергать из первого скрипта,
+            // когда трассит начнет анимироваться
+            window.__qrRedraw = () => { if (qrMatrix) renderScreenQR(); };
 
-            // --- БИБЛИОТЕКА: статичный тег + динамическая страховка ---
+            // --- БИБЛИОТЕКА ---
             function libReady() {
                 return typeof QRCode !== 'undefined' && typeof QRCode.create === 'function';
             }
@@ -295,11 +302,9 @@
                 document.head.appendChild(s);
             }
 
-            // --- ЛОГОТИП = ТВОЙ ТРАССИТ ---
-            // Линия: SVG-путь readPath, координаты 0..80 -> масштаб box/80.
-            // Точки: реальные позиции в координатах рамки 0..500 -> масштаб box/500.
+            // --- ЛОГОТИП = ТРАССИТ ---
             function drawLiveGlyphLogo(ctx, x0, y0, box) {
-                // 1. Линия трассита — тот же d, что на экране
+                // Линия трассита — координаты пути 0..80
                 const path = document.getElementById('readPath');
                 const d = path ? path.getAttribute('d') : '';
                 if (d) {
@@ -324,7 +329,7 @@
                     ctx.restore();
                 }
 
-                // 2. Все девять точек — тусклые и белые, как на рамке
+                // Все девять точек — тусклые и белые, как на рамке
                 const mfRect = mainFrame.getBoundingClientRect();
                 const kRect = mfRect.width / 250;
                 if (!kRect || !isFinite(kRect)) return;
@@ -352,23 +357,39 @@
                 });
             }
 
-			// Панель логотипа в центре кода: тёмная подложка + твой трассит
-			function drawLogoCenter(ctx, size) {
-				const box = size * 0.28;
-				const x0 = (size - box) / 2, y0 = x0;
+            // --- ПАНЕЛЬ ЛОГОТИПА ---
+            // Скруглённая плашка, тонкая неоновая рамка, глиф на 80%
+            function drawLogoCenter(ctx, size, cell) {
+                const box = size * LOGO_FRAC;
+                const x0 = (size - box) / 2, y0 = x0;
+                const r = box * 0.12;
 
-				ctx.save();
-				ctx.fillStyle = '#021018';
-				ctx.fillRect(x0, y0, box, box);
-				ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)';
-				ctx.lineWidth = Math.max(2, box * 0.012);
-				ctx.strokeRect(x0, y0, box, box);
-				ctx.restore();
+                ctx.save();
 
-				drawLiveGlyphLogo(ctx, x0, y0, box);
-			}
+                // Сама плашка
+                roundRectPath(ctx, x0, y0, box, box, r);
+                ctx.fillStyle = '#021018';
+                ctx.fill();
 
-            // --- МАТРИЦА: уровень H — 30% кода можно закрыть логотипом ---
+                // Тонкая неоновая рамка: полупрозрачная линия + мягкое свечение
+                ctx.strokeStyle = 'rgba(0, 242, 255, 0.55)';
+                ctx.lineWidth = Math.max(1.5, cell * 0.18);
+                ctx.shadowColor = 'rgba(0, 242, 255, 0.55)';
+                ctx.shadowBlur = cell * 1.5;
+                roundRectPath(ctx, x0, y0, box, box, r);
+                ctx.stroke();
+                // Второй проход без свечения — уплотняет саму линию
+                ctx.shadowBlur = 0;
+                ctx.stroke();
+                ctx.restore();
+
+                // Глиф: 80% плашки, по центру — поля со всех сторон
+                const inner = box * 0.80;
+                const off = (box - inner) / 2;
+                drawLiveGlyphLogo(ctx, x0 + off, y0 + off, inner);
+            }
+
+            // --- МАТРИЦА: уровень H ---
             function buildMatrix(text) {
                 try {
                     return QRCode.create(text, { errorCorrectionLevel: 'H' }).modules;
@@ -378,40 +399,75 @@
                 }
             }
 
-			// Точечный стиль: данные — кружками, глаза-финдеры — сплошными квадратами
-			function drawMatrix(ctx, matrix, size) {
-				const quiet = 4;
-				const n = matrix.size;
-				const cell = size / (n + quiet * 2);
-				ctx.clearRect(0, 0, size, size);
-				ctx.fillStyle = '#021018';
-				ctx.fillRect(0, 0, size, size);
-				ctx.fillStyle = '#00f2ff';
+            // --- ОТРИСОВКА: данные точками, глаза скруглёнными кольцами ---
+            function drawMatrix(ctx, matrix, size) {
+                const quiet = 4;
+                const n = matrix.size;
+                const cell = size / (n + quiet * 2);
+                ctx.clearRect(0, 0, size, size);
+                ctx.fillStyle = '#021018';
+                ctx.fillRect(0, 0, size, size);
+                ctx.fillStyle = '#00f2ff';
 
-				// Зоны трёх угловых «глаз» — их не разбираем на точки
-				const inFinder = (r, c) =>
-					(r < 7 && c < 7) ||
-					(r < 7 && c >= n - 7) ||
-					(r >= n - 7 && c < 7);
+                const logoOn = hasDrawing();
 
-				for (let r = 0; r < n; r++) {
-					for (let c = 0; c < n; c++) {
-						if (!matrix.data[r * n + c]) continue;
-						const x = (c + quiet) * cell;
-						const y = (r + quiet) * cell;
-						if (inFinder(r, c)) {
-							ctx.fillRect(x, y, cell + 0.5, cell + 0.5);
-						} else {
-							ctx.beginPath();
-							ctx.arc(x + cell / 2, y + cell / 2, cell * 0.44, 0, Math.PI * 2);
-							ctx.fill();
-						}
-					}
-				}
+                // Зоны трёх «глаз» — рисуем отдельно
+                const inFinder = (r, c) =>
+                    (r < 7 && c < 7) ||
+                    (r < 7 && c >= n - 7) ||
+                    (r >= n - 7 && c < 7);
 
-				// Логотип ставим, только если трассит нарисован
-				if (hasDrawing()) drawLogoCenter(ctx, size);
-			}
+                // Радиус зоны логотипа: плашка + «ров» + запас на радиус точки
+                const logoR = logoOn ? (size * LOGO_FRAC) / 2 + cell * MOAT_K + cell * 0.44 : 0;
+
+                // Данные точками
+                for (let r = 0; r < n; r++) {
+                    for (let c = 0; c < n; c++) {
+                        if (!matrix.data[r * n + c] || inFinder(r, c)) continue;
+                        const cx = (c + quiet) * cell + cell / 2;
+                        const cy = (r + quiet) * cell + cell / 2;
+                        // Точки, задевающие зону логотипа, не рисуем вовсе — без обрезков
+                        if (Math.hypot(cx - size / 2, cy - size / 2) < logoR) continue;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, cell * 0.44, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Глаз: кольцо 7×7 скруглённое + центр 3×3
+                function drawFinder(px, py) {
+                    const x = (px + quiet) * cell;
+                    const y = (py + quiet) * cell;
+                    const s = cell * 7;
+
+                    ctx.save();
+                    ctx.strokeStyle = '#00f2ff';
+                    ctx.lineWidth = cell;
+                    roundRectPath(ctx, x + cell / 2, y + cell / 2, s - cell, s - cell, cell * 2.2);
+                    ctx.stroke();
+
+                    roundRectPath(ctx, x + cell * 2, y + cell * 2, cell * 3, cell * 3, cell * 1.1);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                drawFinder(0, 0);
+                drawFinder(n - 7, 0);
+                drawFinder(0, n - 7);
+
+                // Логотип — только если трассит нарисован
+                if (logoOn) drawLogoCenter(ctx, size, cell);
+            }
+
+            function roundRectPath(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+            }
 
             function hasDrawing() {
                 const path = document.getElementById('readPath');
@@ -456,7 +512,7 @@
                 typeTimer = setTimeout(applyText, 250);
             });
 
-            // --- ВСПОМОГАТЕЛЬНОЕ ДЛЯ PNG ---
+            // --- ЭКСПОРТ PNG ---
             function roundRect(ctx, x, y, w, h, r) {
                 ctx.beginPath();
                 ctx.moveTo(x + r, y);
@@ -542,7 +598,7 @@
                 ctx.stroke();
                 ctx.save();
                 ctx.translate(p + padIn, p + padIn);
-                drawMatrix(ctx, qrMatrix, panel - padIn * 2); // логотип входит сюда же
+                drawMatrix(ctx, qrMatrix, panel - padIn * 2);
                 ctx.restore();
             }
 
@@ -587,6 +643,5 @@
             });
         })();
     </script>
-
 </body>
 </html>
