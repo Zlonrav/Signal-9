@@ -26,55 +26,118 @@
             z-index: 10;
         }
 
-        /* Кнопка сохранения под полем */
-        .save-btn {
+        #qr-layer {
             position: absolute;
-            top: calc(50% + 270px);
-            left: 50%;
-            transform: translateX(-50%);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            letter-spacing: 2px;
-            color: var(--neon, #00f2ff);
-            background: rgba(0, 242, 255, 0.05);
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        #qr-layer.visible { opacity: 1; }
+
+        #qr-panel {
+            background: #021018;
             border: 1px solid rgba(0, 242, 255, 0.35);
-            border-radius: 4px;
-            padding: 8px 18px;
-            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(0, 242, 255, 0.15);
+            padding: 14px;
+        }
+        #qr-canvas { display: block; width: 190px; height: 190px; }
+        #qr-error {
+            display: none;
+            color: #00f2ff;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .main-frame.qr-on #grid-layer,
+        .main-frame.qr-on #read-view { opacity: 0.1; }
+        #grid-layer, #read-view { transition: opacity 0.4s ease; }
+
+        #control-panel {
+            position: fixed;
+            left: 50%;
+            top: calc(50% + 275px);
+            transform: translateX(-50%);
+            width: 560px;
+            max-width: 92vw;
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
             z-index: 20;
-            transition: all .2s ease;
         }
-        .save-btn:hover {
-            background: rgba(0, 242, 255, 0.15);
-            box-shadow: 0 0 15px rgba(0, 242, 255, .3);
-            text-shadow: 0 0 8px var(--neon, #00f2ff);
+        #saveBtn {
+            background: rgba(0, 242, 255, 0.08);
+            border: 1px solid rgba(0, 242, 255, 0.5);
+            border-radius: 6px;
+            color: #00f2ff;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            letter-spacing: 2px;
+            padding: 12px 18px;
+            cursor: pointer;
+            white-space: nowrap;
         }
-        .save-btn:active { transform: translateX(-50%) scale(0.96); }
+        #saveBtn:hover {
+            background: rgba(0, 242, 255, 0.14);
+            box-shadow: 0 0 14px rgba(0, 242, 255, 0.4);
+        }
+        #qr-input {
+            flex: 1;
+            min-width: 0;
+            background: rgba(0, 242, 255, 0.04);
+            border: 1px solid rgba(0, 242, 255, 0.3);
+            border-radius: 6px;
+            color: #00f2ff;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            letter-spacing: 2px;
+            padding: 12px 16px;
+            text-align: center;
+            outline: none;
+        }
+        #qr-input:focus {
+            border-color: rgba(0, 242, 255, 0.7);
+            box-shadow: 0 0 12px rgba(0, 242, 255, 0.25);
+        }
+        #qr-input::placeholder { color: rgba(0, 242, 255, 0.35); }
     </style>
 </head>
 <body>
 
-    <!-- 2. ФОНОВЫЕ СЛОИ -->
     <canvas id="starfield"></canvas>
     <div id="sector-title">QR-МОДУЛЬ // СЕКТОР 04</div>
 
-    <!-- 5. ИНТЕРФЕЙС ТЕРМИНАЛА (ТОЛЬКО ТРАССИТ) -->
     <div class="main-frame" id="mainFrame">
         <div id="grid-layer" class="dots-grid"></div>
         <div id="read-view" style="width:100%; height:100%; position:relative;">
             <svg viewBox="0 0 80 80"><path id="readPath" d=""></path></svg>
         </div>
+        <div id="qr-layer">
+            <div id="qr-panel">
+                <canvas id="qr-canvas" width="760" height="760"></canvas>
+                <div id="qr-error">QR-МОДУЛЬ НЕ ОТВЕЧАЕТ</div>
+            </div>
+        </div>
     </div>
 
-    <!-- КНОПКА СОХРАНЕНИЯ PNG -->
-    <button class="save-btn" id="saveBtn">СОХРАНИТЬ PNG</button>
+    <div id="control-panel">
+        <button id="saveBtn">СОХРАНИТЬ PNG</button>
+        <input id="qr-input" type="text" placeholder="ВВЕДИТЕ ССЫЛКУ ИЛИ ТЕКСТ" autocomplete="off" spellcheck="false">
+    </div>
 
-    <!-- 6. ПОДКЛЮЧЕНИЕ СКРИПТОВ -->
     <script src="js/loader.js"></script>
+    <script src="js/qrcode.min.js"></script>
 
-    <!-- 7. ЛОКАЛЬНЫЙ СКРИПТ ТРАССИТА -->
+    <!-- ЛОКАЛЬНЫЙ СКРИПТ ТРАССИТА -->
     <script>
-        // --- СОСТОЯНИЕ ---
         let readIndices = [];
         let dictionary = {};
         const allDots = [];
@@ -86,7 +149,6 @@
             return match ? match[1] : '';
         }
 
-        // 1. ИНИЦИАЛИЗАЦИЯ СЕТКИ
         const grid = document.getElementById('grid-layer');
 
         if (typeof POINTS !== 'undefined' && grid) {
@@ -95,6 +157,7 @@
                 d.className = 'dot';
 
                 d.onclick = () => {
+                    if (window.__qrActive && window.__qrActive()) return;
                     if (!readIndices.includes(i)) {
                         readIndices.push(i);
                         renderPath('readPath', readIndices, true);
@@ -108,7 +171,6 @@
             });
         }
 
-        // 2. ОТРИСОВКА
         function renderPath(pathId, indices, isContinuing = false) {
             const pathElem = document.getElementById(pathId);
             if (!pathElem) return;
@@ -153,45 +215,23 @@
             }
         }
 
-        // 3. ОБНОВЛЕНИЕ ВИЗУАЛА И ПРОВЕРКА
-        function updatePointsUI() {
-            allDots.forEach(d => {
-                d.classList.remove('active', 'show-order');
-                const lbl = d.querySelector('.dot-order');
-                if (lbl) lbl.innerText = '';
-            });
-
-            readIndices.forEach((pointIdx) => {
-                const dot = allDots[pointIdx];
-                if (!dot) return;
-                dot.classList.add('active');
-            });
-
-            const statusLabel = document.getElementById('statusLabel');
-            if (statusLabel) {
-                const key = readIndices.join('-');
-                const foundWord = dictionary[key];
-
-                if (foundWord) {
-                    statusLabel.classList.remove('error-state');
-
-                    // --- ПЕРЕДАЧА В АРХИВ ---
-                    localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
-
-                    statusLabel.innerText = getWrongLabel(foundWord);
-                    statusLabel.style.color = "";
-                } else if (readIndices.length >= 5) {
-                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
-                    statusLabel.classList.add('error-state');
-                } else {
-                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
-                    statusLabel.classList.remove('error-state');
-                    statusLabel.style.color = "";
-                }
+        function checkWord() {
+            const key = readIndices.join('-');
+            const foundWord = dictionary[key];
+            if (foundWord) {
+                localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
             }
         }
 
-        // 4. СЛОВАРЬ
+        function updatePointsUI() {
+            allDots.forEach(d => d.classList.remove('active'));
+            readIndices.forEach((pointIdx) => {
+                const dot = allDots[pointIdx];
+                if (dot) dot.classList.add('active');
+            });
+            checkWord();
+        }
+
         function initDictionary() {
             const allWords = [
                 ...(typeof PHRASES !== 'undefined' ? PHRASES.flatMap(p => p.split(' ')) : []),
@@ -206,109 +246,329 @@
             });
         }
 
-        // 5. СОХРАНЕНИЕ PNG (рамка + трассит + все точки, отступ 20px)
-        const PNG_PAD = 20;    // отступ от рамки в PNG, px
-        const PNG_FRAME = 500; // размер рамки в PNG (250px x масштаб 2)
+        initDictionary();
+        updatePointsUI();
+    </script>
 
-        function roundRectPath(ctx, x, y, w, h, r) {
-            ctx.beginPath();
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.arcTo(x + w, y, x + w, y + r, r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
-            ctx.lineTo(x + r, y + h);
-            ctx.arcTo(x, y + h, x, y + h - r, r);
-            ctx.lineTo(x, y + r);
-            ctx.arcTo(x, y, x + r, y, r);
-            ctx.closePath();
-        }
+    <!-- QR-МОДУЛЬ С ЖИВЫМ ЛОГОТИПОМ-ТРАССИТОМ -->
+    <script>
+        (function () {
+            const input = document.getElementById('qr-input');
+            const saveBtn = document.getElementById('saveBtn');
+            const qrLayer = document.getElementById('qr-layer');
+            const qrCanvas = document.getElementById('qr-canvas');
+            const qrError = document.getElementById('qr-error');
+            const mainFrame = document.getElementById('mainFrame');
 
-        function savePNG() {
-            if (!readIndices.length) return;
+            const PNG_PAD = 20;
+            const PNG_SCALE = 2;
 
-            const canvas = document.createElement('canvas');
-            canvas.width = PNG_FRAME + PNG_PAD * 2;
-            canvas.height = PNG_FRAME + PNG_PAD * 2;
-            const ctx = canvas.getContext('2d');
+            let qrMatrix = null;
+            let typeTimer = null;
+            let libInjected = false;
 
-            const frame = document.getElementById('mainFrame');
-            const fcs = getComputedStyle(frame);
-            const fx = PNG_PAD, fy = PNG_PAD, fs = PNG_FRAME;
+            window.__qrActive = () => !!qrMatrix;
 
-            // фон страницы
-            ctx.fillStyle = '#010306';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // --- БИБЛИОТЕКА: статичный тег + динамическая страховка ---
+            function libReady() {
+                return typeof QRCode !== 'undefined' && typeof QRCode.create === 'function';
+            }
+            function ensureLib(done) {
+                if (libReady()) { done(true); return; }
+                if (libInjected) { done(false); return; }
+                libInjected = true;
+                const s = document.createElement('script');
+                s.src = 'js/qrcode.min.js';
+                s.onload = () => done(libReady());
+                s.onerror = () => done(false);
+                document.head.appendChild(s);
+            }
 
-            // фон рамки
-            const radius = (parseFloat(fcs.borderRadius) || 12) * 2;
-            ctx.fillStyle = fcs.backgroundColor;
-            roundRectPath(ctx, fx, fy, fs, fs, radius);
-            ctx.fill();
+            // --- ЛОГОТИП = ТВОЙ ТРАССИТ, КАК ОН НАРИСОВАН ---
+            // Берём реальный SVG-путь readPath и реальные позиции точек
+            // в системе координат рамки (0..500), сжимаем в квадрат логотипа.
+            function hasDrawing() {
+                const path = document.getElementById('readPath');
+                return !!(path && path.getAttribute('d') && readIndices.length);
+            }
 
-            // обводка рамки
-            ctx.strokeStyle = fcs.borderColor;
-            ctx.lineWidth = 2;
-            roundRectPath(ctx, fx, fy, fs, fs, radius);
-            ctx.stroke();
+            function drawLiveGlyphLogo(ctx, x0, y0, box) {
+                const k = box / 500; // рамка в PNG-координатах 250*2 = 500
 
-            const px = fs / 80; // единицы SVG -> PNG
+                // 1. Линия трассита — тот же d, что на экране
+                const path = document.getElementById('readPath');
+                const d = path ? path.getAttribute('d') : '';
+                if (d) {
+                    const cs = getComputedStyle(path);
+                    ctx.save();
+                    ctx.translate(x0, y0);
+                    ctx.scale(k, k);
+                    try {
+                        const p2d = new Path2D(d);
+                        ctx.strokeStyle = (cs.stroke && cs.stroke !== 'none') ? cs.stroke : '#00f2ff';
+                        let w = parseFloat(cs.strokeWidth);
+                        if (!isFinite(w) || w <= 0) w = 1.5;
+                        ctx.lineWidth = w;
+                        ctx.lineCap = cs.strokeLinecap || 'round';
+                        ctx.lineJoin = cs.strokeLinejoin || 'round';
+                        ctx.shadowColor = 'rgba(0, 242, 255, 0.6)';
+                        ctx.shadowBlur = 10;
+                        ctx.stroke(p2d);
+                    } catch (e) {
+                        console.error('Logo path:', e);
+                    }
+                    ctx.restore();
+                }
 
-            // линия трассита (из текущего d у readPath)
-            const d = getPathData(readIndices);
-            if (d) {
-                const pcs = getComputedStyle(document.getElementById('readPath'));
+                // 2. Все девять точек — тусклые и белые, как на рамке
+                const mfRect = mainFrame.getBoundingClientRect();
+                const kRect = mfRect.width / 250;
+                if (!kRect || !isFinite(kRect)) return;
+                allDots.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    const cx = (r.left + r.width / 2 - mfRect.left) / kRect * 2;
+                    const cy = (r.top + r.height / 2 - mfRect.top) / kRect * 2;
+                    const rad = (r.width / 2) / kRect * 2;
+                    if (!isFinite(cx) || !isFinite(cy) || rad <= 0) return;
+                    const active = el.classList.contains('active');
+                    ctx.save();
+                    if (active) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+                        ctx.shadowBlur = 8;
+                    } else {
+                        const cs = getComputedStyle(el);
+                        ctx.fillStyle = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ? cs.backgroundColor : 'rgba(0, 242, 255, 0.35)';
+                    }
+                    ctx.beginPath();
+                    ctx.arc(x0 + cx * k, y0 + cy * k, rad * k, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            // Панель логотипа в центре кода: тёмная подложка + твой трассит
+            function drawLogoCenter(ctx, size) {
+                const box = size * 0.28;
+                const x0 = (size - box) / 2, y0 = x0;
+
                 ctx.save();
-                ctx.translate(fx, fy);
-                ctx.scale(px, px);
-                ctx.strokeStyle = pcs.stroke;
-                ctx.lineWidth = parseFloat(pcs.strokeWidth) || 2;
-                ctx.lineCap = 'round';
-                ctx.lineJoin = 'round';
-                ctx.shadowColor = pcs.stroke;
-                ctx.shadowBlur = 12 / px; // свечение линии
-                ctx.stroke(new Path2D(d));
+                roundRect(ctx, x0, y0, box, box, box * 0.09);
+                ctx.fillStyle = '#021018';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)';
+                ctx.lineWidth = Math.max(2, box * 0.012);
+                ctx.stroke();
+                ctx.restore();
+
+                drawLiveGlyphLogo(ctx, x0, y0, box);
+            }
+
+            // --- МАТРИЦА: уровень H — 30% кода можно закрыть логотипом ---
+            function buildMatrix(text) {
+                try {
+                    return QRCode.create(text, { errorCorrectionLevel: 'H' }).modules;
+                } catch (e) {
+                    console.error('QR build:', e);
+                    return null;
+                }
+            }
+
+            function drawMatrix(ctx, matrix, size) {
+                const quiet = 4;
+                const cell = size / (matrix.size + quiet * 2);
+                ctx.clearRect(0, 0, size, size);
+                ctx.fillStyle = '#021018';
+                ctx.fillRect(0, 0, size, size);
+                ctx.save();
+                ctx.fillStyle = '#00f2ff';
+                ctx.shadowColor = 'rgba(0, 242, 255, 0.55)';
+                ctx.shadowBlur = cell * 0.9;
+                for (let r = 0; r < matrix.size; r++) {
+                    for (let c = 0; c < matrix.size; c++) {
+                        if (matrix.data[r * matrix.size + c]) {
+                            ctx.fillRect(
+                                Math.floor((c + quiet) * cell),
+                                Math.floor((r + quiet) * cell),
+                                Math.ceil(cell),
+                                Math.ceil(cell)
+                            );
+                        }
+                    }
+                }
+                ctx.restore();
+                // Логотип ставим, только если трассит нарисован
+                if (hasDrawing()) drawLogoCenter(ctx, size);
+            }
+
+            function renderScreenQR() {
+                qrCanvas.width = 760;
+                qrCanvas.height = 760;
+                drawMatrix(qrCanvas.getContext('2d'), qrMatrix, 760);
+            }
+
+            function applyText() {
+                const text = input.value.trim();
+                if (!text) {
+                    qrMatrix = null;
+                    qrLayer.classList.remove('visible');
+                    mainFrame.classList.remove('qr-on');
+                    return;
+                }
+                ensureLib((ok) => {
+                    const m = ok ? buildMatrix(text) : null;
+                    if (!m) {
+                        qrMatrix = null;
+                        qrCanvas.style.display = 'none';
+                        qrError.style.display = 'block';
+                        qrLayer.classList.add('visible');
+                        mainFrame.classList.remove('qr-on');
+                        return;
+                    }
+                    qrError.style.display = 'none';
+                    qrCanvas.style.display = 'block';
+                    qrMatrix = m;
+                    renderScreenQR();
+                    qrLayer.classList.add('visible');
+                    mainFrame.classList.add('qr-on');
+                });
+            }
+
+            input.addEventListener('input', () => {
+                clearTimeout(typeTimer);
+                typeTimer = setTimeout(applyText, 250);
+            });
+
+            // --- ВСПОМОГАТЕЛЬНОЕ ДЛЯ PNG ---
+            function roundRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+            }
+
+            function drawFrame(ctx, size, cs) {
+                ctx.save();
+                roundRect(ctx, 0, 0, size, size, 24);
+                ctx.fillStyle = cs.backgroundColor || 'rgba(0, 242, 255, 0.03)';
+                ctx.fill();
+                ctx.strokeStyle = cs.borderColor || 'rgba(0, 242, 255, 0.1)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
                 ctx.restore();
             }
 
-            // ВСЕ точки: тусклые из стиля .dot, активные белые со свечением
-            const fr = frame.getBoundingClientRect();
-            const pageScale = fr.width / frame.offsetWidth;
-            allDots.forEach((dot, i) => {
-                const r = dot.getBoundingClientRect();
-                const cx = ((r.left + r.width / 2 - fr.left) / pageScale) / frame.offsetWidth * fs + fx;
-                const cy = ((r.top + r.height / 2 - fr.top) / pageScale) / frame.offsetHeight * fs + fy;
-                const rad = ((r.width / 2) / pageScale) / frame.offsetWidth * fs;
-
-                const active = readIndices.includes(i);
+            function drawTrassitLine(ctx, frame) {
+                const path = document.getElementById('readPath');
+                const d = path ? path.getAttribute('d') : '';
+                if (!d) return;
+                const cs = getComputedStyle(path);
+                const k = frame / 80;
                 ctx.save();
-                if (active) {
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = getComputedStyle(document.getElementById('readPath')).stroke;
-                    ctx.shadowBlur = 14;
-                } else {
-                    ctx.fillStyle = getComputedStyle(dot).backgroundColor;
+                ctx.scale(k, k);
+                try {
+                    const p2d = new Path2D(d);
+                    ctx.strokeStyle = (cs.stroke && cs.stroke !== 'none') ? cs.stroke : '#00f2ff';
+                    let w = parseFloat(cs.strokeWidth);
+                    if (!isFinite(w) || w <= 0) w = 1.5;
+                    ctx.lineWidth = w;
+                    ctx.lineCap = cs.strokeLinecap || 'round';
+                    ctx.lineJoin = cs.strokeLinejoin || 'round';
+                    ctx.shadowColor = 'rgba(0, 242, 255, 0.6)';
+                    ctx.shadowBlur = 10;
+                    ctx.stroke(p2d);
+                } catch (e) {
+                    console.error('PNG path:', e);
                 }
-                ctx.beginPath();
-                ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-                ctx.fill();
                 ctx.restore();
+            }
+
+            function drawTrassitDots(ctx, frame) {
+                const mfRect = mainFrame.getBoundingClientRect();
+                const kRect = mfRect.width / 250;
+                if (!kRect || !isFinite(kRect)) return;
+                allDots.forEach(el => {
+                    const r = el.getBoundingClientRect();
+                    const cx = (r.left + r.width / 2 - mfRect.left) / kRect * 2;
+                    const cy = (r.top + r.height / 2 - mfRect.top) / kRect * 2;
+                    const rad = (r.width / 2) / kRect * 2;
+                    if (!isFinite(cx) || !isFinite(cy) || rad <= 0) return;
+                    const active = el.classList.contains('active');
+                    ctx.save();
+                    if (active) {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.shadowColor = 'rgba(255, 255, 255, 0.8)';
+                        ctx.shadowBlur = 8;
+                    } else {
+                        const cs = getComputedStyle(el);
+                        ctx.fillStyle = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)') ? cs.backgroundColor : 'rgba(0, 242, 255, 0.35)';
+                    }
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            function drawQrComposition(ctx, frame) {
+                const panel = 380;
+                const padIn = 20;
+                const p = (frame - panel) / 2;
+                roundRect(ctx, p, p, panel, panel, 20);
+                ctx.fillStyle = '#021018';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0, 242, 255, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.save();
+                ctx.translate(p + padIn, p + padIn);
+                drawMatrix(ctx, qrMatrix, panel - padIn * 2); // логотип входит сюда же
+                ctx.restore();
+            }
+
+            function savePNG() {
+                const frame = 250 * 2;
+                const total = frame + PNG_PAD * 2;
+                const c = document.createElement('canvas');
+                c.width = total * PNG_SCALE;
+                c.height = total * PNG_SCALE;
+                const ctx = c.getContext('2d');
+                ctx.scale(PNG_SCALE, PNG_SCALE);
+
+                ctx.fillStyle = '#010306';
+                ctx.fillRect(0, 0, total, total);
+                ctx.save();
+                ctx.translate(PNG_PAD, PNG_PAD);
+
+                const cs = getComputedStyle(mainFrame);
+                drawFrame(ctx, frame, cs);
+                if (qrMatrix) {
+                    drawQrComposition(ctx, frame);
+                } else {
+                    drawTrassitLine(ctx, frame);
+                    drawTrassitDots(ctx, frame);
+                }
+                ctx.restore();
+
+                const link = document.createElement('a');
+                link.download = qrMatrix ? 'qr-signal9.png' : 'trassit.png';
+                link.href = c.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            saveBtn.addEventListener('click', () => {
+                try {
+                    savePNG();
+                } catch (e) {
+                    console.error('PNG save:', e);
+                }
             });
-
-            canvas.toBlob(blob => {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'trassit.png';
-                a.click();
-                URL.revokeObjectURL(a.href);
-            });
-        }
-
-        document.getElementById('saveBtn').onclick = savePNG;
-
-        // Запуск
-        initDictionary();
-        updatePointsUI();
+        })();
     </script>
 
 </body>
