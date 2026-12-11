@@ -166,29 +166,6 @@
                 if (!dot) return;
                 dot.classList.add('active');
             });
-
-            const statusLabel = document.getElementById('statusLabel');
-            if (statusLabel) {
-                const key = readIndices.join('-');
-                const foundWord = dictionary[key];
-
-                if (foundWord) {
-                    statusLabel.classList.remove('error-state');
-
-                    // --- ПЕРЕДАЧА В АРХИВ ---
-                    localStorage.setItem('s9_flag_quest_glyph_' + foundWord, 'true');
-
-                    statusLabel.innerText = getWrongLabel(foundWord);
-                    statusLabel.style.color = "";
-                } else if (readIndices.length >= 5) {
-                    statusLabel.innerText = "НЕ РАСПОЗНАНО";
-                    statusLabel.classList.add('error-state');
-                } else {
-                    statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
-                    statusLabel.classList.remove('error-state');
-                    statusLabel.style.color = "";
-                }
-            }
         }
 
         // 4. СЛОВАРЬ

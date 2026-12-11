@@ -1079,17 +1079,6 @@ body.tools-page {
                 return `ORB // ${p.omegaCode}.${p.month.code}.${String(p.dayNum).padStart(2, '0')} :: ${p.tact.code} // SXT-${p.sxtNum}.QNT-${p.qnt}.INS-${p.ins}`;
             }
 			
-			function showBttfHelp() {
-				window.printToConsole('<span class="ok">[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ</span>');
-				window.printToConsole('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
-				window.printToConsole('<span class="cmd-text">chrono --back ins100</span>            — назад на 100 инстантов');
-				window.printToConsole('<span class="cmd-text">chrono --forward ins100</span>         — вперёд на 100 инстантов');
-				window.printToConsole('<span class="cmd-text">chrono --back sxt100 qnt100 ins100</span>    — комбинированный сдвиг назад');
-				window.printToConsole('<span class="cmd-text">chrono --forward sxt100 qnt100 ins100</span> — комбинированный сдвиг вперёд');
-				window.printToConsole('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
-				window.printToConsole('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
-			}
-
             window.processChronoCommand = function (args) {
                 // Голый chrono: статус, help или требование кода
                 if (args.length === 0) {
@@ -1112,7 +1101,7 @@ body.tools-page {
                     if (!wasUnlocked) {
                         window.printToConsole('<span class="ok">[CHRONO] СИНХРОНИЗАЦИЯ С ОПОРНЫМ ИМПУЛЬСОМ... ЗАВЕРШЕНА.</span>');
                     }
-                    showBttfHelp();
+                    if (window.printChronoHelp) window.printChronoHelp();
                     return;
                 }
 
@@ -1143,7 +1132,10 @@ body.tools-page {
                         window.printToConsole('<span class="err">ОШИБКА: ГРАНИЦА ОКНА СДВИГА. ОТКЛОНЕНИЕ ОТ АНКЕРА НЕ БОЛЕЕ ±216 SXT (1 МЕНСИС).</span>');
                         return;
                     }
-                    if (window.s9ShiftBusy) return;
+                    if (window.s9ShiftBusy) {
+                        window.printToConsole('<span class="warn">[CHRONO] СДВИГ УЖЕ ВЫПОЛНЯЕТСЯ...</span>');
+                        return;
+                    }
                     window.s9ShiftBusy = true;
                     const out = document.getElementById('terminal-output');
                     if (out) {

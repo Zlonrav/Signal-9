@@ -277,7 +277,6 @@
             // Настройки логотипа
 
             const LOGO_FRAC = 0.20; // плашка: 20% стороны кода
-            const MOAT_K = 1.4;     // «ров» вокруг плашки, в ячейках
 
             let qrMatrix = null;
             let typeTimer = null;
@@ -521,19 +520,9 @@
             });
 
             // --- ЭКСПОРТ PNG ---
-            function roundRect(ctx, x, y, w, h, r) {
-                ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.arcTo(x + w, y, x + w, y + h, r);
-                ctx.arcTo(x + w, y + h, x, y + h, r);
-                ctx.arcTo(x, y + h, x, y, r);
-                ctx.arcTo(x, y, x + w, y, r);
-                ctx.closePath();
-            }
-
             function drawFrame(ctx, size, cs) {
                 ctx.save();
-                roundRect(ctx, 0, 0, size, size, 24);
+                roundRectPath(ctx, 0, 0, size, size, 24);
                 ctx.fillStyle = cs.backgroundColor || 'rgba(0, 242, 255, 0.03)';
                 ctx.fill();
                 ctx.strokeStyle = cs.borderColor || 'rgba(0, 242, 255, 0.1)';
@@ -598,7 +587,7 @@
                 const panel = 380;
                 const padIn = 20;
                 const p = (frame - panel) / 2;
-                roundRect(ctx, p, p, panel, panel, 20);
+                roundRectPath(ctx, p, p, panel, panel, 20);
                 ctx.fillStyle = '#021018';
                 ctx.fill();
                 ctx.strokeStyle = 'rgba(0, 242, 255, 0.35)';

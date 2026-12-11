@@ -1,4 +1,20 @@
-// js/cheats.js
+// js/cheats.js — ИНСТРУМЕНТЫ РАЗРАБОТЧИКА И СОХРАНЕНИЯ.
+//
+// КАК ЗАВИСИТ ОТ stages.js:
+// Все читы, которые "чинят" квесты (fix_archive, fix_os, fix_telemetry и т.д.),
+// используют `ensureStagesDone('id')` из stages.js.
+// Это гарантирует, что вместе с текущим квестом выставляются все флаги 
+// предыдущих этапов, и игра не ломается из-за пропущенного шага.
+//
+// ЛОГИКА СБРОСОВ (reset_...):
+// Используют `cascadeReset('id')` из stages.js, чтобы удалить флаги текущего
+// квеста и всех последующих (каскадный сброс).
+//
+// СИСТЕМА СОХРАНЕНИЙ (save/load):
+// Использует сжатие LZString и жестко заданный список флагов (FLAG_LIST).
+// Если в `stages.js` добавляется новый флаг, его нужно добавить в FLAG_LIST,
+// иначе он не попадет в сохранение.
+
 (function() {
     if (window.CHEATS_INITIALIZED) return;
     window.CHEATS_INITIALIZED = true;
@@ -32,7 +48,6 @@
         's9_flag_temp_core_overheated'
     ];
 
-    // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
     // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
     const HANDLED_OR_IGNORED_KEYS = new Set([
         ...FLAG_LIST,
@@ -95,6 +110,7 @@
             }
         });
     }
+
     function createCompactSave(printFn) {
         const flagsMask = packFlagsMask();
         const glyphs = [];
@@ -119,13 +135,11 @@
             }
             if (HANDLED_OR_IGNORED_KEYS.has(k)) continue;
 
-            // Временные триггеры не сохраняем, но сообщаем разработчику
             if (k.startsWith('s9_flag_temp_')) {
                 skippedTempKeys.push(k);
                 continue;
             }
 
-            // Неизвестный ключ -> сохраняем в extra и предупреждаем разработчика
             extra[k] = v === 'true' ? 1 : (v === 'false' ? 0 : v);
             unknownKeys.push(k);
         }
@@ -139,8 +153,6 @@
             });
         }
 
-
-        // Фразы архива (индекс из PHRASES + сжатый таймстамп)
         let phrases = null;
         const rawPhrases = localStorage.getItem('s9_data_phrases_data');
         if (rawPhrases) {
@@ -153,7 +165,6 @@
             } catch (e) {}
         }
 
-        // Эталон телеметрии (4 числа, работает с любой страницы)
         let telem = null;
         const rawTelem = localStorage.getItem('s9_data_telemetry_ref');
         if (rawTelem) {
@@ -171,7 +182,6 @@
             } catch (e) {}
         }
 
-        // Статистика EDR
         let edrStats = null;
         const rawEdr = localStorage.getItem('s9_data_edr_stats');
         if (rawEdr) {
@@ -182,7 +192,7 @@
         }
 
         const payload = [
-            3, // Версия формата V3
+            3,
             flagsMask,
             localStorage.getItem('s9_data_system_id') || '',
             parseInt(localStorage.getItem('s9_data_archive_baseline_count') || '0', 10),
@@ -198,7 +208,6 @@
             edrStats,
             Object.keys(extra).length ? extra : null
         ];
-
 
         return LZString.compressToBase64(JSON.stringify(payload));
     }
@@ -218,10 +227,8 @@
             }
         };
 
-        // 1. Восстанавливаем флаги из чанковой маски
         unpackFlagsMask(flagsMask, set);
 
-        // 2. Основные значения
         set('s9_data_system_id', sysId);
         if (baseCount) set('s9_data_archive_baseline_count', baseCount);
         if (virusCount) set('s9_data_edr_virus_count', virusCount);
@@ -230,11 +237,9 @@
         set('s9_data_chrono_return_at', unpackTs(chronoRetTs));
         set('s9_flag_temp_core_timer_start', unpackTs(coreTimerTs));
 
-        // 3. Глифы и грани куба
         if (Array.isArray(glyphs)) glyphs.forEach(w => set('s9_flag_quest_glyph_' + w, 'true'));
         if (Array.isArray(faces)) faces.forEach(f => set('s9_flag_face_unlocked_' + f, 'true'));
 
-        // 4. Фразы архива
         if (Array.isArray(phrases)) {
             const restoredPhrases = phrases.map(([idxOrText, ts]) => {
                 const plain = (typeof idxOrText === 'number' && typeof PHRASES !== 'undefined')
@@ -249,7 +254,6 @@
             set('s9_data_phrases_data', JSON.stringify(restoredPhrases));
         }
 
-        // 5. Эталон телеметрии (из сейва или fallback, если флаг калибровки активен)
         if (Array.isArray(telem) && telem.length === 4) {
             const obj = JSON.stringify({ freq: telem[0], phase: telem[1], amp: telem[2], offset: telem[3] });
             set('s9_data_telemetry_ref', typeof s9Enc === 'function' ? s9Enc(obj) : obj);
@@ -258,8 +262,6 @@
             set('s9_data_telemetry_ref', typeof s9Enc === 'function' ? s9Enc(defaultRef) : defaultRef);
         }
 
-
-        // 6. Статистика EDR
         if (Array.isArray(edrStats)) {
             set('s9_data_edr_stats', JSON.stringify({
                 scanned: edrStats[0],
@@ -269,7 +271,6 @@
             }));
         }
 
-        // 7. Неизвестные ключи из catch-all (extra)
         if (extra && typeof extra === 'object') {
             for (const [k, v] of Object.entries(extra)) {
                 if (!k.startsWith('s9_')) continue;
@@ -278,7 +279,6 @@
             }
         }
 
-        // 8. Если ОС уже пройдена — генерируем чистую сетку с 25 серыми кубитами
         if (localStorage.getItem('s9_flag_quest_os_fixed') === 'true') {
             healQubitsIfExist();
             count++;
@@ -287,7 +287,6 @@
         return count;
     }
 
-    // Вспомогательная функция для "лечения" кубитов без потери позиций серых
     function healQubitsIfExist() {
         let currentQubits = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || 'null');
         
@@ -329,6 +328,8 @@
         }
     }
 
+    window.healQubitsIfExist = healQubitsIfExist;
+
     window.copyLastSave = function() {
         if (!window._lastSaveCode) return;
         navigator.clipboard.writeText(window._lastSaveCode).then(() => {
@@ -345,14 +346,13 @@
             }
         });
     };
+
     window.CheatManager = {
         state: 'IDLE',
 
         handleCommand: function(cmd, print) {
-            // --- СОХРАНЕНИЕ ПРОГРЕССА (УЛЬТРА-КОМПАКТНЫЙ V3.1) ---
             if (cmd.toLowerCase() === 'save') {
                 const base64Str = createCompactSave(print);
-                
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
                 
@@ -374,7 +374,6 @@
                 return true;
             }
 
-            // --- ЗАГРУЗКА ПРОГРЕССА (V3.1 + СОВМЕСТИМОСТЬ СО СТАРЫМИ СЕЙВАМИ) ---
             if (cmd.toLowerCase().startsWith('load ')) {
                 let rawInput = cmd.substring(5).trim(); 
                 rawInput = rawInput.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, '');
@@ -395,11 +394,9 @@
                         keysToRemove.forEach(k => localStorage.removeItem(k));
 
                         let count = 0;
-                        // Новый плоский формат V3 (массив, начинающийся с 3)
                         if (Array.isArray(parsed) && parsed[0] === 3) {
                             count = restoreCompactSave(parsed);
                         } else {
-                            // Старый формат (объект с ключами s9_*)
                             for (const [key, value] of Object.entries(parsed)) {
                                 if (key.startsWith('s9_')) {
                                     localStorage.setItem(key, value);
@@ -453,7 +450,6 @@
                 localStorage.removeItem('s9_flag_quest_archive_fixed');
                 localStorage.removeItem('s9_flag_tech_read_success_archive');
                 localStorage.removeItem('s9_flag_tech_read_success_tools');
-                
                 localStorage.setItem('s9_flag_temp_archive_training', 'true');
                 
                 const learnedWords = ["ХАБ", "ГЛИФ", "ПУЛЬТ", "СЕРВЕР"];
@@ -496,6 +492,7 @@
                 setTimeout(() => { window.location.href = 'archive.html'; }, 1500);
                 return true; 
             }
+
             // --- ЧИТ ДЛЯ СБРОСА ОС ---
             if (cmd.toLowerCase() === 'reset_os') {
                 cascadeReset('os');
@@ -512,13 +509,12 @@
                 return true;
             }
 
+            // Сделайте функцию глобальной сразу после её объявления в cheats.js:
+            // window.healQubitsIfExist = healQubitsIfExist;
+
             // --- ЧИТ: ПОЧИНКА ЭНЕРГОЯДРА ---
             if (cmd.toLowerCase() === 'fix_core') {
                 ensureStagesDone('core');
-                localStorage.removeItem('s9_flag_temp_core_overheated');
-                localStorage.removeItem('s9_flag_temp_core_timer_start');
-                localStorage.removeItem('s9_flag_tech_read_success_core');
-                
                 print('<span class="ok">[ЧИТ] ЭНЕРГОЯДРО СТАБИЛИЗИРОВАНО. ВЫРАБОТКА 100%. ПЕРЕХОД НА КАРТУ...</span>');
                 setTimeout(() => { window.location.href = 'index.html'; }, 1500);
                 return true;
@@ -536,12 +532,11 @@
             }
 
             if (cmd.toLowerCase().startsWith('fix_telemetry')) {
-                ensureStagesDone('core');
-                localStorage.removeItem('s9_flag_tech_read_success_telemetry');
                 const arg = cmd.split(' ')[1];
 
                 if (arg === '-1') {
                     if (typeof window.cheatFixTelemetryExcept === 'function') {
+                        ensureStagesDone('core');
                         window.cheatFixTelemetryExcept();
                         print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
                     } else {
@@ -551,7 +546,7 @@
                 }
 
                 if (!arg) {
-                    localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
+                    ensureStagesDone('telemetry');
                     if (typeof window.cheatFixTelemetry === 'function') {
                         window.cheatFixTelemetry();
                         if (window.getTelemetryReference) {
@@ -561,25 +556,24 @@
                         setTimeout(() => { location.reload(); }, 1500);
                     } else {
                         localStorage.setItem('s9_flag_temp_telemetry_autofix', 'true');
+                        const defaultRef = JSON.stringify({ freq: 30, phase: 0, amp: 80, offset: 0 });
+                        localStorage.setItem('s9_data_telemetry_ref', s9Enc(defaultRef));
                         print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
                         setTimeout(() => { window.location.href = 'telemetry.html'; }, 1500);
                     }
                     return true;
                 }
+
+                print('<span class="err">[ЧИТ] НЕВЕРНЫЙ АРГУМЕНТ. ИСПОЛЬЗУЙТЕ: fix_telemetry ИЛИ fix_telemetry -1</span>');
+                return true;
             }
 
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
             if (cmd.toLowerCase() === 'fix_os') {
-                ensureStagesDone('os');
-                localStorage.removeItem('s9_flag_quest_os_fixed');
-                
-                healQubitsIfExist();
-
                 const edrPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
+                ensureStagesDone('os');
                 
                 if (edrPassed) {
-                    localStorage.removeItem('s9_flag_temp_edr_os_trigger');
-                    localStorage.setItem('s9_flag_quest_os_fixed', 'true');
                     print('<span class="ok">[ЧИТ] КУБИТЫ ПЕРЕКАЛИБРОВАНЫ. ОС ПОЧИНЕНА.</span>');
                     setTimeout(() => { window.location.href = 'os.html'; }, 1500);
                 } else {
@@ -593,15 +587,11 @@
             // --- НОВЫЙ ЧИТ ДЛЯ EDR (ЭМУЛЯЦИЯ ПРОХОЖДЕНИЯ) ---
             if (cmd.toLowerCase() === 'fix_edr') {
                 ensureStagesDone('edr');
-                localStorage.removeItem('s9_flag_temp_edr_os_trigger');
-                localStorage.setItem('s9_flag_quest_os_fixed', 'true');
-                
-                healQubitsIfExist();
-
                 print('<span class="ok">[ЧИТ] EDR ПРОЙДЕН. ОС ПОЧИНЕНА.</span>');
                 setTimeout(() => { window.location.href = 'os.html'; }, 1500);
                 return true;
             }
+
 
             // --- ЧИТ: ПРОМОТКА ВРЕМЕНИ EDR (ТЕСТ ВИРУСОВ) ---
             if (cmd.toLowerCase().startsWith('skip_edr_time')) {
@@ -688,7 +678,7 @@
             if (cmd.toLowerCase() === 'reset_cube') {
                 localStorage.removeItem('s9_data_current_face');
                 localStorage.removeItem('s9_data_current_top');
-                print('<span class="ok">[ЧИТ] ПОЛОЖЕНИЕ КУБА СБРОШЕНО НА ГРАНЬ 00 (LGM-1).</span>');
+                print('<span class="ok">[ЧИТ] ПОЛОЖЕНИЕ КУБА СБРОШЕНО НА ГРАНЬ 03 (LGM-1).</span>');
                 setTimeout(() => { location.reload(); }, 1000);
                 return true;
             }

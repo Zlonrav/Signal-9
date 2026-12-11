@@ -593,19 +593,23 @@
         }
 
 
+        window.printChronoHelp = function() {
+            print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
+            print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
+            print(printCmd('chrono --back ins100') + '            — назад на 100 инстантов');
+            print(printCmd('chrono --forward ins100') + '         — вперёд на 100 инстантов');
+            print(printCmd('chrono --back sxt100 qnt100 ins100') + '    — комбинированный сдвиг назад');
+            print(printCmd('chrono --forward sxt100 qnt100 ins100') + ' — комбинированный сдвиг вперёд');
+            print('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
+            print('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
+        };
+
         if (cmd.startsWith('help ')) {
             const topic = cmd.split(' ')[1];
 			
             if (topic === 'chrono') {
-                if (localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true') {
-                    print('[CHRONO] ПРОТОКОЛ BTTF — МАЯК 3373 ПРИНЯТ', 'ok');
-                    print('ЕДИНИЦЫ: 1 SXT = 60 QNT · 1 QNT = 60 INS · 1 INS = 1 БЕЛЛ (1,3373 С)');
-					print(printCmd('chrono --back ins100') + '            — назад на 100 инстантов');
-					print(printCmd('chrono --forward ins100') + '         — вперёд на 100 инстантов');
-					print(printCmd('chrono --back sxt100 qnt100 ins100') + '    — комбинированный сдвиг назад');
-					print(printCmd('chrono --forward sxt100 qnt100 ins100') + ' — комбинированный сдвиг вперёд');
-                    print('ОКНО СДВИГА: ±216 SXT (1 МЕНСИС / 36° ДУГИ)');
-                    print('АНКЕР ДЕРЖИТ АГЕНТА ВНЕ НАСТОЯЩЕГО НЕ ДОЛЬШЕ 33 БЕЛЛ');
+                if (currentPage === 'chronometer.html' && localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true') {
+                    window.printChronoHelp();
                 } else {
                     print(`НЕТ ИНФОРМАЦИИ ПО ТЕМЕ '${topic}'.`, 'err');
                 }
