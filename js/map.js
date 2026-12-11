@@ -107,7 +107,13 @@
             ]
         },
 
-        '01': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 01: POLARIS (Верхняя грань)
+        '01': { // ГРАНЬ 01: POLARIS (Верхняя грань) — модуль Телеметрии
+            nodes: [
+                ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425), 
+                { id: 'telemetry', title: 'МОДУЛЬ\nТЕЛЕМЕТРИИ', rawTitle: 'TELEMETRY\nMODULE', x: 600, y: 425, url: 'telemetry.html', type: 'offline' }
+            ],
+            links: [],
+        },
 
         '02': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 02: FORMALHAUT (Левая грань)
 
@@ -492,22 +498,6 @@
             }
             nodesContainer.appendChild(btn);
         });
-
-        // --- 4. Декоративный прямоугольник для Телеметрии ---
-        // Позиция — от фактического положения узла, а не от констант.
-        const telemetryNode = MAP_DATA.nodes.find(n => n.id === 'telemetry');
-        if (telemetryNode && nodeEls['telemetry']) {
-            const tEl = nodeEls['telemetry'];
-            const decor = document.createElement('div');
-            decor.className = 'decor-rect';
-
-            // От левого края плитки отнимаем половину её ширины (65),
-            // отступ (5) и половину ширины прямоугольника (7).
-            decor.style.left = (tEl.offsetLeft - 65 - 5 - 7) + 'px';
-            decor.style.top = tEl.offsetTop + 'px';
-
-            nodesContainer.appendChild(decor);
-        }
     }
 
     document.addEventListener('DOMContentLoaded', () => { buildMap(); updateFaceTitle(); fitMapToScreen(); });

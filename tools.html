@@ -346,9 +346,20 @@
                                 }, 3000);
                             }
                         }
-                    } else if (readIndices.length >= 5) {
+                    } else if (readIndices.length >= 7) {
                         statusLabel.innerText = "НЕ РАСПОЗНАНО";
                         statusLabel.style.color = "#ff3333";
+                        
+                        // Сброс поля через 1.5 сек
+                        const token = trainingToken;
+                        setTimeout(() => {
+                            if (token !== trainingToken) return;
+                            readIndices = [];
+                            renderPath('readPath', [], false);
+                            statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
+                            statusLabel.style.color = "#ffaa00";
+                            updatePointsUI();
+                        }, 1500);
                     } else {
                         statusLabel.innerText = "НАРИСУЙТЕ ЭТАЛОННЫЙ ГЛИФ...";
                         statusLabel.style.color = "#ffaa00";
@@ -370,9 +381,20 @@
                     statusLabel.style.color = "";
                     // ---------------------------------
 
-                } else if (readIndices.length >= 5) {
+                } else if (readIndices.length >= 7) {
                     statusLabel.innerText = "НЕ РАСПОЗНАНО";
                     statusLabel.classList.add('error-state');
+                    
+                    // Сброс поля без жесткой блокировки
+                    const token = trainingToken;
+                    setTimeout(() => {
+                        if (token !== trainingToken) return;
+                        readIndices = [];
+                        renderPath('readPath', [], false);
+                        statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
+                        statusLabel.classList.remove('error-state');
+                        updatePointsUI();
+                    }, 1500);
                 } else {
                     statusLabel.innerText = "СОЕДИНИТЕ ТОЧКИ";
                     statusLabel.classList.remove('error-state');

@@ -182,15 +182,6 @@
         const audioBtn = document.getElementById('audio-toggle');
         const audioStatusLabel = document.getElementById('audio-status');
         const icon = document.getElementById('audio-status-icon');
-        
-        // Установка текста при загрузке
-        if (audioStatusLabel) {
-            if (isHuman) {
-                audioStatusLabel.innerText = " "; 
-            } else {
-                audioStatusLabel.innerText = "audio_sensors: false";
-            }
-        }
 
         if (audioBtn) {
             audioBtn.onclick = function() {
@@ -205,14 +196,6 @@
                     
                     this.classList.toggle('active', isActive);
                     if (icon) icon.innerText = isActive ? "■" : "■";
-                    
-                    if (audioStatusLabel) {
-                        if (isHuman) {
-                            audioStatusLabel.innerText = isActive ? "■" : " ";
-                        } else {
-                            audioStatusLabel.innerText = isActive ? "audio_sensors: true" : "audio_sensors: false";
-                        }
-                    }
                 }
             };
         }

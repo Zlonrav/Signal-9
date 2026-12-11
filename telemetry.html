@@ -48,9 +48,8 @@
 		}
         
         /* Левая часть: Визуал */
-        .visual-area { width: 380px; height: 380px; border-right: 1px solid rgba(0, 242, 255, 0.2); position: relative; background: #020508; }
-        #canvas { display: block; margin: 0 auto; } /* - правка, возможно понадобится: */
-		/* #canvas { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); } */
+        .visual-area { width: 380px; height: 380px; border-right: 1px solid rgba(0, 242, 255, 0.2); position: relative; background: #020508; overflow: hidden; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
 
         
         #tooltip {

@@ -562,16 +562,23 @@ const CHAT_DATABASE = {
         btn.id = 'journal-toggle-btn';
         btn.textContent = '>|';
         btn.addEventListener('click', () => {
-            chat.classList.toggle('open');
+            const isOpen = chat.classList.toggle('open');
             btn.classList.remove('has-new');
+            // Меняем иконку: если открыто — крестик, если закрыто — стрелка
+            btn.textContent = isOpen ? '✕' : '>|';
+            btn.classList.toggle('open-state', isOpen);
         });
         document.body.appendChild(btn);
 
         // Показ/скрытие кнопки и панели управляет CSS-медиазапрос.
-        // При ресайзе на десктоп только сбрасываем класс,
-        // чтобы журнал не остался "закрытым" после сужения окна.
+        // При ресайзе на десктоп (>759px) принудительно закрываем чат
+        // и убираем класс кнопки, чтобы она скрылась.
         window.addEventListener('resize', () => {
-            if (window.innerWidth > 759) chat.classList.remove('open');
+            if (window.innerWidth > 759) {
+                chat.classList.remove('open');
+                btn.classList.remove('open-state');
+                btn.textContent = '>|';
+            }
         });
 
         // Индикатор: квест-текст обновился при закрытой панели.

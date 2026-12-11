@@ -79,40 +79,6 @@
 }
 @keyframes spin { 100% { transform: rotate(360deg); } }
 
-
-/* ===== ЖУРНАЛ: ВСЕГДА СВЁРНУТ, РАСКРЫВАЕТСЯ ПО КНОПКЕ ===== */
-
-#journal-toggle-btn {
-    position: fixed;
-    top: 25px; right: 25px;
-    z-index: 10000;
-    width: 40px; height: 35px;
-    background: rgba(0, 20, 30, 0.5);
-    border: 1px solid rgba(0, 242, 255, 0.3);
-    color: var(--neon);
-    font-family: monospace;
-    font-size: 14px;
-    cursor: pointer;
-    transition: 0.3s;
-
-    display: block;
-}
-#journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
-
-/* Индикатор нового сообщения на закрытой панели */
-#journal-toggle-btn.has-new::after {
-    content: '●';
-    position: absolute;
-    top: -7px; right: -7px;
-    font-size: 10px;
-    color: var(--warn, #ffaa00);
-    text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
-}
-
-/* Панель журнала: свёрнута по умолчанию, раскрывается классом .open */
-/* ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ НА МАЛЫХ ЭКРАНАХ (≤759px) ===== */
-
-/* Кнопка скрыта по умолчанию — видна только в медиазапросе */
 #journal-toggle-btn {
     position: fixed;
     top: 25px; right: 25px;
@@ -126,6 +92,22 @@
     cursor: pointer;
     transition: 0.3s;
     display: none;          /* на десктопе кнопки нет */
+	border-radius: 5px;
+}
+
+/* Стиль для крестика (когда журнал открыт) */
+#journal-toggle-btn.open-state {
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    top: 20px;
+    right: 20px;
+	display: none;           /* на десктопе кнопки нет */
 }
 #journal-toggle-btn:hover { background: rgba(0, 242, 255, 0.1); }
 
@@ -138,9 +120,29 @@
     color: var(--warn, #ffaa00);
     text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
 }
-
 @media (max-width: 759px) {
     #journal-toggle-btn { display: block; }
+
+    /* Когда журнал открыт — маленький крестик без рамки */
+    #journal-toggle-btn.open-state {
+        top: 25px;
+        right: 25px;
+        width: 20px;
+        height: 20px;
+        background: transparent;
+        border: none;
+        font-size: 16px; 
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    /* Если нужно изменить позицию самой панели, когда она открыта: */
+    /*
+    .chat-system.open {
+        top: 60px !important; 
+    }
+    */
 
     /* Панель: свёрнута по умолчанию, раскрывается классом .open */
     .chat-system {
@@ -485,16 +487,6 @@ path {
     background: radial-gradient(circle at center, #050b10 0%, #000 100%);
 }
 
-		@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Michroma&family=Play:wght@400;700&display=swap');
-        :root { --neon: #00f2ff; --bg: #020508; --error: #ff3333; }
-        
-        body { 
-            background: var(--bg); color: var(--neon); 
-            font-family: 'JetBrains Mono', monospace; 
-            margin: 0; height: 100vh; overflow: hidden;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-
         #starfield { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
 
         .switch-container { margin-bottom: 40px; width: 44px; height: 22px; opacity: 0.4; transition: 0.3s; }
@@ -645,6 +637,7 @@ path {
 	justify-content: center;
 	align-items: center;
 	display: flex;
+	border-radius: 5px;
 
 }
 
@@ -806,6 +799,7 @@ path {
     font-size: 14px;
     cursor: pointer;
     transition: 0.3s;
+	border-radius: 5px;
 }
 
 /* ЧАТ - ВЕРХНИЙ ПРАВЫЙ УГОЛ */

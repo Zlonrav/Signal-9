@@ -191,7 +191,7 @@
                 nodes.forEach(node => {
                     // Статусы как в игре: ONLINE / OFFLINE / ERROR / WARNING
                     let status = statusOf(node);
-                    if (status !== 'ONLINE' && status !== 'OFFLINE' && status !== 'ERROR' && status !== 'WARNING') {
+                    if (status !== 'ONLINE' && status !== '. . .' && status !== 'ERROR' && status !== 'WARNING') {
                         status = (node.type === 'offline' || !node.url || node.url === '#') ? 'OFFLINE' : 'ONLINE';
                     }
                     const isOffline = status === 'OFFLINE' || !node.url || node.url === '#';
