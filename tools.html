@@ -10,6 +10,7 @@
     
     
     <style>
+	body {flex-direction: column;}
         /* Базовый стиль номера (возвращен неон) */
         .dot-order {
             position: absolute;
@@ -41,7 +42,23 @@
         .dot:nth-child(8) .dot-order { bottom: -30px; left: 50%; transform: translateX(-50%); }
         .dot:nth-child(9) .dot-order { bottom: -25px; right: -25px; }
 
+        /* Микро-телеметрия матрицы */
+        .matrix-telemetry {
+            margin-top: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--neon);
+            opacity: 0.65;
+            text-transform: uppercase;
+            text-align: center;
+            min-height: 14px;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
         /* Стили для режима обучения Архива */
+
         body.training-mode {
             --neon: #ffaa00 !important;
         }
@@ -66,7 +83,12 @@
     <canvas id="starfield"></canvas>
     <div id="scanner-line"></div>
     <div id="overlay-noise"></div>
-    <div id="sector-title">ИНЖЕНЕРНЫЙ ТЕРМИНАЛ // СЕКТОР 04</div>
+    <div id="sector-title">
+		<span class="title-full">ИНЖЕНЕРНЫЙ ТЕРМИНАЛ</span>
+		<span class="title-short">ТЕРМИНАЛ</span>
+		<span class="title-code">03:06</span>
+	</div>
+
 
     <!-- 3. НИЖНЯЯ ПАНЕЛЬ -->
 	<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
@@ -97,7 +119,10 @@
         </div>
     </div>
 
+    <div id="matrixTelemetry" class="matrix-telemetry">УЗЛЫ: 0/9 // ВЕКТОР: —</div>
+
     <div class="ui-footer">
+
         <div id="gen-ui">
             <input type="text" id="textInput" placeholder="введите данные" autocomplete="off">
         </div>
@@ -246,7 +271,14 @@
                 }
             });
 
+            const telemetryEl = document.getElementById('matrixTelemetry');
+            if (telemetryEl) {
+                const vectorStr = currentIndices.length ? currentIndices.map(i => i + 1).join('→') : '—';
+                telemetryEl.innerText = `УЗЛЫ: ${currentIndices.length}/9 // ВЕКТОР: ${vectorStr}`;
+            }
+
             const statusLabel = document.getElementById('statusLabel');
+
             if (isReadMode && statusLabel) {
                 const key = readIndices.join('-');
                 const foundWord = dictionary[key];

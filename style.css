@@ -602,7 +602,7 @@ path {
         align-items: center; 
         gap: 15px; 
         margin-bottom: 40px; 
-        opacity: 0.4; 
+        opacity: 0.8; 
         transition: 0.3s; 
     }
     .mode-wrapper:hover { opacity: 0.8; }
