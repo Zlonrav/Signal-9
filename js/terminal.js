@@ -274,19 +274,15 @@
 
     // 4. ПРОВЕРКА ДОСТУПА К МОДУЛЯМ
     function isModuleOnline(moduleId) {
-        const isAuthorized = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
-
         switch(moduleId) {
             case 'terminal': return true; 
             case 'hub':
-            case 'map': return isAuthorized; 
-            case 'archive': return localStorage.getItem('s9_flag_quest_lang_human') === 'true' && localStorage.getItem('s9_flag_quest_map_visited') === 'true';
-            case 'os': return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
-            case 'edr': return localStorage.getItem('s9_flag_quest_os_fixed') === 'true'; 
-            case 'telemetry': return localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-            case 'core': return localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-            //case 'gateway': return localStorage.getItem('s9_flag_quest_core_unlocked') === 'true';
+            case 'map': return window.isStageUnlocked('map');
+            case 'archive': return window.isStageUnlocked('archive');
+            case 'os': return window.isStageUnlocked('os');
+            case 'edr': return window.isStageUnlocked('edr');
+            case 'telemetry': return window.isStageUnlocked('telemetry');
+            case 'core': return window.isStageUnlocked('core') || localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
             default: return false;
         }
     }

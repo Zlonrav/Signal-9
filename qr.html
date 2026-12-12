@@ -145,7 +145,7 @@
     </div>
 
     <script src="js/loader.js"></script>
-    <script src="js/qrcode.min.js"></script>
+    <script src="js/lib/qrcode.min.js"></script>
 
     <!-- ЛОКАЛЬНЫЙ СКРИПТ ТРАССИТА -->
     <script>
@@ -296,7 +296,7 @@
                 if (libInjected) { done(false); return; }
                 libInjected = true;
                 const s = document.createElement('script');
-                s.src = 'js/qrcode.min.js';
+                s.src = 'js/lib/qrcode.min.js';
                 s.onload = () => done(libReady());
                 s.onerror = () => done(false);
                 document.head.appendChild(s);

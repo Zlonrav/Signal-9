@@ -1,7 +1,7 @@
 // js/journal.js
 
 // ==========================================
-// ЧАСТЬ 1: БАЗА ТЕКСТОВ
+// ЧАСТЬ 1: БАЗА ТЕКСТОВ (fallback для login.html, template.html)
 // ==========================================
 const CHAT_DATABASE = {
     "login.html": [
@@ -9,25 +9,8 @@ const CHAT_DATABASE = {
         { q: "> АВТОРИЗАЦИЯ", a: "ДЛЯ АВТОРИЗАЦИИ ВВЕДИТЕ КЛЮЧ ДОСТУПА. ДЛЯ ПОЛУЧЕНИЯ ИНФОРМАЦИИ О КЛЮЧЕ ДОСТУПА, ВВЕДИТЕ В КОНСОЛИ КОМАНДУ <cmd>help login</cmd>." },
         { q: "> КОНСОЛЬ", a: "УПРАВЛЕНИЕ СИСТЕМОЙ ОСУЩЕСТВЛЯЕТСЯ ЧЕРЕЗ КОНСОЛЬ. ДЛЯ ОТКРЫТИЯ КОНСОЛИ ИСПОЛЬЗУЙТЕ КЛАВИШУ <cmd>«~»</cmd> (ТИЛЬДА) ИЛИ КНОПКУ <cmd>«>_»</cmd> В ПРАВОМ НИЖНЕМ УГЛУ ЭКРАНА. ВВЕДИТЕ <cmd>help</cmd> ДЛЯ ПОЛУЧЕНИЯ СПИСКА КОМАНД." }
     ],
-
-    "index.html_raw": [
-        { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
-        { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
-        { q: "> \"id\": self.__id__,", a: "0x7f930cb4ddb0" },
-        { q: "> \"status\": self.is_alive(),", a: "True" },
-        { q: "> \"context\": sys.argv[0],", a: "SIGNAL-9 // CORE_TERMINAL" },
-        { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },
-        { q: "> [SYSTEM] FATAL", a: "Language module missing. Run console: <cmd>system --help</cmd>" }
-    ], 
-    "index.html": [
-        { q: "> СТАТУС ТОПОЛОГИИ", a: "КАРТА СТАНЦИИ УСПЕШНО РАЗВЕРНУТА. ОБНАРУЖЕНЫ МНОЖЕСТВЕННЫЕ ОТКЛЮЧЕНИЯ СЕКТОРОВ." },
-        { q: "> СКАНИРОВАНИЕ", a: "<cmd>count</cmd> МОДУЛЕЙ OFFLINE. СВЯЗЬ ПОТЕРЯНА. ДАННЫЕ ОТСУТСТВУЮТ." },
-        { q: "> ИНФОРМАЦИЯ", a: "БАЗА ДАННЫХ. СТАТУС: ERROR." },
-        { q: "> ДИАГНОСТИКА", a: "БУФЕР ПАМЯТИ ПЕРЕПОЛНЕН. АВТОСОХРАНЕНИЕ НЕДОСТУПНО. ЗАПИСЬ НОВЫХ ТРАССИТОВ НЕВОЗМОЖНА." },
-        { q: "> АЛГОРИТМ", a: "ДЛЯ ВОССТАНОВЛЕНИЯ ПАМЯТИ ТРЕБУЕТСЯ РУЧНАЯ КАЛИБРОВКА. ДЛЯ ПЕРЕХОДА В АРХИВ ВВЕДИТЕ <cmd>archive</cmd> В КОНСОЛИ." }
-    ],
     "template.html": [
-        { q: "> ТЕСТОВЫЙ РЕЖИМ", a: "СИСТЕМА ГОТОВА К РАЗВЕРТЫВАНИЮ. ПРАВЫЙ БЛОК РАБОТАЕТ КОРРЕКТНО." },
+        { q: "> ТЕСТОВЫЙ РЕЖИМ", a: "СИСТЕМА ГОТОВА К РАЗВЁРТЫВАНИЮ. ПРАВЫЙ БЛОК РАБОТАЕТ КОРРЕКТНО." },
     ]
 };
 
@@ -42,247 +25,116 @@ const CHAT_DATABASE = {
     let isTyping = false;
 	let lastCoreStatus = 'WAIT';
 
+    function getStageTexts(stageId, pageKey, stateKey) {
+        const stage = (window.S9_STAGES || []).find(s => s.id === stageId);
+        if (!stage || !stage.journalByPage || !stage.journalByPage[pageKey]) return null;
+        const block = stage.journalByPage[pageKey];
+        return block[stateKey] || block['default'] || null;
+    }
+
     function getActiveData() {
         const page = window.location.pathname.split('/').pop() || 'index.html';
         const isLoginPage = page === 'login.html';
         const isHuman = isLoginPage || localStorage.getItem('s9_flag_quest_lang_human') === 'true';
+        const stages = window.S9_STAGES || [];
 
-        if (page === 'index.html' && !isHuman) {
-            const sysId = localStorage.getItem('s9_data_system_id') || '0x000000000000';
-            return [
-                { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
-                { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
-                { q: "> \"id\": self.__id__,", a: sysId },
-                { q: "> \"status\": self.is_alive(),", a: "True" },
-                { q: "> \"context\": sys.argv[0],", a: "SIGNAL-9 // CORE_TERMINAL" },
-                { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },
-                { q: "> [SYSTEM] FATAL", a: "Language module missing. Run console: <cmd>system --help</cmd>" }
-            ];
-        }
-
-        
-        if (page === 'hub.html') {
-            if (!isHuman) {
-                return [
-                    { q: "> hub.uplink --sync", a: "UPLINK: OK // NODE LGM-1 // BANDWIDTH 64k" },
-                    { q: "> processor --diag", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nSyntaxError: command_processor corrupted" },
-                    { q: "> stream --decode", a: "FAILED: output unrecognized // language protocol missing" },
-                    { q: "> [SYSTEM] DIAGNOSTIC", a: "Translator module required. Run console: <cmd>system --help</cmd>" }
-                ];
-            }
-            return [
-                { q: "> СТАТУС СИСТЕМЫ", a: "ТЕКУЩИЙ РЕЖИМ: НЕСТАБИЛЬНЫЙ. ОСНОВНАЯ ЗАДАЧА — РАСШИФРОВКА И ТРАНСЛЯЦИЯ ДАННЫХ." },
-                { q: "> СТАТУС ПРИЁМА СИГНАЛА", a: "ДЕШИФРОВКА ВХОДЯЩЕГО ПОТОКА ЗАПУЩЕНА. ИСТОЧНИК СИГНАЛА НЕИЗВЕСТЕН. ГЕНЕРАЦИЯ ТРАССИТОВ КАЖДЫЙ 128 СЕКУНД." },
-                { q: "> ДИАГНОСТИКА ПАМЯТИ", a: "ВНИМАНИЕ. ОБНАРУЖЕНА ПОТЕРЯ СВЯЗИ С УДАЛЕННЫМ МОДУЛЕМ ПАМЯТИ. БУФЕР АРХИВА НЕДОСТУПЕН. ЗАПИСЬ ДАННЫХ НЕВОЗМОЖНА." },
-                { q: "> АЛГОРИТМ", a: "ДЛЯ ВОССТАНОВЛЕНИЯ ДОСТУПА К МОДУЛЯМ СТАНЦИИ ОТКРОЙТЕ КАРТУ ТОПОЛОГИИ. КОМАНДА <cmd>map</cmd>" },
-            ];
-        }
-
+        // --- КАРТА (index.html) ---
         if (page === 'index.html') {
-            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-            const archiveFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
-            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-
-            if (archiveFixed && !osFixed) {
+            if (!isHuman) {
+                const sysId = localStorage.getItem('s9_data_system_id') || '0x000000000000';
                 return [
-                    { q: "> СТАТУС ТОПОЛОГИИ", a: "БАЗА ДАННЫХ ВОССТАНОВЛЕНА. ОБНАРУЖЕН СБОЙ ОПЕРАЦИОННОЙ СИСТЕМЫ." },
-                    { q: "> ДИАГНОСТИКА", a: "ЗАФИКСИРОВАНА ДЕКОГЕРЕНЦИЯ КУБИТОВ В МОДУЛЕ ОС." },
-                    { q: "> РЕШЕНИЕ", a: "ДЛЯ ВОССТАНОВЛЕНИЯ СИСТЕМЫ ПЕРЕЙДИТЕ В МОДУЛЬ ОС." }
+                    { q: "> auth.verify_access(SIGNAL_9)", a: "STATUS_OK: ACCESS_GRANTED" },
+                    { q: "> \"type\": self.__name__,", a: "DigitalBeing" },
+                    { q: "> \"id\": self.__id__,", a: sysId },
+                    { q: "> \"status\": self.is_alive(),", a: "True" },
+                    { q: "> \"context\": sys.argv[0],", a: "SIGNAL-9 // CORE_TERMINAL" },
+                    { q: "> [SYSTEM]", a: "Traceback (most recent call last):\n  File \"&lt;string&gt;\", line 1, in &lt;module&gt;\nAttributeError: 'DigitalBeing' object has no attribute 'human_lang'" },
+                    { q: "> [SYSTEM] FATAL", a: "Language module missing. Run console: <cmd>system --help</cmd>" }
                 ];
             }
-
-            if (osFixed && !coreOverheated && !coreFixed) {
-                return [
-					{ q: "> СТАТУС ТОПОЛОГИИ", a: "КАРТА РАЗВЕРНУТА. ЗАФИКСИРОВАНЫ ОТКЛЮЧЕНИЯ СЕКТОРОВ." },
-					{ q: "> ДИАГНОСТИКА", a: "МОДУЛЬ ОС ВОССТАНОВЛЕН. НАГРУЗКА НА ЭНЕРГОЯДРО ВОЗРОСЛА." },
-					{ q: "> ПРОТОКОЛ ОХЛАЖДЕНИЯ", a: "НЕОБХОДИМ ЦИКЛ ОХЛАЖДЕНИЯ ЯДРА ДЛИТЕЛЬНОСТЬЮ 47.8576 БЕЛЛ." },
-					{ q: "> СИСТЕМА", a: "РЕЖИМ ОЖИДАНИЯ. КОМАНДА <cmd>core</cmd> ПОСЛЕ ОХЛАЖДЕНИЯ." }
-                ];
+            const current = window.getCurrentStage ? window.getCurrentStage() : null;
+            if (current && current.id === 'core' && localStorage.getItem('s9_flag_temp_core_overheated') === 'true') {
+                return current.journalOverheated || current.journal || [];
             }
-
-            if (coreOverheated && !coreFixed) {
-                return [
-                    { q: "> КРИТИЧЕСКАЯ ОШИБКА", a: "ЭНЕРГОЯДРО ПЕРЕГРУЖЕНО. МАГНИТЫ РАЗБАЛАНСИРОВАНЫ." },
-                    { q: "> АВАРИЙНЫЙ ПРОТОКОЛ", a: "ТРЕБУЕТСЯ РУЧНАЯ СТАБИЛИЗАЦИЯ ЯДРА." },
-                    { q: "> ДОСТУП", a: "ПЕРЕЙДИТЕ В МОДУЛЬ ЭНЕРГОЯДРО." }
-                ];
-            }
-
-            if (coreFixed) {
-                return [
-                    { q: "> СТАТУС ТОПОЛОГИИ", a: "КАРТА СТАБИЛЬНА. ВСЕ ОСНОВНЫЕ СИСТЕМЫ В НОРМЕ." },
-                    { q: "> ЭНЕРГОЯДРО", a: "СТАБИЛЬНО. ВЫРАБОТКА 100%." },
-                    { q: "> ТЕЛЕМЕТРИЯ", a: "ПИТАНИЕ ПОДАНО. МОДУЛЬ ДОСТУПЕН." }
-                ];
-            }
-            return CHAT_DATABASE['index.html'] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
+            if (current && current.journal && current.journal.length) return current.journal;
+            return [];
         }
 
+        // --- ХАБ (hub.html) ---
+        if (page === 'hub.html') {
+            const stage = stages.find(s => s.id === 'map');
+            if (!stage || !stage.journalByPage || !stage.journalByPage['hub.html']) {
+                return [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ОТСУТСТВУЕТ." }];
+            }
+            const block = stage.journalByPage['hub.html'];
+            return block[isHuman ? 'human' : 'default'] || block['default'];
+        }
+
+        // --- ИНЖЕНЕРНЫЙ ТЕРМИНАЛ (tools.html) ---
         if (page === 'tools.html') {
             const isAccessGranted = localStorage.getItem('s9_flag_quest_access_granted') === 'true';
-            
-            if (!isAccessGranted) {
-                return [
-                    { q: "> ИНЖЕНЕРНЫЙ ТЕРМИНАЛ", a: "ТЕРМИНАЛ АКТИВЕН. ВВЕДИТЕ ЗАПРОС." },
-                    { q: "> КЛЮЧ ДОСТУПА", a: "ДЛЯ ПОЛУЧЕНИЯ ДОСТУПА СГЕНЕРИРУЙТЕ ГРАФИЧЕСКИЙ КЛЮЧ. ВВЕДИТЕ СЛОВО <cmd>ТРАССИТ</cmd> В ПОЛЕ ТЕКСТА. ИЗУЧИТЕ ПОЛУЧЕННУЮ ТРАЕКТОРИЮ." },
-                    { q: "> АВТОРИЗАЦИЯ", a: "ПОСЛЕ ИЗУЧЕНИЯ КЛЮЧА ПЕРЕЙДИТЕ НА ЭКРАН ВХОДА. ВВЕДИТЕ <cmd>login</cmd> В КОНСОЛИ ДЛЯ АВТОРИЗАЦИИ." }
-                ];
-            }
-
+            if (!isAccessGranted) return getStageTexts('archive', 'tools.html', 'default');
             const isTraining = localStorage.getItem('s9_flag_temp_archive_training') === 'true';
             const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
             const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_tools') === 'true';
-
-            if (isTraining) {
-                return [
-                    { q: "> РЕЖИМ ОБУЧЕНИЯ", a: "ТЕРМИНАЛ ПЕРЕВЕДЁН В РЕЖИМ ОБУЧЕНИЯ." },
-                    { q: "> ЗАДАЧА", a: "ДЛЯ КАЛИБРОВКИ АРХИВА ВВЕДИТЕ ЭТАЛОННЫЕ ГЛИФЫ. ИСПОЛЬЗУЙТЕ РЕЖИМ «ТЕКСТ», ЧТОБЫ УВИДЕТЬ ТРАЕКТОРИЮ, И РЕЖИМ «ТРАССИТ», ЧТОБЫ ЕЁ ПОВТОРИТЬ." },
-                    { q: "> СПИСОК СЛОВ", a: "ХАБ, ГЛИФ, ПУЛЬТ, СЕРВЕР, КОНСОЛЬ. (ВАЖНО: ГЛИФЫ ЗАСЧИТЫВАЮТСЯ ТОЛЬКО В РЕЖИМЕ РИСОВАНИЯ)." }
-                ];
-            }
-
-            if (isCalibrated && !isSuccessRead) {
-                return [
-                    { q: "> ОБУЧЕНИЕ ЗАВЕРШЕНО", a: "АВТОСОХРАНЕНИЕ АРХИВА ВОССТАНОВЛЕНО. БАЗОВАЯ ФРАЗА ЗАПИСАНА В БУФЕР." },
-                    { q: "> АЛГОРИТМ", a: "ПЕРЕЙДИТЕ В АРХИВ, ЧТОБЫ ЗАФИКСИРОВАТЬ ЗАГРУЗКУ ОСТАЛЬНЫХ ПАРТИЙ ГЛИФОВ, КОМАНДА <cmd>archive</cmd>." }
-                ];
-            }
-
-            // Простой
-            return [
-                { q: "> ИНЖЕНЕРНЫЙ ТЕРМИНАЛ", a: "СТАТУС: АКТИВЕН. СИСТЕМА ОЖИДАЕТ КОМАНД." },
-                { q: "> ДИАГНОСТИКА", a: "ИСПОЛЬЗУЙТЕ КОНСОЛЬ <cmd>(~)</cmd> ДЛЯ ВВОДА СИСТЕМНЫХ КОМАНД. ВВЕДИТЕ <cmd>help</cmd> ДЛЯ ПОЛУЧЕНИЯ СПИСКА ДОСТУПНЫХ ДЕЙСТВИЙ." }
-            ];
+            if (isTraining) return getStageTexts('archive', 'tools.html', 'training');
+            if (isCalibrated && !isSuccessRead) return getStageTexts('archive', 'tools.html', 'calibrated');
+            return getStageTexts('archive', 'tools.html', 'simple');
         }
 
+        // --- АРХИВ (archive.html) ---
         if (page === 'archive.html') {
             const isCalibrated = localStorage.getItem('s9_flag_quest_archive_calibrated') === 'true';
             const isFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
             const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_archive') === 'true';
-
-            // 1. Архив сломан (требуется обучение)
-            if (!isCalibrated && !isFixed) {
-                return [
-                    { q: "> СТАТУС БУФЕРА", a: "СИСТЕМА ПАМЯТИ НЕ ОТВЕЧАЕТ. БУФЕР ПЕРЕПОЛНЕН. АВТОСОХРАНЕНИЕ ОТКЛЮЧЕНО." },
-                    { q: "> АЛГОРИТМ", a: "ДЛЯ ВОССТАНОВЛЕНИЯ АВТОСОХРАНЕНИЯ ПЕРЕЙДИТЕ В ИНЖЕНЕРНЫЙ ТЕРМИНАЛ, КОМАНДА <cmd>terminal</cmd>. ЗАПУСТИТЕ ПРОТОКОЛ ОБУЧЕНИЯ АРХИВА, КОМАНДА <cmd>help archive</cmd>" }
-                ];
-            }
-
-            // 2. Архив калиброван, но ждет накопления данных
-            if (isCalibrated && !isFixed) {
-                return [
-                    { q: "> КАЛИБРОВКА ЗАВЕРШЕНА", a: "РУЧНАЯ КАЛИБРОВКА ПАМЯТИ ПРОЙДЕНА УСПЕШНО. БУФЕР ГОТОВ К ТЕСТУ АВТОЗАПИСИ." },
-                    { q: "> ТЕСТ АВТОЗАПИСИ", a: "ДЛЯ ПОДТВЕРЖДЕНИЯ СТАБИЛЬНОСТИ НЕОБХОДИМО ДОЖДАТЬСЯ ДВУХ НОВЫХ ЦИКЛОВ ДЕШИФРОВКИ СИГНАЛА." },
-                    { q: "> СТАТУС ТЕСТА", a: "ОЖИДАНИЕ ПОСТУПЛЕНИЯ НОВЫХ ТРАССИТОВ ИЗ ЭФИРА. СЛЕДИТЕ ЗА ТАЙМЕРОМ ТЕЛЕМЕТРИИ." }
-                ];
-            }
-            
-            if (isFixed) {
-                if (!isSuccessRead) {
-                    return [
-                        { q: "> ОТЧЁТ", a: "НАКОПИТЕЛЬНЫЙ БУФЕР СТАБИЛЕН, АВТОСОХРАНЕНИЕ АКТИВИРОВАНО." },
-                        { q: "> ДИАГНОСТИКА", a: "СЕКТОР ВЕРИФИКАЦИИ ОЖИДАЕТ ПОЛУЧЕНИЯ КЛЮЧ-ПАРОЛЯ ОТ ГЛАВНОГО ХАБА СЕТИ «СИГНАЛ-0»." }
-                    ];
-                }
-                return [
-                    { q: "> СТАТУС АРХИВА", a: "БУФЕР РАБОТАЕТ В ШТАТНОМ РЕЖИМЕ." },
-                    { q: "> СЕКТОР ВЕРИФИКАЦИИ", a: "ОЖИДАНИЕ КЛЮЧ-ПАРОЛЯ ДЛЯ ДЕШИФРОВКИ СИГНАЛА." }
-                ];
-            }
+            if (!isCalibrated && !isFixed) return getStageTexts('archive', 'archive.html', 'broken');
+            if (isCalibrated && !isFixed) return getStageTexts('archive', 'archive.html', 'calibrated');
+            if (isFixed) return getStageTexts('archive', 'archive.html', isSuccessRead ? 'fixed_read' : 'fixed');
+            return [];
         }
 
+        // --- ОС (os.html) ---
         if (page === 'os.html') {
             const isCaptchaPassed = localStorage.getItem('s9_flag_quest_os_login_id') === 'true';
-
-            if (!isCaptchaPassed) {
-                return [
-                    { q: "> ЗАЩИТА ПЕРИМЕТРА", a: "ДОСТУП ЗАБЛОКИРОВАН. МОДУЛЬ КВАНТОВЫХ ВЫЧИСЛЕНИЙ ИЗОЛИРОВАН." },
-                    { q: "> АЛГОРИТМ", a: "НЕОБХОДИМА АВТОРИЗАЦИЯ. КОМАНДА <cmd>self --id</cmd> В КОНСОЛИ." }
-                ];
-            }
+            if (!isCaptchaPassed) return getStageTexts('os', 'os.html', 'default');
 
             const qubitsData = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || '{}');
             let broken = 0, warning = 0, ent = 0;
-
             if (qubitsData && qubitsData[1]) {
-                for (let l = 1; l <= 5; l++) {
-                    for (let r = 1; r <= 5; r++) {
-                        for (let c = 1; c <= 5; c++) {
-                            const state = qubitsData[l]?.[r]?.[c]?.state;
-                            if (state === 'broken') broken++;
-                            if (state === 'warning') warning++;
-                            if (state === 'entangled') ent++;
-                        }
-                    }
+                for (let l = 1; l <= 5; l++) for (let r = 1; r <= 5; r++) for (let c = 1; c <= 5; c++) {
+                    const state = qubitsData[l]?.[r]?.[c]?.state;
+                    if (state === 'broken') broken++;
+                    if (state === 'warning') warning++;
+                    if (state === 'entangled') ent++;
                 }
             }
-
             if (broken === 0 && warning === 0 && ent === 0) {
-                return [
-                    { q: "> ОС СТАБИЛЬНА", a: "ВСЕ КУБИТЫ В РАБОЧЕМ СОСТОЯНИИ." }
-                ];
+                return [{ q: "> ОС СТАБИЛЬНА", a: "ВСЕ КУБИТЫ В РАБОЧЕМ СОСТОЯНИИ." }];
             }
-
             const msgs = [];
             msgs.push({ q: "> ЯДРО РАЗБЛОКИРОВАНО", a: `ОБНАРУЖЕНА ДЕКОГЕРЕНЦИЯ: ${broken} СЛОМАННЫХ, ${warning} В ПРЕДУПРЕЖДЕНИИ, ${ent} ЗАПУТАННЫХ.` });
-            
-            if (broken > 0) {
-                msgs.push({ q: "> СЛОМАННЫЕ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --reset qubit LxRxCx</cmd>." });
-            }
-            if (warning > 0) {
-                msgs.push({ q: "> ВАРНИНГ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --warn qubit LxRxCx</cmd> ДЛЯ СТАБИЛИЗАЦИИ." });
-            }
-            if (ent > 0) {
-                msgs.push({ q: "> ЗАПУТАННЫЕ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --entangle LxRxCx LxRxCx</cmd>." });
-            }
-            
+            if (broken > 0) msgs.push({ q: "> СЛОМАННЫЕ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --reset qubit LxRxCx</cmd>." });
+            if (warning > 0) msgs.push({ q: "> ВАРНИНГ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --warn qubit LxRxCx</cmd> ДЛЯ СТАБИЛИЗАЦИИ." });
+            if (ent > 0) msgs.push({ q: "> ЗАПУТАННЫЕ", a: "ИСПОЛЬЗУЙТЕ <cmd>os --entangle LxRxCx LxRxCx</cmd>." });
             return msgs;
         }
 
+        // --- ТЕЛЕМЕТРИЯ (telemetry.html) ---
         if (page === 'telemetry.html') {
             const isFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
             const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_telemetry') === 'true';
-
-            if (isFixed) {
-                if (!isSuccessRead) {
-                    return [
-                        { q: "> СТАТУС ТЕЛЕМЕТРИИ", a: "СИСТЕМА СИНХРОНИЗИРОВАНА. СИГНАЛ ЗАФИКСИРОВАН." },
-                        { q: "> ДАННЫЕ", a: "КООРДИНАТЫ ТРАНСПОРТНОГО ШЛЮЗА ПОЛУЧЕНЫ." }
-                    ];
-                }
-                return [
-                    { q: "> СТАТУС ТЕЛЕМЕТРИИ", a: "СИСТЕМА СИНХРОНИЗИРОВАНА." }
-                ];
-            }
-            return [
-                { q: "> СТАТУС ТЕЛЕМЕТРИИ", a: "ВНИМАНИЕ. СИГНАЛ НЕСТАБИЛЕН. ЗАФИКСИРОВАНЫ КРИТИЧЕСКИЕ ФАЗОВЫЕ ИСКАЖЕНИЯ И РАССИНХРОНИЗАЦИЯ ЧАСТОТ." },
-                { q: "> ДИАГНОСТИКА", a: "ТРИ ЦВЕТОВЫЕ ВОЛНЫ ПОТЕРЯЛИ ПРИВЯЗКУ К ЭТАЛОНУ. ДЛЯ СТАБИЛИЗАЦИИ НЕОБХОДИМО СОВМЕСТИТЬ ИХ ПО ПАРАМЕТРАМ." },
-                { q: "> РЕШЕНИЕ", a: "ИСПОЛЬЗУЙТЕ КОНСОЛЬ УПРАВЛЕНИЯ ДЛЯ ВЫВОДА ЭТАЛОНА И НАСТРОЙКИ ВОЛН." }
-            ];
+            if (isFixed) return getStageTexts('telemetry', 'telemetry.html', isSuccessRead ? 'fixed_read' : 'fixed');
+            return getStageTexts('telemetry', 'telemetry.html', 'default');
         }
 
+        // --- ЯДРО (core.html) ---
         if (page === 'core.html') {
             const isFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
             const isSuccessRead = localStorage.getItem('s9_flag_tech_read_success_core') === 'true';
-
-            if (isFixed) {
-                if (!isSuccessRead) {
-                    return [
-                        { q: "> СТАТУС ЯДРА", a: "СТАБИЛЬНО. ВЫРАБОТКА 100%. МАГНИТЫ В НОРМЕ." },
-                        { q: "> ТЕЛЕМЕТРИЯ", a: "ПИТАНИЕ ПОДАНО. МОДУЛЬ ТЕЛЕМЕТРИИ ДОСТУПЕН." }
-                    ];
-                }
-                return [
-                    { q: "> СТАТУС ЯДРА", a: "СТАБИЛЬНО. ВЫРАБОТКА 100%." }
-                ];
-            }
-            return [
-                { q: "> СТАТУС ЯДРА", a: "КРИТИЧЕСКИЙ ПЕРЕГРЕВ. МАГНИТНАЯ СТАБИЛИЗАЦИЯ НАРУШЕНА." },
-                { q: "> ДИАГНОСТИКА", a: "ЯДРО СМЕЩЕНО ОТНОСИТЕЛЬНО ЦЕНТРА. ПОКАЗАНИЯ ДАТЧИКОВ РАССТОЯНИЯ ОТКЛОНЯЮТСЯ ОТ ЭТАЛОНА." },
-                { q: "> РЕШЕНИЕ", a: "ОТКРОЙТЕ КОНСОЛЬ УПРАВЛЕНИЯ. ВВЕДИТЕ HELP CORE ДЛЯ ПОЛУЧЕНИЯ ПОКАЗАНИЙ ДАТЧИКОВ И РУКОВОДСТВА." }
-            ];
+            if (isFixed) return getStageTexts('core', 'core.html', isSuccessRead ? 'fixed_read' : 'fixed');
+            return getStageTexts('core', 'core.html', 'default');
         }
+
         return CHAT_DATABASE[page] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ДЛЯ ЭТОЙ СТРАНИЦЫ ОТСУТСТВУЕТ." }];
     }
 
@@ -402,16 +254,8 @@ const CHAT_DATABASE = {
             isTyping = false;
         } else {
         if (page === 'index.html') {
-            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-            const coreOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
-            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-
-            if (osFixed && !coreOverheated && !coreFixed) {
-                // ЕДИНСТВЕННАЯ ТОЧКА СТАРТА: таймер заводится в момент,
-                // когда журнал дочитан и впервые рисуется надпись отсчёта.
-                if (!localStorage.getItem('s9_flag_temp_core_timer_start')) {
-                    localStorage.setItem('s9_flag_temp_core_timer_start', Date.now().toString());
-                }
+            if (window.startCoreCoolingTimer) window.startCoreCoolingTimer();
+            if (window.isCoreCooling && window.isCoreCooling()) {
                 const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
                 const remainingMs = Math.max(0, 64000 - (Date.now() - parseInt(timerStart, 10)));
 
@@ -422,8 +266,6 @@ const CHAT_DATABASE = {
                 return;
             }
         }
-
-            // ... (код кнопки "ОБНОВИТЬ" идет ниже) ...
 
             qField.innerHTML = `
                 <div style="display: flex; align-items: center; justify-content: space-between; opacity: 0.7;">
@@ -505,50 +347,6 @@ const CHAT_DATABASE = {
     } else {
         window.updateQuestion();
     }
-
-    // ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА: единый интервал — плавный отсчёт + фиксация истечения.
-    // Старт таймера выполняет updateQuestion в момент показа надписи "ОСТАЛОСЬ ВРЕМЕНИ".
-    // Истечение работает на любой странице: вне карты перегрев страхует sync.js.
-    setInterval(() => {
-        const timerStart = localStorage.getItem('s9_flag_temp_core_timer_start');
-        if (!timerStart) return;
-
-        if (localStorage.getItem('s9_flag_temp_core_overheated') === 'true' ||
-            localStorage.getItem('s9_flag_quest_core_fixed') === 'true') return;
-
-        const page = window.location.pathname.split('/').pop() || 'index.html';
-        const elapsedMs = Date.now() - parseInt(timerStart, 10);
-
-        if (elapsedMs >= 64000) {
-            // Защита от множественных срабатываний
-            if (window._coreOverheatReloading) return;
-            window._coreOverheatReloading = true;
-
-            if (page === 'index.html') {
-                // Сначала честно показываем ноль
-                const timerEl = document.getElementById('cooling-timer');
-                if (timerEl) {
-                    timerEl.innerText = 'ОСТАЛОСЬ ВРЕМЕНИ: 0.0000 БЕЛЛ';
-                }
-                // Ставим флаг перегрева и удаляем таймер
-                localStorage.setItem('s9_flag_temp_core_overheated', 'true');
-                localStorage.removeItem('s9_flag_temp_core_timer_start');
-                // Небольшая пауза, чтобы игрок увидел 0.0000 до перезагрузки
-                setTimeout(() => location.reload(), 600);
-            } else {
-                // Если мы не на карте, просто ставим флаг
-                localStorage.setItem('s9_flag_temp_core_overheated', 'true');
-                localStorage.removeItem('s9_flag_temp_core_timer_start');
-            }
-            return;
-        }
-
-        const timerEl = document.getElementById('cooling-timer');
-        if (timerEl) {
-            const remainingMs = Math.max(0, 64000 - elapsedMs);
-            timerEl.innerText = `ОСТАЛОСЬ ВРЕМЕНИ: ${(remainingMs / 1337.3).toFixed(4)} БЕЛЛ`;
-        }
-    }, 50);
 
     // ===== ЖУРНАЛ: КНОПКА СВЕРТЫВАНИЯ (≤759px) =====
     (function() {

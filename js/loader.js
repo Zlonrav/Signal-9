@@ -1,7 +1,7 @@
 // js/loader.js
 (function() {
     const scripts = [
-        "js/lz-string.min.js",
+        "js/lib/lz-string.min.js",
         "js/phrases.js",
         "js/config.js",
 		"js/stages.js",

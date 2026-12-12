@@ -74,9 +74,9 @@
 
     function nodeDisplayTitle(node, isHuman) {
         const hidden =
-            node.id === 'archive' ? localStorage.getItem('s9_flag_quest_lang_human') !== 'true' :
-            node.id === 'os'      ? localStorage.getItem('s9_flag_quest_archive_fixed') !== 'true' :
-            node.id === 'core'    ? localStorage.getItem('s9_flag_quest_os_fixed') !== 'true' :
+            node.id === 'archive' ? !window.isStageUnlocked('archive') :
+            node.id === 'os'      ? !window.isStageUnlocked('os') :
+            node.id === 'core'    ? !window.isStageUnlocked('core') :
             false;
         if (hidden) {
             const code = S9_SECTOR_CODES[node.id];
@@ -284,19 +284,18 @@
 
         // Инженерный терминал не отвечает до починки переводчика
         if (node.id === 'tools') {
-            return localStorage.getItem('s9_flag_quest_lang_human') === 'true' ? 'ONLINE' : 'OFFLINE';
+            return window.isStageUnlocked('map') ? 'ONLINE' : 'OFFLINE';
         }
 
         if (node.type === 'always') return 'ONLINE';
 
         if (node.type === 'archive') {
-            if (localStorage.getItem('s9_flag_quest_lang_human') !== 'true') return 'OFFLINE';
+            if (!window.isStageUnlocked('archive')) return 'OFFLINE';
             return localStorage.getItem('s9_flag_quest_archive_fixed') === 'true' ? 'ONLINE' : 'ERROR';
         }
 
         if (node.id === 'core') {
-            const osFixed = localStorage.getItem('s9_flag_quest_os_fixed') === 'true';
-            if (!osFixed) return 'OFFLINE'; // Ядро не может быть онлайн, пока ОС не починена
+            if (!window.isStageUnlocked('core')) return 'OFFLINE';
 
             const isOverheated = localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
             const isFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
@@ -307,15 +306,13 @@
         }
 
         if (node.type === 'os') {
-            const isArchiveFixed = localStorage.getItem('s9_flag_quest_archive_fixed') === 'true';
-            if (!isArchiveFixed) return 'OFFLINE';
+            if (!window.isStageUnlocked('os')) return 'OFFLINE';
             return localStorage.getItem('s9_flag_quest_os_fixed') === 'true' ? 'ONLINE' : 'ERROR';
         }
 
         // Проверка флагов для остальных
         if (node.id === 'telemetry') {
-            const coreFixed = localStorage.getItem('s9_flag_quest_core_fixed') === 'true';
-            if (!coreFixed) return 'OFFLINE'; // Нельзя войти, пока Ядро не починено
+            if (!window.isStageUnlocked('telemetry')) return 'OFFLINE';
 
             const isTelemetryFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
             return isTelemetryFixed ? 'ONLINE' : 'ERROR'; // Красный, пока не синхронизировали
@@ -369,7 +366,7 @@
             const status = getNodeStatus(node);
 
             let isClickable = (status !== 'OFFLINE' && status !== 'WARNING');
-            if (node.id === 'archive' && localStorage.getItem('s9_flag_quest_map_visited') !== 'true') {
+            if (node.id === 'archive' && !window.isStageUnlocked('archive')) {
                 isClickable = false;
             }
 
