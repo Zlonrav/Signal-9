@@ -14,7 +14,6 @@
 // Использует сжатие LZString и жестко заданный список флагов (FLAG_LIST).
 // Если в `stages.js` добавляется новый флаг, его нужно добавить в FLAG_LIST,
 // иначе он не попадет в сохранение.
-
 (function() {
     if (window.CHEATS_INITIALIZED) return;
     window.CHEATS_INITIALIZED = true;
@@ -80,6 +79,21 @@
         if (isNaN(sec)) return null;
         return String((sec + EPOCH_BASE_SEC) * 1000);
     };
+	
+	
+    function ensurePrevStagesDone(stageId) {
+        const stages = window.S9_STAGES || [];
+        const idx = stages.findIndex(s => s.id === stageId);
+        if (idx > 0) {
+            ensureStagesDone(stages[idx - 1].id);
+        }
+        // Открываем грани текущего этапа (unlockFaces)
+        if (idx !== -1 && stages[idx].unlockFaces) {
+            stages[idx].unlockFaces.forEach(faceId => {
+                localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+            });
+        }
+    }
 
     // Чанковая упаковка флагов (блоки по 30 бит -> защита от лимита 53 бит)
     function packFlagsMask() {
@@ -445,7 +459,7 @@
 
             // --- ЧИТ ДЛЯ АРХИВА (ЧАСТИЧНАЯ ПОЧИНКА) ---
             if (cmd.toLowerCase() === 'fix_archive') {
-                ensureStagesDone('map');
+                ensurePrevStagesDone('archive');
                 localStorage.removeItem('s9_flag_quest_archive_calibrated');
                 localStorage.removeItem('s9_flag_quest_archive_fixed');
                 localStorage.removeItem('s9_flag_tech_read_success_archive');
@@ -471,7 +485,7 @@
 
             // --- ЧИТ: ТОЛЬКО КАЛИБРОВКА АРХИВА ---
             if (cmd.toLowerCase() === 'calibrate_archive') {
-                ensureStagesDone('map');
+                ensurePrevStagesDone('archive');
                 localStorage.removeItem('s9_data_phrases_data');
                 localStorage.removeItem('s9_flag_quest_archive_fixed');
                 localStorage.removeItem('s9_flag_temp_archive_training');
@@ -536,7 +550,7 @@
 
                 if (arg === '-1') {
                     if (typeof window.cheatFixTelemetryExcept === 'function') {
-                        ensureStagesDone('core');
+                        ensurePrevStagesDone('telemetry');
                         window.cheatFixTelemetryExcept();
                         print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ, КРОМЕ RED FREQ.</span>');
                     } else {
@@ -546,8 +560,8 @@
                 }
 
                 if (!arg) {
-                    ensureStagesDone('telemetry');
                     if (typeof window.cheatFixTelemetry === 'function') {
+                        ensureStagesDone('telemetry');
                         window.cheatFixTelemetry();
                         if (window.getTelemetryReference) {
                             localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(window.getTelemetryReference())));
@@ -555,10 +569,9 @@
                         print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕЗАГРУЗКА...</span>');
                         setTimeout(() => { location.reload(); }, 1500);
                     } else {
+                        ensurePrevStagesDone('telemetry');
                         localStorage.setItem('s9_flag_temp_telemetry_autofix', 'true');
-                        const defaultRef = JSON.stringify({ freq: 30, phase: 0, amp: 80, offset: 0 });
-                        localStorage.setItem('s9_data_telemetry_ref', s9Enc(defaultRef));
-                        print('<span class="ok">[ЧИТ] ВОЛНЫ СИНХРОНИЗИРОВАНЫ С ЭТАЛОНОМ. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
+                        print('<span class="ok">[ЧИТ] АВТОПОЧИНКА ЗАПУЩЕНА. ПЕРЕХОД НА ТЕЛЕМЕТРИЮ...</span>');
                         setTimeout(() => { window.location.href = 'telemetry.html'; }, 1500);
                     }
                     return true;
@@ -571,7 +584,7 @@
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
             if (cmd.toLowerCase() === 'fix_os') {
                 const edrPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
-                ensureStagesDone('os');
+                ensurePrevStagesDone('os');
                 
                 if (edrPassed) {
                     print('<span class="ok">[ЧИТ] КУБИТЫ ПЕРЕКАЛИБРОВАНЫ. ОС ПОЧИНЕНА.</span>');

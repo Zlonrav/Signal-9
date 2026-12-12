@@ -155,6 +155,7 @@ const S9_STAGES = [
             's9_flag_quest_os_login_id', 's9_flag_quest_os_fixed',
             's9_data_os_qubits_data', 's9_flag_tech_read_success_os'
         ],
+        unlockFaces: ['06'],
         ownKeys: [
             's9_flag_quest_os_login_id', 
             's9_flag_quest_os_fixed'
@@ -225,6 +226,7 @@ const S9_STAGES = [
             's9_flag_temp_core_overheated', 's9_flag_temp_core_timer_start',
             's9_flag_quest_core_fixed', 's9_flag_tech_read_success_core'
         ],
+        unlockFaces: ['01'],
         ownKeys: [
             's9_flag_quest_core_fixed'
         ]
@@ -326,6 +328,14 @@ function ensureStagesDone(stageId) {
         if (typeof window.healQubitsIfExist === 'function') {
             window.healQubitsIfExist();
         }
+    }
+
+    // Открытие граней куба при пропуске этапа
+    const stage = S9_STAGES[idx];
+    if (stage.unlockFaces && Array.isArray(stage.unlockFaces)) {
+        stage.unlockFaces.forEach(faceId => {
+            localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+        });
     }
 
     // Снятие перегрева и таймера при пропуске этапа Ядра

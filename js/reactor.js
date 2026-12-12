@@ -267,6 +267,10 @@
                 if (valStab) { valStab.innerText = "100%"; barStab.style.width = "100%"; barStab.className = "progress-fill"; valStab.style.color = "var(--ok)"; }
 
                 localStorage.setItem('s9_flag_quest_core_fixed', 'true');
+				localStorage.setItem('s9_flag_face_unlocked_01', 'true');
+				if (window.S9_MAP && typeof window.S9_MAP.setFace === 'function') {
+					window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '03');
+				}
                 localStorage.removeItem('s9_flag_temp_core_overheated');
                 
                 if (window.printToConsole) {
