@@ -39,18 +39,19 @@
     const page = path.split('/').pop() || 'index.html';
 
     const routeRequirements = {
-        'archive.html':     () => localStorage.getItem('s9_flag_quest_lang_human') === 'true'
-                                && localStorage.getItem('s9_flag_quest_map_visited') === 'true',
-        'os.html':          () => localStorage.getItem('s9_flag_quest_archive_fixed') === 'true',
-        'core.html':        () => localStorage.getItem('s9_flag_temp_core_overheated') === 'true' || localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
-        'telemetry.html':   () => localStorage.getItem('s9_flag_quest_core_fixed') === 'true',
+        'archive.html':     () => window.isStageUnlocked && window.isStageUnlocked('archive'),
+        'os.html':          () => window.isStageUnlocked && window.isStageUnlocked('os'),
+        'core.html':        () => window.isStageUnlocked && window.isStageUnlocked('core'),
+        'telemetry.html':   () => window.isStageUnlocked && window.isStageUnlocked('telemetry'),
         'chronometer.html': () => localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true',
         'gateway.html':     () => localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true'
     };
 
-    if (routeRequirements[page] && !routeRequirements[page]()) {
-        window.location.replace('404.html');
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+        if (routeRequirements[page] && !routeRequirements[page]()) {
+            window.location.replace('404.html');
+        }
+    });
 
     // --- ТЮРЬМА ВИРУСОВ EDR ---
     const isEdrFull = localStorage.getItem('s9_flag_temp_edr_full') === 'true';

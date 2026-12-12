@@ -438,9 +438,6 @@ path {
     z-index: -10 !important; /* Уходим глубоко в фон */
     background: radial-gradient(circle at center, #050b10 0%, #000 100%);
 }
-
-        #starfield { position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
-
         .switch-container { margin-bottom: 40px; width: 44px; height: 22px; opacity: 0.4; transition: 0.3s; }
         .switch-container:hover { opacity: 0.8; }
         .switch-input { display: none; }

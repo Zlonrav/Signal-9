@@ -280,7 +280,9 @@
             case 'map': return window.isStageUnlocked('map');
             case 'archive': return window.isStageUnlocked('archive');
             case 'os': return window.isStageUnlocked('os');
-            case 'edr': return window.isStageUnlocked('edr');
+            case 'edr': 
+			const isEdrTriggered = localStorage.getItem('s9_flag_temp_edr_os_trigger') === 'true' || localStorage.getItem('s9_flag_temp_edr_gateway_trigger') === 'true';
+			return window.isStageUnlocked('edr') || isEdrTriggered || localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
             case 'telemetry': return window.isStageUnlocked('telemetry');
             case 'core': return window.isStageUnlocked('core') || localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
             default: return false;

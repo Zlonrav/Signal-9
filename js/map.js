@@ -317,7 +317,15 @@
             const isTelemetryFixed = localStorage.getItem('s9_flag_quest_telemetry_calibrated') === 'true';
             return isTelemetryFixed ? 'ONLINE' : 'ERROR'; // Красный, пока не синхронизировали
         }
-        if (node.id === 'edr' && localStorage.getItem('s9_flag_quest_os_fixed') === 'true') return 'ONLINE';
+        if (node.id === 'edr') {
+    // EDR доступен, если ОС взломана (верификация пройдена), но ещё не починена,
+    // либо если есть активный триггер EDR.
+    const isTriggered = localStorage.getItem('s9_flag_temp_edr_os_trigger') === 'true' || localStorage.getItem('s9_flag_temp_edr_gateway_trigger') === 'true';
+    if (window.isStageUnlocked('edr') || isTriggered || localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true' || localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true') {
+        return localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true' ? 'ONLINE' : 'ERROR';
+    }
+    return 'OFFLINE';
+}
 
         return 'OFFLINE';
     }

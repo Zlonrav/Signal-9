@@ -34,9 +34,9 @@
     let stats = { scanned: 0, threats: 0, cleared: 0, last_seen: 0 };
     let lastSave = 0;
     
-    function saveStats() {
+    function saveStats(force = false) {
         const now = Date.now();
-        if (now - lastSave < 5000) return;
+        if (!force && now - lastSave < 5000) return;
         lastSave = now;
         stats.last_seen = now;
         localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats));
@@ -455,7 +455,7 @@
         stats.last_seen = Date.now();
 
         if (!localStorage.getItem('s9_data_edr_stats')) {
-            localStorage.setItem('s9_data_edr_stats', JSON.stringify(stats)); // флаг первого посещения
+            saveStats(true); // флаг первого посещения
         }
 
         window.addEventListener('beforeunload', () => {
@@ -485,7 +485,7 @@
         // Общее число угроз всегда должно быть равно: (устранено) + (текущие вирусы на экране)
         stats.threats = stats.cleared + currentVirusCount;
         elThreats.innerText = formatNumber(stats.threats);
-        saveStats();
+        saveStats(true);
 
         // РИСУЕМ ВИРУСЫ ИЗ СОХРАНЕНИЯ (ПЕРЕМЕШИВАНИЕМ)
         let carryover = currentVirusCount;
