@@ -168,20 +168,19 @@
         return faceId === '03' || localStorage.getItem('s9_flag_face_unlocked_' + faceId) === 'true';
     }
 
-    // Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
+	// Заголовок страницы: имя грани вместо статичного «СЕКТОР 07».
 	function updateFaceTitle() {
+		const page = location.pathname.split('/').pop() || 'index.html'; // работает только на index.html
+		if (page !== 'index.html') return;
 		const el = document.getElementById('sector-title');
 		if (!el) return;
-		const name = S9_FACE_NAMES[CURRENT_FACE] || 'СЕКТОР 07';
-		if (localStorage.getItem('s9_flag_quest_lang_human') === 'true') {
-			el.innerHTML = '<span class="title-prefix">СИСТЕМА ТОПОЛОГИИ //</span> ' + name;
-			el.style.textTransform = '';
-		} else {
-			el.innerHTML = '<span class="title-prefix">topology.system //</span> ' + name.toLowerCase();
-			el.style.textTransform = 'lowercase';
-		}
+		const human = localStorage.getItem('s9_flag_quest_lang_human') === 'true';
+		const name = S9_FACE_NAMES[CURRENT_FACE] || 'ADV';
+		el.innerHTML = human
+			? '<span class="title-full">СИСТЕМА ТОПОЛОГИИ</span><span class="title-short">ТОПОЛОГИЯ</span><span class="title-code"> // </span>' + name
+			: '<span class="title-full">megatopology.system</span><span class="title-short">megatopology</span><span class="title-code"> // </span>' + name.toLowerCase();
+		el.style.textTransform = human ? '' : 'lowercase';
 	}
-
 
     function setFace(faceId) {
         if (!MAP_FACES[faceId]) return;

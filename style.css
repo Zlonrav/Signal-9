@@ -120,54 +120,6 @@
     color: var(--warn, #ffaa00);
     text-shadow: 0 0 6px rgba(255, 170, 0, 0.8);
 }
-@media (max-width: 759px) {
-    #journal-toggle-btn { display: block; }
-
-    /* Когда журнал открыт — маленький крестик без рамки */
-    #journal-toggle-btn.open-state {
-        top: 25px;
-        right: 25px;
-        width: 20px;
-        height: 20px;
-        background: transparent;
-        border: none;
-        font-size: 16px; 
-        padding: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    /* Если нужно изменить позицию самой панели, когда она открыта: */
-    /*
-    .chat-system.open {
-        top: 60px !important; 
-    }
-    */
-
-    /* Панель: свёрнута по умолчанию, раскрывается классом .open */
-    .chat-system {
-        top: 70px !important;      /* под кнопкой: 35px кнопка + 10px зазор */
-        right: 25px !important;
-        left: auto !important;
-        bottom: auto !important;
-        width: 230px;
-        background: rgba(0, 8, 12, 0.88);
-        border: 1px solid rgba(0, 242, 255, 0.3);
-        padding: 12px 15px;
-        opacity: 0 !important;
-        visibility: hidden !important;
-        transform: translateY(-10px) !important;
-        pointer-events: none !important;
-        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
-        z-index: 9999;
-    }
-    .chat-system.open {
-        opacity: 1 !important;
-        visibility: visible !important;
-        transform: none !important;
-        pointer-events: auto !important;
-    }
-}
 
 /* Мигание фона при включенном звуке (Зеленый) */
 @keyframes faceFlashGreen {
@@ -915,10 +867,6 @@ justify-content: center;
         align-items: safe center !important;
         height: 100dvh !important;  /* живая высота: центрирование по видимой области */
     }
-
-
-
-    #sector-title  { letter-spacing: 0px; }
 	.glyph-row { gap: 15px; }
 	.glyph-unit { width: 130px; height: 130px; }
 	.glyph-label { font-size: 9px !important; }
@@ -950,16 +898,7 @@ justify-content: center;
     .node-glyph { display: none; }
 	.glyph-row { gap: 5px; }
 	.glyph-unit { width: 105px; height: 105px; }
-	#sector-title  span {font-size: 0;}
-	#sector-title span::after {
-		/*content: 'СЕКТОР';*/
-		font-size: 14px;          
-		letter-spacing: 1px;
-		color: var(--neon);
-	}
 }
-
-
 
 /* ===== ТЕЛЕФОНЫ: 0–560px =====
    Плитка = (98vw − 4*gap)/3, зажата в [104; 210]; на 390px ~111px.
@@ -1018,6 +957,7 @@ justify-content: center;
 	z-index: 100000001;
 	padding: 4px 8px;
 	background: rgba(0, 20, 30, 0.8);
+	background: rgba(0, 20, 30, 0.8);
 	border: 1px solid rgba(0, 242, 255, 0.4);
 	color: #00f2ff;
 	font-family: 'JetBrains Mono', monospace;
@@ -1039,3 +979,61 @@ justify-content: center;
 @media (max-width: 869px)  { #mq-debug::before { content: "760\2013 869"; } }
 @media (max-width: 759px)  { #mq-debug::before { content: "561\2013 759"; } }
 @media (max-width: 560px)  { #mq-debug::before { content: "0\2013 560"; } }
+/* ===== DEBUG: индикатор активного медиазапроса =====
+
+/* ===== ЗАГОЛОВКИ МОДУЛЕЙ =====*/
+	span.title-short {display: none;}
+@media (max-width: 1080px) {
+	span.title-short {display: inline;}
+	span.title-full {display: none;}
+	span.title-full, span.title-short, span.title-code {letter-spacing: 5px;}
+	
+}
+
+@media (max-width: 759px) {
+	span.title-full {display: none;}
+	span.title-short {display: inline;}
+}
+
+@media (max-width: 560px) {
+	span.title-short, span.title-code {letter-spacing: 3px;}
+}
+
+/* ===== ЖУРНАЛ =====*/
+@media (max-width: 1080px) {
+    #journal-toggle-btn { display: block; }
+    #journal-toggle-btn.open-state {
+        top: 30px;
+        right: 30px;
+        width: 20px;
+        height: 20px;
+        background: transparent;
+        border: none;
+        font-size: 16px; 
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .chat-system {
+        top: 70px !important; 
+        right: 25px !important;
+        left: auto !important;
+        bottom: auto !important;
+        width: 230px;
+		border-left: 1px solid rgba(0, 242, 255, 0.2); /* Тонкая линия терминала */
+        padding: 12px 15px;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translateY(-10px) !important;
+        pointer-events: none !important;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        z-index: 9999;
+    }
+    .chat-system.open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        pointer-events: auto !important;
+    }
+}
