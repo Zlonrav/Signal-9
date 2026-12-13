@@ -17,23 +17,23 @@
     // ===== ГЕОМЕТРИЯ КУБА =====
 	
     // Одноразовая миграция нумерации граней на построчную (западную) схему
-    (function migrateFaceIds() {
-        if (localStorage.getItem('s9_data_face_scheme') === 'west-v2') return;
-        const MAP = { '00': '03', '02': '04', '03': '02', '04': '06' };
+//     (function migrateFaceIds() {
+//         if (localStorage.getItem('s9_data_face_scheme') === 'west-v2') return;
+//         const MAP = { '00': '03', '02': '04', '03': '02', '04': '06' };
         // Сначала читаем все старые значения, потом пишем новые — иначе коллизия 02↔04
-        const unlocked = {};
-        Object.keys(MAP).forEach(old => {
-            const v = localStorage.getItem('s9_flag_face_unlocked_' + old);
-            if (v !== null) unlocked[MAP[old]] = v;
-            localStorage.removeItem('s9_flag_face_unlocked_' + old);
-        });
-        Object.keys(unlocked).forEach(k => localStorage.setItem('s9_flag_face_unlocked_' + k, unlocked[k]));
-        const face = localStorage.getItem('s9_data_current_face');
-        const top = localStorage.getItem('s9_data_current_top');
-        if (face && MAP[face]) localStorage.setItem('s9_data_current_face', MAP[face]);
-        if (top && MAP[top]) localStorage.setItem('s9_data_current_top', MAP[top]);
-        localStorage.setItem('s9_data_face_scheme', 'west-v2');
-    })();
+//         const unlocked = {};
+//         Object.keys(MAP).forEach(old => {
+//             const v = localStorage.getItem('s9_flag_face_unlocked_' + old);
+//             if (v !== null) unlocked[MAP[old]] = v;
+//             localStorage.removeItem('s9_flag_face_unlocked_' + old);
+//         });
+//         Object.keys(unlocked).forEach(k => localStorage.setItem('s9_flag_face_unlocked_' + k, unlocked[k]));
+//         const face = localStorage.getItem('s9_data_current_face');
+//         const top = localStorage.getItem('s9_data_current_top');
+//         if (face && MAP[face]) localStorage.setItem('s9_data_current_face', MAP[face]);
+//         if (top && MAP[top]) localStorage.setItem('s9_data_current_top', MAP[top]);
+//         localStorage.setItem('s9_data_face_scheme', 'west-v2');
+//     })();
 	
     // Грани как нормали в системе куба (lor.md §2: 00↔05, 01↔04, 02↔03):
     // 00 — перед, 05 — зад, 01 — верх, 04 — низ, 02 — право, 03 — лево.

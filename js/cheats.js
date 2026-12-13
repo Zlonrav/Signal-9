@@ -370,8 +370,8 @@
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('ru-RU') + ' ' + now.toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
                 
-                window._lastSaveCode = `<!-- ${dateStr} -->\n${base64Str}\n<!-- /${dateStr} -->`;
-                const displayCode = `&lt;!-- ${dateStr} --&gt;<br>${base64Str}<br>&lt;!-- /${dateStr} --&gt;`;
+                window._lastSaveCode = `LOAD <!-- ${dateStr} -->\n${base64Str}\n<!-- /${dateStr} -->`;
+                const displayCode = `LOAD &lt;!-- ${dateStr} --&gt;<br>${base64Str}<br>&lt;!-- /${dateStr} --&gt;`;
 
                 print('<span class="ok">[СИСТЕМА] ПРОГРЕСС СОХРАНЕН.</span>');
                 print(`
