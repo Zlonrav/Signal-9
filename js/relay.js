@@ -102,7 +102,7 @@
                     <div class="monitor-panel">
                         <div class="link-stats">
                             <div class="stat-block">
-                                <div class="stat-title">UPLINK // SIGNAL-0</div>
+                                <div class="stat-title">UPLINK // SIGNAL-9</div>
                                 <div class="stat-row"><span>СТАТУС:</span><span class="ok">LOCKED</span></div>
                                 <div class="stat-row"><span>ЗАДЕРЖКА:</span><span>76.2 Ч</span></div>
                                 <div class="stat-row"><span>ДИСТАНЦИЯ:</span><span>550 AU</span></div>
