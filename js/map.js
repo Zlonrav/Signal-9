@@ -178,7 +178,7 @@
 		const name = S9_FACE_NAMES[CURRENT_FACE] || 'ADV';
 		el.innerHTML = human
 			? '<span class="title-full">СИСТЕМА ТОПОЛОГИИ</span><span class="title-short">ТОПОЛОГИЯ</span><span class="title-code"> // </span>' + name
-			: '<span class="title-full">megatopology.system</span><span class="title-short">megatopology</span><span class="title-code"> // </span>' + name.toLowerCase();
+			: '<span class="title-full">topology.system</span><span class="title-short">topology</span><span class="title-code"> // </span>' + name.toLowerCase();
 		el.style.textTransform = human ? '' : 'lowercase';
 	}
 
