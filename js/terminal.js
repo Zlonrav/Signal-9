@@ -285,6 +285,12 @@
 			return window.isStageUnlocked('edr') || isEdrTriggered || localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';
             case 'telemetry': return window.isStageUnlocked('telemetry');
             case 'core': return window.isStageUnlocked('core') || localStorage.getItem('s9_flag_temp_core_overheated') === 'true';
+            case 'relay': {
+                if (!window.isStageUnlocked('salt')) return false;
+                if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') return true;
+                const off = parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10);
+                return !isNaN(off) && Math.round(off / 1337.3) === -33;
+            }
             default: return false;
         }
     }
@@ -471,6 +477,35 @@
             }
             return;
         }		
+        // --- КОМАНДА ВЕРИФИКАЦИИ АРХИВА (СОЛЬ) ---
+        if (cmd.startsWith('verification --key')) {
+            if (currentPage !== 'archive.html') {
+                print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В СЕКТОРЕ ВЕРИФИКАЦИИ АРХИВА.</span>`);
+                return;
+            }
+            if (localStorage.getItem('s9_flag_quest_archive_fixed') !== 'true') {
+                print(`<span class="err">ОШИБКА: БУФЕР АРХИВА НЕ КАЛИБРОВАН.</span>`);
+                return;
+            }
+            if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') {
+                print(`<span class="ok">[ОК] КЛЮЧ ВЕРИФИКАЦИИ УЖЕ ПРИМЕНЁН.</span>`);
+                return;
+            }
+            const key = rawCmd.replace(/^verification\s+--key\s*/i, '').trim();
+            if (!key) {
+                print(`<span class="err">ОШИБКА: УКАЖИТЕ КЛЮЧ. ПРИМЕР: ${printCmd('verification --key XXXX')}</span>`);
+                return;
+            }
+            if (key === '191921') {
+                localStorage.setItem('s9_flag_quest_salt_found', 'true');
+                print(`<span class="ok">[УСПЕХ] КЛЮЧ ВЕРИФИКАЦИИ ПРИНЯТ. СЕКТОР ВЕРИФИКАЦИИ РАЗБЛОКИРОВАН.</span>`);
+                setTimeout(() => { location.reload(); }, 1500);
+            } else {
+                print(`<span class="err">[ОШИБКА] НЕВЕРНЫЙ КЛЮЧ ВЕРИФИКАЦИИ.</span>`);
+            }
+            return;
+        }
+
         // --- КОМАНДА ОБУЧЕНИЯ АРХИВА ---
         if (cmd === 'archive --training') {
             if (currentPage !== 'tools.html') {
@@ -726,6 +761,19 @@
 				    printPassport('EDR', 'edr', 'Детектор аномалий: верификация логики системы и агентов.', 'ehw211v2', 'esw114v9');
                 }
 			}
+            else if (topic === 'relay') {
+                if (!isModuleOnline('relay')) {
+                    if (window.isStageUnlocked && window.isStageUnlocked('salt')) {
+                        print(`<span class="topic-header">[РЕТРАНСЛЯТОР]</span>`);
+                        print(`[ВНИМАНИЕ] КАНАЛ В ТЕКУЩЕМ ЦИКЛЕ ОТКЛЮЧЁН.`, 'warn');
+                        print(`ЭХО-ПАКЕТ ВЕРИФИКАЦИИ ЗАФИКСИРОВАН С ОТСТАВАНИЕМ 44.1309 С.`);
+                    } else {
+                        print(`[МОДУЛЬ НЕДОСТУПЕН]`, 'err');
+                    }
+                    return;
+                }
+                printPassport('РЕТРАНСЛЯТОР', 'relay', 'Приём и ретрансляция дальних пакетов связи.', 'rhw601v1', 'rsw412v1');
+            }
             else if (topic === 'gateway' || topic === 'sector00' || topic === 'sectorff') {
                 print(`<span class="topic-header">[${topic.toUpperCase()}]</span>`);
                 print(`[В РАЗРАБОТКЕ]`);
@@ -746,6 +794,8 @@
                 print(`> ${printCmd('fix_telemetry')} - Синхронизировать волны телеметрии`);
 				print(`> ${printCmd('fix_telemetry -1')} - Синхронизировать все волны, кроме RED FREQ.`);
                 print(`> ${printCmd('reset_telemetry')} - Сбросить телеметрию (новые волны)`);
+                print(`> ${printCmd('fix_salt')} - Найти соль верификации (191921)`);
+                print(`> ${printCmd('reset_salt')} - Сбросить этап соли и Ретранслятор`);
                 print(`> ${printCmd('unlock_face <1-6>all')} - Открыть грани куба no ID (1-6)`);
                 print(`> ${printCmd('skip_edr_time <мин>')} - Промотка времени EDR (тест вирусов)`);
                 print(`> ${printCmd('reset_cube')} - Сбросить положение куба (грань 00)`);
@@ -772,6 +822,7 @@
                 if (isModuleOnline('edr')) print(`> ${printCmd('edr')} - EDR`);
                 if (isModuleOnline('core')) print(`> ${printCmd('core')} - Энергоядро`);
                 if (isModuleOnline('telemetry')) print(`> ${printCmd('telemetry')} - Телеметрия`);
+                if (isModuleOnline('relay')) print(`> ${printCmd('relay')} - Ретранслятор`);
                 print(`> ${printCmd('help [тема]')} - Справка`);
                 print(`> ${printCmd('clear')} - Очистка`);
                 break;
@@ -805,6 +856,10 @@
                 break;
             case 'telemetry':
                 if (isModuleOnline('telemetry')) window.location.href = 'telemetry.html';
+                else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
+                break;
+            case 'relay':
+                if (isModuleOnline('relay')) window.location.href = 'relay.html';
                 else print(`НЕИЗВЕСТНАЯ КОМАНДА. ВВЕДИТЕ ${printCmd('help')}.`, 'err');
                 break;
             default:

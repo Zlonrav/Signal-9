@@ -199,9 +199,10 @@
 					addLog(successMsg, "ok");
 					if (window.printToConsole) window.printToConsole(successMsg, 'ok');
 					localStorage.setItem('s9_flag_quest_telemetry_calibrated', 'true');
-										localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(reference)));
+					localStorage.setItem('s9_data_telemetry_ref', s9Enc(JSON.stringify(reference)));
 					setTimeout(() => { location.reload(); }, 1500);
 				}
+
             }
 
             globalTime -= 0.03;

@@ -117,7 +117,13 @@
 
         '02': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 02: FORMALHAUT (Левая грань)
 
-        '04': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 04: ARCTURUS (Правая грань)
+        '04': { // ГРАНЬ 04: ARCTURUS (Правая грань) — Ретранслятор
+            nodes: [
+                ...emptyNodes().filter(n => n.x !== 600 || n.y !== 425),
+                { id: 'relay', title: 'РЕТРАНСЛЯТОР', rawTitle: 'RELAY', x: 600, y: 425, url: 'relay.html', type: 'offline' }
+            ],
+            links: [],
+        },
 
         '05': { nodes: emptyNodes(), links: [] }, // ГРАНЬ 05: SIRIUS (Задняя грань)
 
@@ -326,6 +332,14 @@
     }
     return 'OFFLINE';
 }
+
+        if (node.id === 'relay') {
+            if (!window.isStageUnlocked('salt')) return 'OFFLINE';
+            if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') return 'ONLINE';
+            const offsetMs = parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10);
+            const bells = isNaN(offsetMs) ? 0 : Math.round(offsetMs / 1337.3);
+            return bells === -33 ? 'ONLINE' : 'OFFLINE';
+        }
 
         return 'OFFLINE';
     }

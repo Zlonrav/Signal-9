@@ -135,6 +135,12 @@ const CHAT_DATABASE = {
             return getStageTexts('core', 'core.html', 'default');
         }
 
+        // --- РЕТРАНСЛЯТОР (relay.html) ---
+        if (page === 'relay.html') {
+            const isSaltFound = localStorage.getItem('s9_flag_quest_salt_found') === 'true';
+            return getStageTexts('salt', 'relay.html', isSaltFound ? 'fixed' : 'default');
+        }
+
         return CHAT_DATABASE[page] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ДЛЯ ЭТОЙ СТРАНИЦЫ ОТСУТСТВУЕТ." }];
     }
 

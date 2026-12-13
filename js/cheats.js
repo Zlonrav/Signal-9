@@ -581,6 +581,21 @@
                 return true;
             }
 
+            // --- ЧИТ ДЛЯ СОЛИ И РЕТРАНСЛЯТОРА ---
+            if (cmd.toLowerCase() === 'fix_salt') {
+                ensureStagesDone('salt');
+                print('<span class="ok">[ЧИТ] КЛЮЧ ВЕРИФИКАЦИИ (191921) ПРИМЕНЁН. АРХИВ И РЕТРАНСЛЯТОР РАЗБЛОКИРОВАНЫ.</span>');
+                setTimeout(() => { window.location.href = 'archive.html'; }, 1500);
+                return true;
+            }
+
+            if (cmd.toLowerCase() === 'reset_salt') {
+                cascadeReset('salt');
+                print('<span class="ok">[ЧИТ] ЭТАП ВЕРИФИКАЦИИ И РЕТРАНСЛЯТОР СБРОШЕНЫ.</span>');
+                setTimeout(() => { location.reload(); }, 1500);
+                return true;
+            }
+
             // --- ЧИТ ДЛЯ ОС (С УЧЕТОМ EDR) ---
             if (cmd.toLowerCase() === 'fix_os') {
                 const edrPassed = localStorage.getItem('s9_flag_quest_edr_os_passed') === 'true';

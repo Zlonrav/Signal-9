@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <script src="js/auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <title>СИГНАЛ-9 // РЕТРАНСЛЯТОР</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <style>
+        body.tools-page {
+            overflow: hidden; height: 100vh; background-color: #010306;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+            background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+            font-family: 'JetBrains Mono', monospace; color: var(--neon);
+        }
+        .relay-panel {
+            position: relative; z-index: 10;
+            width: 480px; max-width: 90vw;
+            padding: 30px;
+            background: rgba(2, 10, 15, 0.85);
+            border: 1px solid rgba(0, 242, 255, 0.25);
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.08);
+        }
+        .relay-tag {
+            font-size: 10px; letter-spacing: 2px; opacity: 0.6;
+            margin-bottom: 14px; text-transform: uppercase;
+        }
+        .relay-key-box {
+            margin: 18px 0; padding: 14px;
+            background: rgba(0, 255, 68, 0.06);
+            border: 1px solid rgba(0, 255, 68, 0.4);
+            border-radius: 4px;
+            font-size: 22px; font-weight: bold; letter-spacing: 6px;
+            color: #00ff44; text-shadow: 0 0 12px rgba(0, 255, 68, 0.6);
+        }
+        .relay-sub {
+            font-size: 11px; color: #a0b0b5; line-height: 1.6; letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body class="tools-page">
+
+    <div class="chat-system">
+        <div id="quest-field" class="question" onclick="handleChatClick()"></div>
+        <div id="answer-field" class="answer-field"></div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+    <div id="scanner-line"></div>
+    <div id="overlay-noise"></div>
+
+    <div id="sector-title">
+        <span class="title-full">РЕТРАНСЛЯТОР</span>
+        <span class="title-short">РЕТРАНСЛЯТОР</span>
+        <span class="title-code">// 04:05</span>
+    </div>
+
+    <div id="display">
+        <div class="relay-panel" id="relayPanel"></div>
+    </div>
+
+    <div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+        <span id="audio-status-icon">■</span>
+    </div>
+
+    <button id="console-toggle-btn">&gt;_</button>
+
+    <script src="js/loader.js"></script>
+    <script src="js/relay.js"></script>
+</body>
+</html>

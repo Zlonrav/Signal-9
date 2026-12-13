@@ -299,10 +299,6 @@
                     localStorage.setItem('s9_flag_quest_edr_os_passed', 'true');
                     localStorage.removeItem('s9_flag_temp_edr_os_trigger');
                     localStorage.setItem('s9_flag_quest_os_fixed', 'true');
-                    localStorage.setItem('s9_flag_face_unlocked_06', 'true');
-                    if (window.S9_MAP && typeof window.S9_MAP.setFace === 'function') {
-                        window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '03');
-                    }
                     
                     // Лечим текущую структуру кубитов, сохраняя позиции серых
                     let currentQubits = JSON.parse(localStorage.getItem('s9_data_os_qubits_data') || 'null');

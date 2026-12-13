@@ -62,6 +62,23 @@
                 }
             }
         }
+
+        // Глобальный автовозврат анкера (если игрок ушёл с chronometer.html)
+        const page = window.location.pathname.split('/').pop() || 'index.html';
+        if (page !== 'chronometer.html') {
+            const offset = parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10);
+            const retAt = parseInt(localStorage.getItem('s9_data_chrono_return_at') || '0', 10);
+            if (offset !== 0 && retAt && Date.now() >= retAt) {
+                localStorage.setItem('s9_data_chrono_offset', '0');
+                localStorage.removeItem('s9_data_chrono_return_at');
+                if (window.S9_MAP && typeof window.S9_MAP.setFace === 'function') {
+                    window.S9_MAP.setFace(localStorage.getItem('s9_data_current_face') || '03');
+                }
+                if (typeof window.updateQuestion === 'function') {
+                    window.updateQuestion();
+                }
+            }
+        }
     }, 1000); 
 
 	// ТАЙМЕР ОХЛАЖДЕНИЯ ЯДРА ПЕРЕНЕСЕН В journal.js

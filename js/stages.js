@@ -102,11 +102,11 @@ const S9_STAGES = [
                 ],
                 'fixed': [
                     { q: "> ОТЧЁТ", a: "НАКОПИТЕЛЬНЫЙ БУФЕР СТАБИЛЕН, АВТОСОХРАНЕНИЕ АКТИВИРОВАНО." },
-                    { q: "> ДИАГНОСТИКА", a: "СЕКТОР ВЕРИФИКАЦИИ ОЖИДАЕТ ПОЛУЧЕНИЯ КЛЮЧ-ПАРОЛЯ ОТ ГЛАВНОГО ХАБА СЕТИ «СИГНАЛ-0»." }
+                    { q: "> ДИАГНОСТИКА", a: "СЕКТОР ВЕРИФИКАЦИИ ОЖИДАЕТ КЛЮЧ-ПАРОЛЬ. ЭХО-ПАКЕТ ЗАФИКСИРОВАН В СЕКТОРЕ 04 С ОТСТАВАНИЕМ 44.1309 С." }
                 ],
                 'fixed_read': [
                     { q: "> СТАТУС АРХИВА", a: "БУФЕР РАБОТАЕТ В ШТАТНОМ РЕЖИМЕ." },
-                    { q: "> СЕКТОР ВЕРИФИКАЦИИ", a: "ОЖИДАНИЕ КЛЮЧ-ПАРОЛЯ ДЛЯ ДЕШИФРОВКИ СИГНАЛА." }
+                    { q: "> СЕКТОР ВЕРИФИКАЦИИ", a: "ОЖИДАНИЕ КЛЮЧ-ПАРОЛЯ (СЕКТОР 04, ЗАДЕРЖКА 44.1309 С). КОМАНДА: <cmd>verification --key XXXX</cmd>" }
                 ]
             }
         },
@@ -266,8 +266,45 @@ const S9_STAGES = [
             's9_data_telemetry_ref', 's9_flag_tech_read_success_telemetry',
             's9_flag_quest_telemetry_calibrated', 's9_flag_temp_telemetry_autofix'
         ],
+        unlockFaces: ['04'],
         ownKeys: [
             's9_flag_quest_telemetry_calibrated'
+        ]
+    },
+// ============================================================
+// ЭТАП: salt — Сектор верификации и Ретранслятор
+// Игрок: находит в дампе ОС выход на Хронометр, сдвигается на -44.1309 с
+//        (ins33 назад), перехватывает соль 191921 на грани 04 (Ретранслятор)
+//        и вводит verification --key 191921 в Архиве.
+// Ставит: s9_flag_quest_salt_found
+// Открывает: Сектор верификации в Архиве, Ретранслятор в настоящем
+// ============================================================
+    {
+        id: 'salt',
+        title: 'Сектор верификации',
+        journal: [
+            { q: "> СТАТУС ТЕЛЕМЕТРИИ", a: "ТЕЛЕМЕТРИЯ СИНХРОНИЗИРОВАНА. ОТКРЫТ ДОСТУП К СЕКТОРУ ARCTURUS (ГРАНЬ 04)." },
+            { q: "> ПЕРЕХВАТ СИГНАЛА", a: "РЕТРАНСЛЯТОР В СЕКТОРЕ 04 НЕ ОТВЕЧАЕТ В ТЕКУЩЕМ ЦИКЛЕ. ЭХО-ПАКЕТ ВЕРИФИКАЦИИ ОТСТАЁТ НА 44.1309 С." },
+            { q: "> АРХИВНЫЙ ДАМП", a: "ДЛЯ СИНХРОНИЗАЦИИ С ОПОРНЫМ ПУЛЬСАРОМ ПРОВЕРЬТЕ СИСТЕМНЫЙ ДАМП ЯДРА ОС." },
+            { q: "> ВЕРИФИКАЦИЯ", a: "ПОСЛЕ ПЕРЕХВАТА КЛЮЧА В ПРОШЛОМ ВЕРНИТЕСЬ В НАСТОЯЩЕЕ И ВВЕДИТЕ ЕГО В СЕКТОРЕ ВЕРИФИКАЦИИ АРХИВА." }
+        ],
+        journalByPage: {
+            'relay.html': {
+                'default': [
+                    { q: "> КАНАЛ РЕТРАНСЛЯТОРА", a: "ЗАФИКСИРОВАН ЭХО-ПАКЕТ ИЗ ПРОШЛОГО ЦИКЛА. КЛЮЧ ВЕРИФИКАЦИИ ПЕРЕДАН НА ТЕРМИНАЛ." },
+                    { q: "> АЛГОРИТМ", a: "ВЕРНИТЕСЬ В НАСТОЯЩЕЕ, ОТКРОЙТЕ АРХИВ (СЕКТОР ВЕРИФИКАЦИИ) И ВВЕДИТЕ КОМАНДУ <cmd>verification --key XXXX</cmd>." }
+                ],
+                'fixed': [
+                    { q: "> СТАТУС РЕТРАНСЛЯТОРА", a: "КАНАЛ ДАЛЬНЕЙ СВЯЗИ СТАБИЛЕН В ТЕКУЩЕМ ЦИКЛЕ. ОЖИДАНИЕ ВХОДЯЩИХ ДИРЕКТИВ." }
+                ]
+            }
+        },
+        resetKeys: [
+            's9_flag_quest_salt_found',
+            's9_flag_face_unlocked_04'
+        ],
+        ownKeys: [
+            's9_flag_quest_salt_found'
         ]
     }
 ];
@@ -330,12 +367,14 @@ function ensureStagesDone(stageId) {
         }
     }
 
-    // Открытие граней куба при пропуске этапа
-    const stage = S9_STAGES[idx];
-    if (stage.unlockFaces && Array.isArray(stage.unlockFaces)) {
-        stage.unlockFaces.forEach(faceId => {
-            localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
-        });
+    // Открытие граней куба для текущего и всех предыдущих этапов
+    for (let i = 0; i <= idx; i++) {
+        const st = S9_STAGES[i];
+        if (st.unlockFaces && Array.isArray(st.unlockFaces)) {
+            st.unlockFaces.forEach(faceId => {
+                localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+            });
+        }
     }
 
     // Снятие перегрева и таймера при пропуске этапа Ядра
@@ -344,9 +383,24 @@ function ensureStagesDone(stageId) {
         localStorage.removeItem('s9_flag_temp_core_timer_start');
     }
 
+    syncUnlockedFaces();
     return true;
 }
 
+function syncUnlockedFaces() {
+    S9_STAGES.forEach(stage => {
+        if (!stage.unlockFaces || !Array.isArray(stage.unlockFaces)) return;
+        const done = (stage.ownKeys || []).every(k => localStorage.getItem(k) === 'true');
+        if (done) {
+            stage.unlockFaces.forEach(faceId => {
+                localStorage.setItem('s9_flag_face_unlocked_' + faceId, 'true');
+            });
+        }
+    });
+}
+
+syncUnlockedFaces();
+window.syncUnlockedFaces = syncUnlockedFaces;
 window.ensureStagesDone = ensureStagesDone;
 
 // ============================================================
