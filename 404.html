@@ -112,28 +112,6 @@
             text-align: center;
         }
 
-        /* Кнопка возврата */
-        .return-btn {
-            margin-top: 40px;
-            padding: 10px 20px;
-            background: transparent;
-            border: 1px solid var(--neon);
-            color: var(--neon);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            cursor: pointer;
-            transition: 0.3s;
-            text-decoration: none;
-            border-radius: 5px;
-        }
-
-        .return-btn:hover {
-            background: rgba(0, 242, 255, 0.1);
-            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
-        }
-
         @keyframes glitch {
             0%, 100% { transform: translate(0); }
             20% { transform: translate(-2px, 2px); }
@@ -166,12 +144,30 @@
         МОДУЛЬ НЕ ИНИЦИАЛИЗИРОВАН
     </div>
     <div class="error-subtext">
-        СЕКТОР НЕ ОТМЕЧЕН НА НАВИГАЦИОННОЙ КАРТЕ.<br>
+        <span id="returnTimer">АВТОВОЗВРАТ В СИСТЕМУ ЧЕРЕЗ: 3.0000 БЕЛЛ</span>
     </div>
-
-    <a href="/" class="return-btn">ВЕРНУТЬСЯ</a>
 
     <!-- 4. ПОДКЛЮЧЕНИЕ РЕСУРСОВ -->
     <script src="js/loader.js"></script>
+    <script>
+        (function() {
+            const BELL_MS = 1337.3;
+            const DURATION_MS = 5 * BELL_MS;
+            const start = Date.now();
+            const timerEl = document.getElementById('returnTimer');
+
+            const interval = setInterval(() => {
+                const remain = Math.max(0, DURATION_MS - (Date.now() - start));
+                if (timerEl) {
+                    timerEl.textContent = `АВТОВОЗВРАТ В СИСТЕМУ ЧЕРЕЗ: ${(remain / BELL_MS).toFixed(4)} БЕЛЛ`;
+                }
+                if (remain <= 0) {
+                    clearInterval(interval);
+                    window.location.replace('index.html');
+                }
+            }, 50);
+        })();
+    </script>
 </body>
 </html>
+

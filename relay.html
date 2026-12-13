@@ -8,37 +8,102 @@
     <title>СИГНАЛ-9 // РЕТРАНСЛЯТОР</title>
     <link rel="stylesheet" type="text/css" href="style.css">
     <style>
+        :root { --warn: #ffaa00; --ok: #00ff44; --err: #ff3333; }
         body.tools-page {
             overflow: hidden; height: 100vh; background-color: #010306;
             display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
             background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
             font-family: 'JetBrains Mono', monospace; color: var(--neon);
         }
-        .relay-panel {
+
+        /* --- РЕЖИМ ПЕРЕХВАТА В ПРОШЛОМ (QR) --- */
+        .echo-box {
             position: relative; z-index: 10;
-            width: 480px; max-width: 90vw;
-            padding: 30px;
-            background: rgba(2, 10, 15, 0.85);
-            border: 1px solid rgba(0, 242, 255, 0.25);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 24px 28px;
+            background: rgba(2, 10, 15, 0.88);
+            border: 1px solid rgba(0, 242, 255, 0.3);
             border-radius: 6px;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+            max-width: 92vw;
             text-align: center;
-            box-shadow: 0 0 30px rgba(0, 242, 255, 0.08);
         }
-        .relay-tag {
-            font-size: 10px; letter-spacing: 2px; opacity: 0.6;
+        .echo-header {
+            font-size: 11px; letter-spacing: 2px; color: var(--warn);
             margin-bottom: 14px; text-transform: uppercase;
         }
-        .relay-key-box {
-            margin: 18px 0; padding: 14px;
-            background: rgba(0, 255, 68, 0.06);
-            border: 1px solid rgba(0, 255, 68, 0.4);
+        .echo-qr-frame {
+            padding: 12px;
+            background: #021018;
+            border: 1px solid rgba(0, 242, 255, 0.45);
+            border-radius: 6px;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.15);
+            margin-bottom: 14px;
+        }
+        #echoQrCanvas {
+            display: block;
+            width: 240px;
+            height: 240px;
+        }
+        .echo-meta {
+            font-size: 10px; color: #a0b0b5; letter-spacing: 1px;
+            line-height: 1.5; max-width: 360px;
+        }
+        .echo-anchor {
+            margin-top: 10px; font-size: 10px; letter-spacing: 1.5px;
+            color: var(--warn);
+        }
+
+        /* --- РАБОЧИЙ РЕЖИМ В НАСТОЯЩЕМ (ПЕЛЕНГАТОР МАЯКОВ) --- */
+        .terminal-wrapper {
+            position: relative; width: 600px; max-width: 95vw; height: 500px;
+            overflow: hidden; z-index: 10; margin-top: 50px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .main-layout {
+            display: flex; gap: 25px; align-items: center; justify-content: center;
+            width: 100%; height: 100%; z-index: 5;
+        }
+        .radar-area {
+            width: 380px; height: 380px;
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            position: relative; background: #020508; overflow: hidden;
             border-radius: 4px;
-            font-size: 22px; font-weight: bold; letter-spacing: 6px;
-            color: #00ff44; text-shadow: 0 0 12px rgba(0, 255, 68, 0.6);
         }
-        .relay-sub {
-            font-size: 11px; color: #a0b0b5; line-height: 1.6; letter-spacing: 1px;
+        .radar-area canvas {
+            position: absolute; inset: 0; width: 100%; height: 100%; display: block;
         }
+        .monitor-panel {
+            width: 195px; height: 380px;
+            display: flex; flex-direction: column; box-sizing: border-box;
+            background: rgba(2, 5, 8, 0.9);
+        }
+        .link-stats {
+            display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px;
+        }
+        .stat-block {
+            border: 1px solid rgba(0, 242, 255, 0.2); padding: 8px; border-radius: 4px;
+        }
+        .stat-title {
+            font-size: 10px; font-weight: bold; margin-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 2px;
+            color: var(--neon);
+        }
+        .stat-row {
+            display: flex; justify-content: space-between; font-size: 10px; color: #aaa;
+        }
+        .stat-row span:last-child { color: var(--neon); }
+        .stat-row span.ok { color: var(--ok); }
+        .log-box {
+            flex-grow: 1; border: 1px solid rgba(0, 242, 255, 0.2);
+            background: rgba(0, 10, 15, 0.8); padding: 8px;
+            font-size: 9.5px; color: #ccc; overflow: hidden;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            border-left: 2px solid var(--neon);
+        }
+        .log-line { margin-bottom: 2px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .log-line.ok { color: var(--ok); }
+        .log-line.warn { color: var(--warn); }
     </style>
 </head>
 <body class="tools-page">
@@ -59,7 +124,7 @@
     </div>
 
     <div id="display">
-        <div class="relay-panel" id="relayPanel"></div>
+        <div id="relayRoot"></div>
     </div>
 
     <div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
@@ -69,6 +134,7 @@
     <button id="console-toggle-btn">&gt;_</button>
 
     <script src="js/loader.js"></script>
+    <script src="js/lib/qrcode.min.js"></script>
     <script src="js/relay.js"></script>
 </body>
 </html>
