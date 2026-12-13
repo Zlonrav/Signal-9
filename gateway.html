@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<script src="js/auth.js"></script>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<title>СИГНАЛ-9 // ТРАНСПОРТНЫЙ ШЛЮЗ</title>
+<link rel="stylesheet" type="text/css" href="style.css">
+<style>
+body.tools-page {
+    overflow: hidden; height: 100vh; background-color: #010306;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0;
+    background-image: radial-gradient(circle at center, #03101a 0%, #010306 100%);
+}
+.gateway-content {
+    text-align: center; color: var(--neon);
+    font-family: 'JetBrains Mono', monospace;
+    z-index: 10;
+}
+.gateway-content h1 {
+    font-size: 24px; letter-spacing: 3px;
+    color: #00ff44; text-shadow: 0 0 20px #00ff44;
+    margin-bottom: 20px;
+}
+.gateway-content p {
+    font-size: 14px; color: #aaa;
+    line-height: 1.8; letter-spacing: 2px;
+}
+.return-btn {
+    margin-top: 40px; padding: 10px 20px;
+    background: transparent; border: 1px solid var(--neon);
+    color: var(--neon); font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; text-transform: uppercase; letter-spacing: 2px;
+    cursor: pointer; transition: 0.3s; text-decoration: none;
+    border-radius: 5px;
+}
+.return-btn:hover {
+    background: rgba(0, 242, 255, 0.1);
+    box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+}
+</style>
+</head>
+<body class="tools-page">
+<canvas id="starfield"></canvas>
+<div id="scanner-line"></div>
+<div id="overlay-noise"></div>
+<div class="gateway-content">
+    <h1>ШЛЮЗ РАЗБЛОКИРОВАН</h1>
+    <p>
+        СИСТЕМА EDR ПРОЙДЕНА.<br>
+        ТРАНСПОРТНЫЙ МОДУЛЬ АКТИВИРОВАН.<br>
+        ОЖИДАНИЕ КОМАНДЫ ОПЕРАТОРА...
+    </p>
+    <a href="index.html" class="return-btn">ВЕРНУТЬСЯ НА КАРТУ</a>
+</div>
+<div class="audio-control-fixed" id="audio-toggle" title="Аудиодатчики">
+    <span id="audio-status-icon">■</span>
+</div>
+<button id="console-toggle-btn">&gt;_</button>
+<script src="js/loader.js"></script>
+</body>
+</html>
