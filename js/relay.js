@@ -160,14 +160,18 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const W = 380, H = 380, cx = W / 2, cy = H / 2, maxR = 165;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.scale(dpr, dpr);
 
         const beacons = [
-            { code: '01 POLARIS',    angle: -Math.PI / 2, dist: 0.55 },
-            { code: '02 FORMALHAUT', angle: Math.PI,      dist: 0.42 },
-            { code: '03 LGM-1',      angle: 0.55,         dist: 0.88 },
-            { code: '04 ARCTURUS',   angle: 0,            dist: 0.48, active: true },
-            { code: '05 SIRIUS',     angle: -2.4,         dist: 0.32 },
-            { code: '06 HADAR',      angle: Math.PI / 2,  dist: 0.62 }
+            { code: '01 POLARIS',    angle: -Math.PI / 2, dist: 0.55, align: 'left' },
+            { code: '02 FORMALHAUT', angle: Math.PI,      dist: 0.42, align: 'right', dy: -8 },
+            { code: '03 LGM-1',      angle: 0.55,         dist: 0.88, align: 'right', dy: 12 },
+            { code: '04 ARCTURUS',   angle: 0,            dist: 0.48, align: 'left',  dy: -8, active: true },
+            { code: '05 SIRIUS',     angle: -2.4,         dist: 0.35, align: 'right' },
+            { code: '06 HADAR',      angle: Math.PI / 2,  dist: 0.62, align: 'left' }
         ];
 
         let sweep = 0;
@@ -213,20 +217,31 @@
             ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Маяки
-            ctx.font = '9px "JetBrains Mono", monospace';
+            // Маяки и чёткие подписи
+            ctx.lineJoin = 'round';
             beacons.forEach(b => {
-                const bx = cx + Math.cos(b.angle) * (maxR * b.dist);
-                const by = cy + Math.sin(b.angle) * (maxR * b.dist);
+                const bx = Math.round(cx + Math.cos(b.angle) * (maxR * b.dist));
+                const by = Math.round(cy + Math.sin(b.angle) * (maxR * b.dist));
 
                 ctx.fillStyle = b.active ? '#00ff44' : '#00f2ff';
                 ctx.beginPath();
                 ctx.arc(bx, by, b.active ? 4.5 : 3, 0, Math.PI * 2);
                 ctx.fill();
 
-                ctx.fillStyle = b.active ? '#00ff44' : 'rgba(0, 242, 255, 0.75)';
-                ctx.fillText(b.code, bx + 7, by + 3);
+                const isRight = b.align === 'right';
+                const tx = bx + (isRight ? -7 : 7);
+                const ty = by + (b.dy !== undefined ? b.dy : 3);
+
+                ctx.font = `${b.active ? 'bold ' : ''}10px "JetBrains Mono", monospace`;
+                ctx.textAlign = isRight ? 'right' : 'left';
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#020508';
+                ctx.strokeText(b.code, tx, ty);
+
+                ctx.fillStyle = b.active ? '#00ff44' : 'rgba(0, 242, 255, 0.9)';
+                ctx.fillText(b.code, tx, ty);
             });
+            ctx.textAlign = 'left';
 
             sweep = (sweep + 0.015) % (Math.PI * 2);
             requestAnimationFrame(drawRadar);
