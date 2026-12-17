@@ -223,12 +223,12 @@
                 { id: 'delay', label: 'ЗАДЕРЖКА', hint: 'задержка', options: [{l:'0 мс',v:0},{l:'10 мс',v:10},{l:'20 мс',v:20}] },
                 { id: 'corr', label: 'КОРРЕКЦИЯ', hint: 'коррекция', options: [{l:'OFF',v:'OFF'},{l:'PHASE',v:'PHASE'},{l:'FREQ',v:'FREQ'}] }
             ]},
-            { id: 'amp2', label: 'AMP', tab: 'AMP2', color: '#00ff44', params: [
+            { id: 'amp2', label: 'AMP', tab: 'AMP2', color: '#00f2ff', params: [
                 { id: 'gain', label: 'УСИЛЕНИЕ', hint: 'усиление', options: [{l:'+32 дБ',v:32},{l:'+38 дБ',v:38},{l:'+44 дБ',v:44}] },
                 { id: 'band', label: 'ПОЛОСА', hint: 'полоса', options: [{l:'8 кГц',v:8},{l:'12 кГц',v:12},{l:'16 кГц',v:16}] },
                 { id: 'load', label: 'НАГРУЗКА', hint: 'нагрузка', options: [{l:'50%',v:50},{l:'75%',v:75},{l:'100%',v:100}] }
             ]},
-            { id: 'tx', label: 'TX', tab: 'TX', color: '#00ff44', params: [
+            { id: 'tx', label: 'TX', tab: 'TX', color: '#00f2ff', params: [
                 { id: 'dir', label: 'НАПРАВЛЕНИЕ', hint: 'направление', options: [{l:'S10',v:'S10'},{l:'S8',v:'S8'}] },
                 { id: 'power', label: 'МОЩНОСТЬ', hint: 'мощность', options: [{l:'75%',v:75},{l:'100%',v:100},{l:'120%',v:120}] },
                 { id: 'freq', label: 'ЧАСТОТА', hint: 'частота', options: FREQ_OPTS, shared: 'freq' }
@@ -313,6 +313,23 @@
 
         const linkStats = document.getElementById('linkStats');
         const logBox = document.getElementById('logBox');
+        let fixedFeedTimer = null;
+
+        function startFixedFeed() {
+            if (fixedFeedTimer) return;
+            const feed = [
+                { text: '> PACKET TX: #04821', type: 'ok' },
+                { text: '> PACKET TX: #04822', type: 'ok' },
+                { text: '> VSWR: 1.08 // NOMINAL', type: '' },
+                { text: '> SNR: 38.4 dB', type: '' },
+                { text: '> CARRIER LOCK: 1420.4 MHz', type: 'ok' },
+                { text: '> UPLINK SIGNAL-10: LOCKED', type: 'ok' }
+            ];
+            fixedFeedTimer = setInterval(() => {
+                const msg = feed[Math.floor(Math.random() * feed.length)];
+                addLog(msg.text, msg.type);
+            }, 3000);
+        }
 
         function addLog(text, type = '') {
             if (!logBox) return;
@@ -336,6 +353,7 @@
                 '> КЛИКНИТЕ ПО УЗЛУ НА СХЕМЕ'
             ];
         initLogs.forEach(t => addLog(t, t.includes('ПОТЕРЯНА') ? 'err' : (t.includes('АКТИВНА') ? 'ok' : '')));
+        if (isFixed) startFixedFeed();
 
         function getFirstUnfixed() {
             return NODE_IDS.find(id => !fixedNodes[id]) || null;
@@ -355,32 +373,27 @@
 
         function renderOverview() {
             const cnt = getFixedCount();
-            const rxFixed = fixedNodes.rx && fixedNodes.amp1;
-            const txFixed = fixedNodes.amp2 && fixedNodes.tx;
-            const rxStatus = isFixed ? '<span class="ok">LOCKED</span>' : (rxFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>');
-            const txStatus = isFixed ? '<span class="ok">LOCKED</span>' : (txFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>');
-            const progressClass = isFixed ? 'ok' : 'err';
-            const progressText = isFixed ? '5/5' : `${cnt}/5`;
-            const snrVal = isFixed ? '38.4' : (31.6 + cnt * 1.2).toFixed(1);
+            const rxStatus = isFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>';
+            const txStatus = isFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>';
 
             linkStats.innerHTML = `
                 <div class="stat-block">
-                    <div class="stat-title">RX // SIGNAL-8</div>
+                    <div class="stat-title">RX // S-8</div>
                     <div class="stat-row"><span>СТАТУС:</span>${rxStatus}</div>
                     <div class="stat-row"><span>ЧАСТОТА:</span><span>${sharedFreq.toFixed(1)} МГц</span></div>
                     <div class="stat-row"><span>ДАЛЬНОСТЬ:</span><span>36.72 LY</span></div>
                 </div>
                 <div class="stat-block">
-                    <div class="stat-title">TX // SIGNAL-10</div>
+                    <div class="stat-title">TX // S-10</div>
                     <div class="stat-row"><span>СТАТУС:</span>${txStatus}</div>
                     <div class="stat-row"><span>УСИЛЕНИЕ:</span><span>+38.4 дБ</span></div>
                     <div class="stat-row"><span>ДИСТАНЦИЯ:</span><span>550 AU</span></div>
                 </div>
                 <div class="stat-block">
                     <div class="stat-title">RELAY // STATUS</div>
-                    <div class="stat-row"><span>ПРОГРЕСС:</span><span class="${progressClass}">${progressText}</span></div>
+                    <div class="stat-row">${isFixed ? '<span>СТАТУС:</span><span class="ok">ONLINE</span>' : '<span>ПРОГРЕСС:</span><span class="err">' + cnt + '/5</span>'}</div>
                     <div class="stat-row"><span>КСВ:</span><span>1.08</span></div>
-                    <div class="stat-row"><span>SNR:</span><span>${snrVal} дБ</span></div>
+                    <div class="stat-row"><span>SNR:</span><span>${isFixed ? '38.4' : (31.6 + cnt * 1.2).toFixed(1)} дБ</span></div>
                 </div>
             `;
         }
@@ -505,7 +518,8 @@
                     if (window.printToConsole) {
                         window.printToConsole('<span class="ok">[РЕТРАНСЛЯТОР] ТРАКТ НАСТРОЕН. СИГНАЛ S8 → S10 ВОССТАНОВЛЕН.</span>');
                     }
-                    setTimeout(() => { window.location.href = 'index.html'; }, 2500);
+                    startFixedFeed();
+                    setTimeout(() => { window.location.reload(); }, 2500);
                 } else {
                     activeNode = next;
                     configMode = true;
@@ -598,7 +612,7 @@
             rects.forEach((r, i) => {
                 const b = BLOCKS[i];
                 const isNodeFixed = isFixed || fixedNodes[r.id];
-                const borderColor = isNodeFixed ? '#00ff44' : '#ff3333';
+                const borderColor = isFixed ? b.color : (isNodeFixed ? '#00ff44' : '#ff3333');
                 const isSel = configMode && activeNode === r.id;
 
                 ctx.fillStyle = 'rgba(4, 16, 24, 0.9)';
@@ -653,6 +667,14 @@
             const eh = fh - padT - padB;
             const baseY = ey + eh;
 
+            const curFreq = isFixed
+                ? (target.rx.freq != null ? target.rx.freq : 1420.4)
+                : ((values.rx.freq != null)
+                    ? values.rx.freq
+                    : ((values.tx.freq != null) ? values.tx.freq : 1420.4));
+            const fMin = curFreq - 1.5;
+            const fMax = curFreq + 1.5;
+
             ctx.strokeStyle = 'rgba(0, 242, 255, 0.4)';
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex, baseY); ctx.stroke();
@@ -678,7 +700,7 @@
                 const sx = ex + (i / 10) * ew;
                 ctx.beginPath(); ctx.moveTo(sx, baseY); ctx.lineTo(sx, baseY + 5); ctx.stroke();
                 if (i % 2 === 0 && i < 10) {
-                    const freq = 1418 + i * 0.5;
+                    const freq = fMin + (i / 10) * (fMax - fMin);
                     ctx.font = '7px "JetBrains Mono", monospace';
                     ctx.fillStyle = 'rgba(0, 242, 255, 0.55)';
                     ctx.textAlign = 'center';
@@ -688,16 +710,12 @@
             ctx.textAlign = 'right';
             ctx.fillText('MHz', ex + ew, baseY + 26);
 
-            const curFreq = (values.rx.freq != null)
-                ? values.rx.freq
-                : ((values.tx.freq != null) ? values.tx.freq : 1420.4);
-
             const cnt = getFixedCount();
             const peakAmp = 0.32 + cnt * 0.12;
 
             const bars = 60;
             const barW = ew / bars;
-            const centerIdx = ((curFreq - 1419.8) / (1421.0 - 1419.8)) * (bars - 1);
+            const centerIdx = ((curFreq - fMin) / (fMax - fMin)) * (bars - 1);
 
             for (let i = 0; i < bars; i++) {
                 const d = Math.abs(i - centerIdx);

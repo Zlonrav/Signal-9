@@ -612,7 +612,7 @@
                     localStorage.removeItem('s9_flag_temp_relay_node_' + id);
                 });
                 print('<span class="ok">[ЧИТ] РЕТРАНСЛЯТОР ПОЧИНЕН. ТРАКТ S8 → S10 ВОССТАНОВЛЕН.</span>');
-                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+                setTimeout(() => { window.location.href = 'relay.html'; }, 1500);
                 return true;
             }
 
