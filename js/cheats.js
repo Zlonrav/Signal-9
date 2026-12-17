@@ -44,7 +44,8 @@
         's9_flag_tech_read_success_os',
         's9_flag_tech_read_success_core',
         's9_flag_tech_read_success_telemetry',
-        's9_flag_temp_core_overheated'
+        's9_flag_temp_core_overheated',
+        's9_flag_quest_relay_fixed'
     ];
 
     // Ключи, которые обрабатываются отдельно или намеренно не сохраняются
@@ -60,6 +61,12 @@
         's9_data_phrases_data',
         's9_data_telemetry_ref',
         's9_data_edr_stats',
+        's9_flag_temp_relay_broken',
+        's9_flag_temp_relay_node_rx',
+        's9_flag_temp_relay_node_amp1',
+        's9_flag_temp_relay_node_rly',
+        's9_flag_temp_relay_node_amp2',
+        's9_flag_temp_relay_node_tx',
         // Намеренно не сохраняем:
         's9_data_os_qubits_data',
         's9_data_current_face',
@@ -592,6 +599,31 @@
             if (cmd.toLowerCase() === 'reset_salt') {
                 cascadeReset('salt');
                 print('<span class="ok">[ЧИТ] ЭТАП ВЕРИФИКАЦИИ И РЕТРАНСЛЯТОР СБРОШЕНЫ.</span>');
+                setTimeout(() => { location.reload(); }, 1500);
+                return true;
+            }
+
+            // --- ЧИТ: ПОЧИНКА РЕТРАНСЛЯТОРА ---
+            if (cmd.toLowerCase() === 'fix_relay') {
+                ensureStagesDone('relay');
+                localStorage.setItem('s9_flag_quest_relay_fixed', 'true');
+                localStorage.removeItem('s9_flag_temp_relay_broken');
+                ['rx', 'amp1', 'rly', 'amp2', 'tx'].forEach(id => {
+                    localStorage.removeItem('s9_flag_temp_relay_node_' + id);
+                });
+                print('<span class="ok">[ЧИТ] РЕТРАНСЛЯТОР ПОЧИНЕН. ТРАКТ S8 → S10 ВОССТАНОВЛЕН.</span>');
+                setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+                return true;
+            }
+
+            // --- ЧИТ: СБРОС РЕТРАНСЛЯТОРА ---
+            if (cmd.toLowerCase() === 'reset_relay') {
+                cascadeReset('relay');
+                localStorage.removeItem('s9_flag_temp_relay_broken');
+                ['rx', 'amp1', 'rly', 'amp2', 'tx'].forEach(id => {
+                    localStorage.removeItem('s9_flag_temp_relay_node_' + id);
+                });
+                print('<span class="ok">[ЧИТ] РЕТРАНСЛЯТОР СБРОШЕН.</span>');
                 setTimeout(() => { location.reload(); }, 1500);
                 return true;
             }

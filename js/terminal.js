@@ -477,6 +477,19 @@
             }
             return;
         }		
+
+        // --- КОМАНДЫ ДЛЯ РЕТРАНСЛЯТОРА ---
+        if (cmd.startsWith('relay --')) {
+            if (currentPage !== 'relay.html') {
+                print(`<span class="err">ОШИБКА: КОМАНДА ДОСТУПНА ТОЛЬКО В МОДУЛЕ РЕТРАНСЛЯТОРА.</span>`);
+            } else if (typeof window.relayCommand === 'function') {
+                window.relayCommand(rawCmd);
+            } else {
+                print(`<span class="err">ОШИБКА: МОДУЛЬ РЕТРАНСЛЯТОРА НЕ АКТИВЕН.</span>`);
+            }
+            return;
+        }
+
         // --- КОМАНДА ВЕРИФИКАЦИИ АРХИВА (СОЛЬ) ---
         if (cmd.startsWith('verification --key')) {
             if (currentPage !== 'archive.html') {
@@ -772,7 +785,17 @@
                     }
                     return;
                 }
-                printPassport('РЕТРАНСЛЯТОР', 'relay', 'Приём и ретрансляция дальних пакетов связи.', 'rhw601v1', 'rsw412v1');
+                if (localStorage.getItem('s9_flag_quest_relay_fixed') === 'true') {
+                    printPassport('РЕТРАНСЛЯТОР', 'relay', 'Ретрансляция сигнала S8 → S10. Тракт настроен.', 'rhw601v1', 'rsw412v1');
+                } else {
+                    print(`<span class="topic-header">[РЕТРАНСЛЯТОР]</span>`);
+                    print(`Назначение: ретрансляция сигнала S8 → S10. Тракт разобран на 5 узлов.`);
+                    print(`ПРОТОКОЛ ХОЛОДНОГО ЗАПУСКА: RX → AMP1 → RLY → AMP2 → TX.`);
+                    print(`Верный узел фиксируется. При сбое сбрасываются незафиксированные, фокус на первый.`);
+                    print(`> ${printCmd('relay --read')} - эталонные параметры тракта`);
+                    print(`> ${printCmd('relay --status')} - текущий прогресс`);
+                    print(`Настройка выполняется в интерфейсе модуля (клик по узлу на схеме).`);
+                }
             }
             else if (topic === 'gateway' || topic === 'sector00' || topic === 'sectorff') {
                 print(`<span class="topic-header">[${topic.toUpperCase()}]</span>`);
@@ -796,6 +819,8 @@
                 print(`> ${printCmd('reset_telemetry')} - Сбросить телеметрию (новые волны)`);
                 print(`> ${printCmd('fix_salt')} - Найти соль верификации (191921)`);
                 print(`> ${printCmd('reset_salt')} - Сбросить этап соли и Ретранслятор`);
+                print(`> ${printCmd('fix_relay')} - Починить ретранслятор`);
+                print(`> ${printCmd('reset_relay')} - Сбросить ретранслятор`);
                 print(`> ${printCmd('unlock_face <1-6>all')} - Открыть грани куба no ID (1-6)`);
                 print(`> ${printCmd('skip_edr_time <мин>')} - Промотка времени EDR (тест вирусов)`);
                 print(`> ${printCmd('reset_cube')} - Сбросить положение куба (грань 00)`);
