@@ -44,7 +44,12 @@
         'core.html':        () => window.isStageUnlocked && window.isStageUnlocked('core'),
         'telemetry.html':   () => window.isStageUnlocked && window.isStageUnlocked('telemetry'),
         'chronometer.html': () => localStorage.getItem('s9_flag_quest_chrono_bttf') === 'true',
-        'gateway.html':     () => localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true'
+        'gateway.html':     () => localStorage.getItem('s9_flag_quest_edr_gateway_passed') === 'true',
+        'relay.html':       () => {
+            if (window.isStageUnlocked && window.isStageUnlocked('relay')) return true;
+            const off = parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10);
+            return !isNaN(off) && Math.round(off / 1337.3) === -33;
+        }
     };
 
     document.addEventListener('DOMContentLoaded', () => {

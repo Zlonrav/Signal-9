@@ -423,6 +423,14 @@ function ensureStagesDone(stageId) {
         localStorage.removeItem('s9_flag_temp_core_timer_start');
     }
 
+    // Очистка временных флагов ретранслятора при его починке
+    if (keys.includes('s9_flag_quest_relay_fixed')) {
+        localStorage.removeItem('s9_flag_temp_relay_broken');
+        ['rx', 'amp1', 'rly', 'amp2', 'tx'].forEach(id => {
+            localStorage.removeItem('s9_flag_temp_relay_node_' + id);
+        });
+    }
+
     syncUnlockedFaces();
     return true;
 }

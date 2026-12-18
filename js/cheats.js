@@ -634,6 +634,7 @@
                 ensurePrevStagesDone('os');
                 
                 if (edrPassed) {
+                    ensureStagesDone('os');
                     print('<span class="ok">[ЧИТ] КУБИТЫ ПЕРЕКАЛИБРОВАНЫ. ОС ПОЧИНЕНА.</span>');
                     setTimeout(() => { window.location.href = 'os.html'; }, 1500);
                 } else {

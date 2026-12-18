@@ -297,6 +297,166 @@
         let configMode = false;
         let activeNode = NODE_IDS.find(id => !fixedNodes[id]) || 'rx';
 
+        // Временное ручное отключение узлов в штатном режиме (без записи в localStorage)
+        const manualDownUntil = {};
+        const manualDownTimers = {};
+        const isNodeManuallyDown = id => !!(manualDownUntil[id] && Date.now() < manualDownUntil[id]);
+        const isAnyManuallyDown = () => NODE_IDS.some(isNodeManuallyDown);
+
+        function playRelayTone(type, nodeId = '') {
+            if (!window.audioCtx || window.isMuted) return;
+            if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+
+            const ctxA = window.audioCtx;
+            const dest = window.masterGain || ctxA.destination;
+            const now = ctxA.currentTime;
+
+            if (type === 'trip') {
+                if (nodeId === 'rx') {
+                    // RX: короткий всплеск белого шума (потеря несущей)
+                    const len = Math.floor(ctxA.sampleRate * 0.22);
+                    const buf = ctxA.createBuffer(1, len, ctxA.sampleRate);
+                    const data = buf.getChannelData(0);
+                    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1);
+
+                    const src = ctxA.createBufferSource();
+                    src.buffer = buf;
+                    const filter = ctxA.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1400, now);
+                    const gain = ctxA.createGain();
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+
+                    src.connect(filter).connect(gain).connect(dest);
+                    src.start(now);
+                    return;
+                }
+
+                // Остальные модули: характерный срыв частоты под тип узла
+                const profiles = {
+                    amp1: { wave: 'triangle', f1: 380, f2: 140, dur: 0.24 },
+                    rly:  { wave: 'square',   f1: 520, f2: 210, dur: 0.26 },
+                    amp2: { wave: 'sawtooth', f1: 280, f2: 110, dur: 0.25 },
+                    tx:   { wave: 'sawtooth', f1: 220, f2: 65,  dur: 0.34 }
+                };
+                const p = profiles[nodeId] || { wave: 'sawtooth', f1: 320, f2: 95, dur: 0.28 };
+
+                const osc = ctxA.createOscillator();
+                const filter = ctxA.createBiquadFilter();
+                const gain = ctxA.createGain();
+
+                osc.type = p.wave;
+                osc.frequency.setValueAtTime(p.f1, now);
+                osc.frequency.exponentialRampToValueAtTime(p.f2, now + p.dur);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, now);
+
+                gain.gain.setValueAtTime(0.07, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+
+                osc.connect(filter).connect(gain).connect(dest);
+                osc.start(now);
+                osc.stop(now + p.dur + 0.01);
+            } else if (type === 'reboot') {
+                [440, 660].forEach((freq, idx) => {
+                    const t0 = now + idx * 0.09;
+                    const osc = ctxA.createOscillator();
+                    const gain = ctxA.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, t0);
+
+                    gain.gain.setValueAtTime(0.06, t0);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+
+                    osc.connect(gain).connect(dest);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.12);
+                });
+            }
+        }
+
+        function tripNode(id, durationMs) {
+            const blockObj = BLOCKS.find(b => b.id === id);
+            manualDownUntil[id] = Date.now() + durationMs;
+            if (manualDownTimers[id]) clearTimeout(manualDownTimers[id]);
+
+            playRelayTone('trip');
+            addLog(`> ${blockObj.tab}: ОТКЛЮЧЁН [10 БЕЛЛ]`, 'err');
+
+            manualDownTimers[id] = setTimeout(() => {
+                delete manualDownUntil[id];
+                delete manualDownTimers[id];
+                playRelayTone('reboot');
+                addLog(`> ${blockObj.tab}: РЕСТАРТ OK`, 'ok');
+                renderUI();
+            }, durationMs);
+        }
+        function renderOverview() {
+            const cnt = getFixedCount();
+            const rxDown = isFixed && isNodeManuallyDown('rx');
+            const amp1Down = isFixed && isNodeManuallyDown('amp1');
+            const rlyDown = isFixed && isNodeManuallyDown('rly');
+            const amp2Down = isFixed && isNodeManuallyDown('amp2');
+            const txDown = isFixed && isNodeManuallyDown('tx');
+            const downAny = rxDown || amp1Down || rlyDown || amp2Down || txDown;
+
+            const rxStatus = isFixed
+                ? (rxDown ? '<span class="err">NO CARRIER</span>' : '<span class="ok">LOCKED</span>')
+                : '<span class="err">ERROR</span>';
+            const txStatus = isFixed
+                ? (txDown ? '<span class="err">OFFLINE</span>' : (rxDown ? '<span class="warn">IDLE</span>' : '<span class="ok">LOCKED</span>'))
+                : '<span class="err">ERROR</span>';
+
+            let relayStatusHtml = '<span>ПРОГРЕСС:</span><span class="err">' + cnt + '/5</span>';
+            if (isFixed) {
+                if (rxDown) relayStatusHtml = '<span>СТАТУС:</span><span class="err">NO INPUT</span>';
+                else if (txDown) relayStatusHtml = '<span>СТАТУС:</span><span class="err">NO OUTPUT</span>';
+                else if (downAny) relayStatusHtml = '<span>СТАТУС:</span><span class="warn">DEGRADED</span>';
+                else relayStatusHtml = '<span>СТАТУС:</span><span class="ok">ONLINE</span>';
+            }
+
+            // Расчёт усиления, КСВ и SNR по комбинации
+            let gainVal = 38.4;
+            if (amp1Down) gainVal -= 14.2;
+            if (amp2Down) gainVal -= 21.8;
+            if (rxDown) gainVal = 0.0;
+
+            const vswr = txDown ? '6.80' : (rlyDown ? '2.65' : (amp2Down ? '1.84' : '1.08'));
+            let snrVal = 38.4;
+            if (rxDown) snrVal = 2.1;
+            else {
+                if (amp1Down) snrVal -= 16.5;
+                if (rlyDown) snrVal -= 9.8;
+                if (amp2Down) snrVal -= 6.4;
+                if (txDown) snrVal -= 12.0;
+            }
+            const snr = isFixed ? Math.max(1.5, snrVal).toFixed(1) : (31.6 + cnt * 1.2).toFixed(1);
+
+            linkStats.innerHTML = `
+                <div class="stat-block">
+                    <div class="stat-title">RX // S-8</div>
+                    <div class="stat-row"><span>СТАТУС:</span>${rxStatus}</div>
+                    <div class="stat-row"><span>ЧАСТОТА:</span><span>${rlyDown && !rxDown ? 'DRIFT' : sharedFreq.toFixed(1) + ' МГц'}</span></div>
+                    <div class="stat-row"><span>ДАЛЬНОСТЬ:</span><span>36.72 LY</span></div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-title">TX // S-10</div>
+                    <div class="stat-row"><span>СТАТУС:</span>${txStatus}</div>
+                    <div class="stat-row"><span>УСИЛЕНИЕ:</span><span>+${gainVal.toFixed(1)} дБ</span></div>
+                    <div class="stat-row"><span>ДИСТАНЦИЯ:</span><span>550 AU</span></div>
+                </div>
+                <div class="stat-block">
+                    <div class="stat-title">RELAY // STATUS</div>
+                    <div class="stat-row">${relayStatusHtml}</div>
+                    <div class="stat-row"><span>КСВ:</span><span>${vswr}</span></div>
+                    <div class="stat-row"><span>SNR:</span><span>${snr} дБ</span></div>
+                </div>
+            `;
+        }
+
         root.innerHTML = `
             <div class="terminal-wrapper">
                 <div class="main-layout">
@@ -317,16 +477,35 @@
 
         function startFixedFeed() {
             if (fixedFeedTimer) return;
-            const feed = [
+            const normalFeed = [
                 { text: '> PACKET TX: #04821', type: 'ok' },
                 { text: '> PACKET TX: #04822', type: 'ok' },
                 { text: '> VSWR: 1.08 // NOMINAL', type: '' },
                 { text: '> SNR: 38.4 dB', type: '' },
-                { text: '> CARRIER LOCK: 1420.4 MHz', type: 'ok' },
+                { text: '> CARRIER LOCK: ' + sharedFreq.toFixed(1) + ' MHz', type: 'ok' },
                 { text: '> UPLINK SIGNAL-10: LOCKED', type: 'ok' }
             ];
             fixedFeedTimer = setInterval(() => {
-                const msg = feed[Math.floor(Math.random() * feed.length)];
+                let pool = normalFeed;
+                if (isAnyManuallyDown()) {
+                    pool = [];
+                    if (isNodeManuallyDown('tx')) {
+                        pool.push({ text: '> TX: NO UPLINK [VSWR 6.8]', type: 'err' });
+                    }
+                    if (isNodeManuallyDown('rx')) {
+                        pool.push({ text: '> RX: NO CARRIER // NOISE', type: 'err' });
+                    }
+                    if (isNodeManuallyDown('amp1')) {
+                        pool.push({ text: '> AMP1: SNR -16.5 dB', type: 'err' });
+                    }
+                    if (isNodeManuallyDown('rly')) {
+                        pool.push({ text: '> RLY: FREQ DRIFT', type: 'err' });
+                    }
+                    if (isNodeManuallyDown('amp2')) {
+                        pool.push({ text: '> AMP2: LOW GAIN', type: 'err' });
+                    }
+                }
+                const msg = pool[Math.floor(Math.random() * pool.length)];
                 addLog(msg.text, msg.type);
             }, 3000);
         }
@@ -373,8 +552,25 @@
 
         function renderOverview() {
             const cnt = getFixedCount();
-            const rxStatus = isFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>';
-            const txStatus = isFixed ? '<span class="ok">LOCKED</span>' : '<span class="err">ERROR</span>';
+            const downAny = isFixed && isAnyManuallyDown();
+            const rxDown = isFixed && isNodeManuallyDown('rx');
+            const txDown = isFixed && (isNodeManuallyDown('tx') || downAny);
+
+            const rxStatus = isFixed
+                ? (rxDown ? '<span class="warn">OFFLINE</span>' : '<span class="ok">LOCKED</span>')
+                : '<span class="err">ERROR</span>';
+            const txStatus = isFixed
+                ? (txDown ? '<span class="warn">NO LINK</span>' : '<span class="ok">LOCKED</span>')
+                : '<span class="err">ERROR</span>';
+
+            const relayStatusHtml = isFixed
+                ? (downAny
+                    ? '<span>СТАТУС:</span><span class="warn">DEGRADED</span>'
+                    : '<span>СТАТУС:</span><span class="ok">ONLINE</span>')
+                : '<span>ПРОГРЕСС:</span><span class="err">' + cnt + '/5</span>';
+
+            const vswr = downAny ? '3.42' : '1.08';
+            const snr = isFixed ? (downAny ? '11.2' : '38.4') : (31.6 + cnt * 1.2).toFixed(1);
 
             linkStats.innerHTML = `
                 <div class="stat-block">
@@ -386,14 +582,14 @@
                 <div class="stat-block">
                     <div class="stat-title">TX // S-10</div>
                     <div class="stat-row"><span>СТАТУС:</span>${txStatus}</div>
-                    <div class="stat-row"><span>УСИЛЕНИЕ:</span><span>+38.4 дБ</span></div>
+                    <div class="stat-row"><span>УСИЛЕНИЕ:</span><span>${downAny ? '+0.0' : '+38.4'} дБ</span></div>
                     <div class="stat-row"><span>ДИСТАНЦИЯ:</span><span>550 AU</span></div>
                 </div>
                 <div class="stat-block">
                     <div class="stat-title">RELAY // STATUS</div>
-                    <div class="stat-row">${isFixed ? '<span>СТАТУС:</span><span class="ok">ONLINE</span>' : '<span>ПРОГРЕСС:</span><span class="err">' + cnt + '/5</span>'}</div>
-                    <div class="stat-row"><span>КСВ:</span><span>1.08</span></div>
-                    <div class="stat-row"><span>SNR:</span><span>${isFixed ? '38.4' : (31.6 + cnt * 1.2).toFixed(1)} дБ</span></div>
+                    <div class="stat-row">${relayStatusHtml}</div>
+                    <div class="stat-row"><span>КСВ:</span><span>${vswr}</span></div>
+                    <div class="stat-row"><span>SNR:</span><span>${snr} дБ</span></div>
                 </div>
             `;
         }
@@ -535,6 +731,114 @@
             }
         }
 
+        // --- НЕПРЕРЫВНЫЙ ФОНОВЫЙ ЗВУК НЕСУЩЕЙ ВОЛНЫ ---
+        const carrierAudio = {
+            started: false,
+            osc: null,
+            carrierGain: null,
+            noiseGain: null,
+            noiseFilter: null
+        };
+
+        function initCarrierAudio() {
+            if (carrierAudio.started || !window.audioCtx) return;
+            const ctxA = window.audioCtx;
+            const dest = window.masterGain || ctxA.destination;
+            carrierAudio.started = true;
+
+            // 1. Основная несущая (синус)
+            const osc = ctxA.createOscillator();
+            const carrierGain = ctxA.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = 220;
+            carrierGain.gain.value = 0;
+            osc.connect(carrierGain).connect(dest);
+            osc.start();
+
+            // 2. Эфирный/тепловой шум (кольцевой буфер 2 сек)
+            const bufLen = ctxA.sampleRate * 2;
+            const noiseBuf = ctxA.createBuffer(1, bufLen, ctxA.sampleRate);
+            const data = noiseBuf.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+
+            const noiseSrc = ctxA.createBufferSource();
+            noiseSrc.buffer = noiseBuf;
+            noiseSrc.loop = true;
+
+            const noiseFilter = ctxA.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.value = 950;
+            noiseFilter.Q.value = 1.8;
+
+            const noiseGain = ctxA.createGain();
+            noiseGain.gain.value = 0;
+
+            noiseSrc.connect(noiseFilter).connect(noiseGain).connect(dest);
+            noiseSrc.start();
+
+            carrierAudio.osc = osc;
+            carrierAudio.carrierGain = carrierGain;
+            carrierAudio.noiseGain = noiseGain;
+            carrierAudio.noiseFilter = noiseFilter;
+        }
+
+        function updateCarrierAudio(rxDown, amp1Down, rlyDown, amp2Down, txDown, txWave) {
+            if (!window.audioCtx || window.isMuted) {
+                if (carrierAudio.started) {
+                    const now = window.audioCtx.currentTime;
+                    carrierAudio.carrierGain.gain.setTargetAtTime(0, now, 0.08);
+                    carrierAudio.noiseGain.gain.setTargetAtTime(0, now, 0.08);
+                }
+                return;
+            }
+            if (!carrierAudio.started) initCarrierAudio();
+            if (window.audioCtx.state === 'suspended') window.audioCtx.resume();
+
+            const now = window.audioCtx.currentTime;
+
+            // До починки тракта (режим настройки) — тихий дежурный фон
+            if (!isFixed) {
+                carrierAudio.osc.frequency.setTargetAtTime(165, now, 0.1);
+                carrierAudio.carrierGain.gain.setTargetAtTime(0.008, now, 0.1);
+                carrierAudio.noiseGain.gain.setTargetAtTime(0.006, now, 0.1);
+                return;
+            }
+
+            // 1. RX отключён: несущей нет, только эфирный шум
+            if (rxDown) {
+                carrierAudio.carrierGain.gain.setTargetAtTime(0, now, 0.06);
+                carrierAudio.noiseFilter.frequency.setTargetAtTime(1100, now, 0.1);
+                carrierAudio.noiseGain.gain.setTargetAtTime(0.018, now, 0.08);
+                return;
+            }
+
+            // Базовая частота несущей + дрейф при отключении RLY
+            let freq = 220;
+            if (rlyDown) {
+                freq = 220 + Math.sin(t * 7.5) * 48 + Math.cos(t * 19) * 14;
+            }
+
+            // Базовая громкость несущей + падение от AMP2 + «дыхание» от TX
+            let cGain = 0.018;
+            if (amp2Down) cGain *= 0.38;
+            if (txDown) cGain *= (0.18 + txWave * 0.94);
+
+            // Уровень шума: в норме почти ноль, при AMP1 поднимается
+            const nGain = amp1Down ? 0.022 : 0.002;
+            carrierAudio.noiseFilter.frequency.setTargetAtTime(amp1Down ? 750 : 1200, now, 0.1);
+
+            carrierAudio.osc.frequency.setTargetAtTime(freq, now, 0.05);
+            carrierAudio.carrierGain.gain.setTargetAtTime(cGain, now, 0.05);
+            carrierAudio.noiseGain.gain.setTargetAtTime(nGain, now, 0.06);
+        }
+
+        const audioToggleBtn = document.getElementById('audio-toggle');
+        if (audioToggleBtn) {
+            audioToggleBtn.addEventListener('click', () => {
+                setTimeout(() => { if (!window.isMuted) initCarrierAudio(); }, 50);
+            });
+        }
+
         const canvas = document.getElementById('relaySpectrum');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -559,6 +863,23 @@
             }));
         }
 
+        let hoverNode = null;
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX - rect.left) * (W / rect.width);
+            const y = (e.clientY - rect.top) * (H / rect.height);
+            const hit = getBlockRects().find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+            const canClick = hit && (isFixed || !fixedNodes[hit.id]);
+            hoverNode = canClick ? hit.id : null;
+            canvas.style.cursor = canClick ? 'pointer' : 'default';
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            hoverNode = null;
+            canvas.style.cursor = 'default';
+        });
+
         canvas.addEventListener('click', (e) => {
             const rect = canvas.getBoundingClientRect();
             const x = (e.clientX - rect.left) * (W / rect.width);
@@ -566,7 +887,45 @@
             const hit = getBlockRects().find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
             if (!hit) return;
             if (isFixed) {
-                addLog('> ТРАКТ УЖЕ НАСТРОЕН', 'ok');
+                if (window.s9RelayBlackoutTriggered) return;
+
+                const blockObj = BLOCKS.find(b => b.id === hit.id);
+                if (isNodeManuallyDown(hit.id)) {
+                    const leftBells = ((manualDownUntil[hit.id] - Date.now()) / BELL_MS).toFixed(1);
+                    addLog(`> ${blockObj.tab}: РЕСТАРТ - ${leftBells} БЕЛЛ`, 'warn');
+                    return;
+                }
+                const rebootMs = 10 * BELL_MS;
+
+                tripNode(hit.id, rebootMs);
+
+                // --- ЛОВУШКА: ОТКЛЮЧЕНЫ ВСЕ 5 БЛОКОВ ОДНОВРЕМЕННО ---
+                if (NODE_IDS.every(isNodeManuallyDown)) {
+                    window.s9RelayBlackoutTriggered = true;
+                    NODE_IDS.forEach(nid => {
+                        if (manualDownTimers[nid]) clearTimeout(manualDownTimers[nid]);
+                        localStorage.removeItem(TEMP_FLAG(nid));
+                    });
+                    localStorage.removeItem('s9_flag_quest_relay_fixed');
+                    localStorage.setItem('s9_flag_temp_relay_broken', 'true');
+
+                    addLog('> [СБОЙ] ПОЛНЫЙ БЛЭКАУТ ТРАКТА!', 'err');
+                    addLog('> КАЛИБРОВКА ПОТЕРЯНА. ПЕРЕЗАГРУЗКА...', 'err');
+                    if (window.printToConsole) {
+                        window.printToConsole('<span class="err">[РЕТРАНСЛЯТОР] ПОЛНОЕ ОБЕСТОЧИВАНИЕ ТРАКТА. КАЛИБРОВКА СБРОШЕНА.</span>');
+                    }
+                    renderUI();
+                    setTimeout(() => { window.location.reload(); }, 2500);
+                    return;
+                }
+
+                if (hit.id === 'rx') addLog('> RX: НЕТ СИГНАЛА', 'err');
+                else if (hit.id === 'amp1') addLog('> AMP1: ВЫСОКИЙ ШУМ', 'err');
+                else if (hit.id === 'rly') addLog('> RLY: ДРЕЙФ ЧАСТОТЫ', 'err');
+                else if (hit.id === 'amp2') addLog('> AMP2: СЛАБЫЙ СИГНАЛ', 'err');
+                else if (hit.id === 'tx') addLog('> TX: СБРОС ВЫХОДА', 'err');
+
+                renderUI();
                 return;
             }
             if (fixedNodes[hit.id]) {
@@ -588,9 +947,17 @@
             for (let x = 0; x < W; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
             for (let y = 0; y < H; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-            const allFixed = isFixed || NODE_IDS.every(id => fixedNodes[id]);
-            const stColor = allFixed ? '#00ff44' : '#ff3333';
-            const stText = allFixed ? 'ПЕРЕДАЧА АКТИВНА' : 'СВЯЗЬ ПОТЕРЯНА';
+            const rxDown = isFixed && isNodeManuallyDown('rx');
+            const amp1Down = isFixed && isNodeManuallyDown('amp1');
+            const rlyDown = isFixed && isNodeManuallyDown('rly');
+            const amp2Down = isFixed && isNodeManuallyDown('amp2');
+            const txDown = isFixed && isNodeManuallyDown('tx');
+            const downAny = rxDown || amp1Down || rlyDown || amp2Down || txDown;
+
+            const firstDownIdx = downAny ? NODE_IDS.findIndex(isNodeManuallyDown) : -1;
+            const allFixed = (isFixed && !downAny) || (!isFixed && NODE_IDS.every(id => fixedNodes[id]));
+            const stColor = (txDown || rxDown) ? '#ff3333' : (downAny ? '#ffaa00' : (allFixed ? '#00ff44' : '#ff3333'));
+            const stText = rxDown ? 'НЕТ ВХОДНОГО СИГНАЛА' : (txDown ? 'ВЫХОД TX ОТКЛЮЧЁН' : (downAny ? 'ДЕГРАДАЦИЯ ТРАКТА' : (allFixed ? 'ПЕРЕДАЧА АКТИВНА' : 'СВЯЗЬ ПОТЕРЯНА')));
             const pulse = (Math.sin(t * 1.4) + 1) / 2;
             ctx.fillStyle = stColor;
             ctx.globalAlpha = 0.5 + pulse * 0.5;
@@ -611,14 +978,19 @@
             const rects = getBlockRects();
             rects.forEach((r, i) => {
                 const b = BLOCKS[i];
-                const isNodeFixed = isFixed || fixedNodes[r.id];
-                const borderColor = isFixed ? b.color : (isNodeFixed ? '#00ff44' : '#ff3333');
+                const isDown = isFixed && isNodeManuallyDown(r.id);
+                const isNodeFixed = (isFixed && !isDown) || (!isFixed && fixedNodes[r.id]);
+                const borderColor = isDown ? '#ff3333' : (isFixed ? b.color : (isNodeFixed ? '#00ff44' : '#ff3333'));
                 const isSel = configMode && activeNode === r.id;
+                const isHover = hoverNode === r.id;
 
-                ctx.fillStyle = 'rgba(4, 16, 24, 0.9)';
+                ctx.fillStyle = isHover ? 'rgba(0, 242, 255, 0.08)' : 'rgba(4, 16, 24, 0.9)';
                 ctx.strokeStyle = borderColor;
-                ctx.lineWidth = isSel ? 2.2 : 1.4;
-                if (isSel) { ctx.shadowColor = borderColor; ctx.shadowBlur = 8; }
+                ctx.lineWidth = isSel ? 2.2 : (isHover ? 1.8 : 1.4);
+                if (isSel || isHover) {
+                    ctx.shadowColor = borderColor;
+                    ctx.shadowBlur = isSel ? 8 : 6;
+                }
                 ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.fill(); ctx.stroke();
                 ctx.shadowBlur = 0;
 
@@ -637,15 +1009,18 @@
 
                 if (i < rects.length - 1) {
                     const lx1 = r.x + r.w, lx2 = r.x + r.w + 10, ly = r.y + r.h / 2;
-                    ctx.strokeStyle = 'rgba(0, 242, 255, 0.45)';
+                    const linkDead = downAny && i >= firstDownIdx;
+                    ctx.strokeStyle = linkDead ? 'rgba(255, 51, 51, 0.35)' : 'rgba(0, 242, 255, 0.45)';
                     ctx.lineWidth = 1.2;
                     ctx.beginPath(); ctx.moveTo(lx1, ly); ctx.lineTo(lx2, ly); ctx.stroke();
-                    const u = (t * 0.35 + i * 0.1) % 1;
-                    const px = lx1 + (lx2 - lx1) * u;
-                    ctx.fillStyle = b.color;
-                    ctx.shadowColor = b.color; ctx.shadowBlur = 5;
-                    ctx.beginPath(); ctx.arc(px, ly, 2, 0, Math.PI * 2); ctx.fill();
-                    ctx.shadowBlur = 0;
+                    if (!linkDead) {
+                        const u = (t * 0.35 + i * 0.1) % 1;
+                        const px = lx1 + (lx2 - lx1) * u;
+                        ctx.fillStyle = b.color;
+                        ctx.shadowColor = b.color; ctx.shadowBlur = 5;
+                        ctx.beginPath(); ctx.arc(px, ly, 2, 0, Math.PI * 2); ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
                 }
             });
 
@@ -711,41 +1086,101 @@
             ctx.fillText('MHz', ex + ew, baseY + 26);
 
             const cnt = getFixedCount();
-            const peakAmp = 0.32 + cnt * 0.12;
-
             const bars = 60;
             const barW = ew / bars;
-            const centerIdx = ((curFreq - fMin) / (fMax - fMin)) * (bars - 1);
+
+            // Базовая амплитуда: AMP2 отвечает за мощность выходного каскада
+            let peakAmp = 0.32 + cnt * 0.12;
+            if (isFixed && amp2Down) peakAmp *= 0.38;
+
+            // Дрейф центральной частоты при отключении RLY
+            const driftBins = (isFixed && rlyDown)
+                ? (Math.sin(t * 7.5) * 11 + Math.cos(t * 19) * 3.5)
+                : 0;
+            const baseCenterIdx = ((curFreq - fMin) / (fMax - fMin)) * (bars - 1);
+            const centerIdx = Math.max(2, Math.min(bars - 3, baseCenterIdx + driftBins));
 
             for (let i = 0; i < bars; i++) {
-                const d = Math.abs(i - centerIdx);
-                let shape = 0.04;
-                if (d < 1.2) shape = 1;
-                else if (d < 5) shape = 0.55;
-                else if (d < 11) shape = 0.2;
-                let amp = shape * peakAmp + (Math.random() - 0.5) * 0.02;
+                let amp = 0.03;
+                let color = 'rgba(0, 242, 255, 0.18)';
+
+                if (isFixed && rxDown) {
+                    // 1. RX отключён: волны нет вообще, только низкие помехи эфира
+                    amp = 0.025 + Math.random() * 0.065;
+                    color = amp > 0.07 ? 'rgba(255, 85, 85, 0.45)' : 'rgba(0, 242, 255, 0.16)';
+                } else {
+                    const d = Math.abs(i - centerIdx);
+                    // 2. AMP1 отвечает за фокусировку и чистоту (без него пик расплывается и шумит)
+                    const sigma = (isFixed && amp1Down) ? 6.8 : 2.1;
+                    let shape = Math.exp(-(d * d) / (2 * sigma * sigma));
+
+                    // 3. RLY: при отключении появляются паразитные боковые гармоники
+                    if (isFixed && rlyDown) {
+                        const dHarm1 = Math.abs(i - (centerIdx - 14));
+                        const dHarm2 = Math.abs(i - (centerIdx + 14));
+                        shape = Math.max(shape, 0.52 * Math.exp(-(dHarm1 * dHarm1) / 3.5));
+                        shape = Math.max(shape, 0.52 * Math.exp(-(dHarm2 * dHarm2) / 3.5));
+                    }
+
+                    // 5. TX отключён: плавное «дыхание» амплитуды туда-сюда (от 0.18 до 1.12)
+                    const txWave = (Math.sin(t * 4.5) + 1) / 2; // 0..1 плавно вверх и вниз
+                    const txScale = (isFixed && txDown) ? (0.18 + txWave * 0.94) : 1;
+
+                    const noiseFloor = (isFixed && amp1Down) ? (0.14 + Math.random() * 0.14) : (0.03 + (Math.random() - 0.5) * 0.02);
+                    amp = Math.max(noiseFloor, shape * peakAmp * txScale + (Math.random() - 0.5) * (amp1Down ? 0.07 : 0.02));
+
+                    // Палитра по комбинации сбоев
+                    if (!downAny) {
+                        if (d < 1.2) color = '#00ff44';
+                        else if (d < 5) color = '#00f2ff';
+                        else if (d < 11) color = 'rgba(0, 242, 255, 0.45)';
+                        else color = 'rgba(0, 242, 255, 0.18)';
+                    } else if (txDown) {
+                        if (d < 1.5) color = txWave > 0.78 ? '#ff3333' : '#ffaa00';
+                        else if (amp1Down) color = d < 4 ? '#ffaa00' : 'rgba(255, 170, 0, 0.32)';
+                        else if (rlyDown) color = shape > 0.25 ? '#a200ff' : 'rgba(0, 242, 255, 0.25)';
+                        else color = d < 6 ? 'rgba(255, 170, 0, 0.55)' : 'rgba(0, 242, 255, 0.18)';
+                    } else if (amp1Down && amp2Down) {
+                        color = d < 4 ? '#ff6644' : 'rgba(255, 170, 0, 0.35)';
+                    } else if (amp1Down) {
+                        color = d < 4 ? '#ffaa00' : 'rgba(255, 170, 0, 0.32)';
+                    } else if (amp2Down) {
+                        color = d < 1.5 ? '#ffdd44' : (d < 5 ? 'rgba(0, 242, 255, 0.55)' : 'rgba(0, 242, 255, 0.18)');
+                    } else if (rlyDown) {
+                        color = d < 1.5 ? '#ffaa00' : (shape > 0.25 ? '#a200ff' : 'rgba(0, 242, 255, 0.22)');
+                    }
+                }
+
                 amp = Math.max(0.02, Math.min(1, amp));
                 const barH = amp * eh;
                 const bx = ex + i * barW;
-                let color;
-                if (d < 1.2) color = '#00ff44';
-                else if (d < 5) color = '#00f2ff';
-                else if (d < 11) color = 'rgba(0, 242, 255, 0.45)';
-                else color = 'rgba(0, 242, 255, 0.18)';
                 ctx.fillStyle = color;
                 ctx.fillRect(bx, baseY - barH, barW - 1, barH);
             }
 
-            const peakX = ex + centerIdx * barW;
-            ctx.strokeStyle = 'rgba(0, 255, 68, 0.55)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath(); ctx.moveTo(peakX, ey); ctx.lineTo(peakX, baseY); ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.font = '9px "JetBrains Mono", monospace';
-            ctx.fillStyle = '#00ff44';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${curFreq.toFixed(1)} МГц`, peakX, ey - 5);
+            // Пунктирная линия и подпись частоты (скрываем при отсутствии сигнала RX)
+            if (!(isFixed && rxDown)) {
+                const peakX = ex + centerIdx * barW;
+                const shownFreq = fMin + (centerIdx / (bars - 1)) * (fMax - fMin);
+                const markerColor = txDown ? '#ff3333' : (downAny ? '#ffaa00' : '#00ff44');
+                ctx.strokeStyle = txDown ? 'rgba(255, 51, 51, 0.6)' : (downAny ? 'rgba(255, 170, 0, 0.55)' : 'rgba(0, 255, 68, 0.55)');
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath(); ctx.moveTo(peakX, ey); ctx.lineTo(peakX, baseY); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillStyle = markerColor;
+                ctx.textAlign = 'center';
+                ctx.fillText(txDown ? `TX DUMP // ${shownFreq.toFixed(1)} МГц` : `${shownFreq.toFixed(1)} МГц`, peakX, ey - 5);
+            } else {
+                ctx.font = '9px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#ff3333';
+                ctx.textAlign = 'center';
+                ctx.fillText('NO SIGNAL', ex + ew / 2, ey - 5);
+            }
+
+            const txWaveNow = (Math.sin(t * 4.5) + 1) / 2;
+            updateCarrierAudio(rxDown, amp1Down, rlyDown, amp2Down, txDown, txWaveNow);
 
             t += 0.012;
             requestAnimationFrame(draw);

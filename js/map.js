@@ -335,7 +335,9 @@
 
         if (node.id === 'relay') {
             if (!window.isStageUnlocked('salt')) return 'OFFLINE';
-            if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') return 'ONLINE';
+            if (localStorage.getItem('s9_flag_quest_salt_found') === 'true') {
+                return localStorage.getItem('s9_flag_quest_relay_fixed') === 'true' ? 'ONLINE' : 'ERROR';
+            }
             const offsetMs = parseInt(localStorage.getItem('s9_data_chrono_offset') || '0', 10);
             const bells = isNaN(offsetMs) ? 0 : Math.round(offsetMs / 1337.3);
             return bells === -33 ? 'ONLINE' : 'OFFLINE';

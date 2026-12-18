@@ -138,7 +138,11 @@ const CHAT_DATABASE = {
         // --- РЕТРАНСЛЯТОР (relay.html) ---
         if (page === 'relay.html') {
             const isSaltFound = localStorage.getItem('s9_flag_quest_salt_found') === 'true';
-            return getStageTexts('salt', 'relay.html', isSaltFound ? 'fixed' : 'default');
+            if (!isSaltFound) {
+                return getStageTexts('salt', 'relay.html', 'default');
+            }
+            const isRelayFixed = localStorage.getItem('s9_flag_quest_relay_fixed') === 'true';
+            return getStageTexts('relay', 'relay.html', isRelayFixed ? 'fixed' : 'default');
         }
 
         return CHAT_DATABASE[page] || [{ q: "> СИСТЕМА", a: "ИНФОРМАЦИЯ ДЛЯ ЭТОЙ СТРАНИЦЫ ОТСУТСТВУЕТ." }];

@@ -821,7 +821,7 @@
                 print(`> ${printCmd('reset_salt')} - Сбросить этап соли и Ретранслятор`);
                 print(`> ${printCmd('fix_relay')} - Починить ретранслятор`);
                 print(`> ${printCmd('reset_relay')} - Сбросить ретранслятор`);
-                print(`> ${printCmd('unlock_face <1-6>all')} - Открыть грани куба no ID (1-6)`);
+                print(`> ${printCmd('unlock_face <1-6|all>')} - Открыть грани куба по ID (1-6 или all)`);
                 print(`> ${printCmd('skip_edr_time <мин>')} - Промотка времени EDR (тест вирусов)`);
                 print(`> ${printCmd('reset_cube')} - Сбросить положение куба (грань 00)`);
                 print(`> ${printCmd('clear_memory')} - Полная очистка памяти`);
